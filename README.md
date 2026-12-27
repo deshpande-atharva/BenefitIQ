@@ -55,6 +55,8 @@ pnpm --filter @benefitiq/web dev    # http://127.0.0.1:3000
 pnpm db:down                        # keeps the data volume
 ```
 
+On Windows, Git Bash rewrites arguments that look like Unix paths, which breaks some `docker` commands. Set `MSYS_NO_PATHCONV=1` in front of the single command that needs it. Do not export it, because pnpm's own scripts rely on the conversion. The repository's scripts work without it.
+
 PostgreSQL is published on `127.0.0.1:5433`. If that port is taken, change `DB_PORT` in `.env`.
 
 | Endpoint       | Purpose                                        |
