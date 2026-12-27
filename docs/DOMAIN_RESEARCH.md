@@ -62,7 +62,7 @@ The residence and work-site descriptions come from the 2019 proposed regulations
 | HDHP minimum deductible, self-only / family         | $1,700 / $3,400             | $1,750 / $3,500  | [S9] [S10] |
 | HDHP maximum out-of-pocket, self-only / family      | $8,500 / $17,000            | $8,700 / $17,400 | [S9] [S10] |
 
-**Note on 2026.** CMS first published $10,150 and $20,300, with reduced limits of $3,350 and $8,100, in October 2024 [S6]. Its January 2026 guidance describes the 2026 limits as $10,600 and $21,200 [S5]. The first set was therefore superseded. The revised reduced limits for 2026 still need a source.
+**Note on 2026.** CMS first published $10,150 and $20,300, with reduced limits of $3,350 and $8,100, in October 2024 [S6]. Its January 2026 guidance describes the 2026 limits as $10,600 and $21,200 [S5]. The first set was therefore superseded, and no rule may use $10,150. Parameter records will keep a "superseded by" link so that the older value stays traceable. The revised reduced limits for 2026 still need a source.
 
 ### Applicable percentage table
 
