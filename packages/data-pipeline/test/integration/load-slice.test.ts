@@ -59,8 +59,8 @@ describe('a published load', () => {
         file: 'benefits',
         rows_read: 17,
         rows_in_scope: 16,
-        loaded: 8,
-        quarantined: 6,
+        loaded: 7,
+        quarantined: 7,
         filtered: 2,
         difference: 0,
       },
@@ -111,8 +111,10 @@ describe('a published load', () => {
         WHERE q.dataset_version_id = $1 ORDER BY f.name, q.source_row`,
       [published.versionId],
     );
-    // Lines are physical: the first benefit row spans lines 2 and 3.
+    // Lines are physical: the first benefit row spans lines 2 and 3. Benefit rows 3 and 10 share a
+    // key and differ, so neither is loaded. The other duplicates repeat a row exactly.
     expect(quarantined).toEqual([
+      { file: 'benefits', line: 3, reason: 'DUPLICATE_KEY' },
       { file: 'benefits', line: 8, reason: 'TOO_MANY_DECIMALS' },
       { file: 'benefits', line: 9, reason: 'MALFORMED_AMOUNT' },
       { file: 'benefits', line: 10, reason: 'DUPLICATE_KEY' },
@@ -133,6 +135,29 @@ describe('a published load', () => {
       )
     ).rows;
     expect(malformed?.raw_row).toMatchObject({ StateCode: 'ZZ', CopayInnTier1: '$12.345' });
+  });
+
+  it('loads neither of two conflicting rows and one of two identical rows', async () => {
+    expect(
+      await rows(
+        app,
+        `SELECT variant_id, copay_text FROM plan.published_benefit_cost_sharing
+          WHERE dataset_version_id = $1 AND network = 'IN_TIER_1'
+            AND benefit_name = 'Primary Care Visit to Treat an Injury or Illness'
+          ORDER BY variant_id`,
+        [published.versionId],
+      ),
+    ).toEqual([
+      { variant_id: '90001ZZ0010001-04', copay_text: '$0.00' },
+      { variant_id: '90002ZZ0010001-01', copay_text: 'Not Applicable' },
+    ]);
+    expect(
+      await count(
+        `plan.plan_rate WHERE dataset_version_id = $1 AND plan_id = '90001ZZ0010001'
+           AND rating_area = 1 AND age_band = '21' AND NOT tobacco`,
+        [published.versionId],
+      ),
+    ).toBe(1);
   });
 
   it('marks unknown and undefined cost sharing as unsupported and keeps its text', async () => {
@@ -263,6 +288,17 @@ describe('a load that must not publish', () => {
       {
         rates: (text) =>
           text.replace(/(90002ZZ0010001,Rating Area 2,No Preference,40,)[\d.]+/, '$1185.4567'),
+      },
+      'rates_complete',
+    ],
+    [
+      'two different rates for one age',
+      {
+        rates: (text) =>
+          text.replace(
+            /^(.*90002ZZ0010001,Rating Area 2,No Preference,40,)([\d.]+)(.*)\n/m,
+            '$&$1999.99$3\n',
+          ),
       },
       'rates_complete',
     ],

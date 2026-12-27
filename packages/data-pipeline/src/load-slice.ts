@@ -18,7 +18,7 @@ import type { Slice } from './slice.ts';
 import { validate, type Reconciliation, type Validation } from './validate.ts';
 
 /** Part of the content key. Raise it when a change alters what gets loaded. */
-const loaderVersion = 1;
+const loaderVersion = 2;
 const advisoryLock = 7_202_701;
 
 const tables = [
@@ -264,11 +264,39 @@ async function loadRows(
   const issuers = new Set<string>();
   const serviceAreas = new Map<string, { row: Row; statewide: boolean }[]>();
 
-  const claim = (...parts: string[]) => {
-    const key = parts.join('\n');
-    if (keys.has(key)) throw new RowRejected('DUPLICATE_KEY', parts.join(' / '));
-    keys.add(key);
+  const conflicts = new Set<string>();
+
+  /** Rows that share a key but differ are all rejected. Of identical rows, one is kept. */
+  const claim = (claimed: readonly string[]) => {
+    for (const key of claimed) {
+      const label = key.replaceAll('\n', ' / ');
+      if (conflicts.has(key))
+        throw new RowRejected('DUPLICATE_KEY', `${label}: rows with this key differ`);
+      if (keys.has(key)) throw new RowRejected('DUPLICATE_KEY', `${label}: repeats an earlier row`);
+    }
+    for (const key of claimed) keys.add(key);
   };
+
+  /** Reads a file ahead of loading, because a later row can conflict with an earlier one. */
+  async function findConflicts(
+    name: string,
+    inScope: (row: Row) => boolean,
+    keysOf: (row: Row) => string[],
+  ) {
+    const contents = new Map<string, string>();
+    const path = sources.find((entry) => entry.name === name)?.path ?? '';
+    for await (const { rows } of readCsv(path)) {
+      for (const row of rows) {
+        if (!inScope(row)) continue;
+        const content = createHash('sha256').update(JSON.stringify(row.values)).digest('base64');
+        for (const key of keysOf(row)) {
+          const known = contents.get(key);
+          if (known === undefined) contents.set(key, content);
+          else if (known !== content) conflicts.add(key);
+        }
+      }
+    }
+  }
 
   async function each(
     name: string,
@@ -325,13 +353,37 @@ async function loadRows(
     return undefined;
   };
 
+  const countyKey = (row: Row) => [`county\n${row.get('CountyFips')}`];
+  const variantKey = (row: Row) => [`variant\n${row.get('PlanId')}`];
+  const rateKey = (row: Row) => [
+    ['rate', ...['PlanId', 'RatingAreaId', 'Age', 'RateEffectiveDate'].map((c) => row.get(c))].join(
+      '\n',
+    ),
+  ];
+  const benefitKey = (row: Row) => [
+    ['benefit', row.get('PlanId'), row.get('BenefitName')].join('\n'),
+  ];
+  const coveredCounties = (row: Row) =>
+    row.get('CoverEntireState') === 'Yes' ? slice.counties : [row.get('County')];
+  const serviceKeys = (row: Row) =>
+    coveredCounties(row).map((fips) =>
+      ['service', row.get('IssuerId'), row.get('ServiceAreaId'), fips].join('\n'),
+    );
+  const inMarket = (row: Row) => inState(row) && !marketFilter(row);
+
+  await findConflicts('ratingAreas', () => true, countyKey);
+  await findConflicts('planAttributes', inMarket, variantKey);
+  await findConflicts('serviceAreas', inMarket, serviceKeys);
+  await findConflicts('rates', inState, rateKey);
+  await findConflicts('benefits', inState, benefitKey);
+
   await each(
     'ratingAreas',
     () => true,
     (row, lineage) => {
       const fips = row.get('CountyFips');
       if (!counties.has(fips)) return { filtered: 'OUTSIDE_SLICE_COUNTIES' };
-      claim('county', fips);
+      claim(countyKey(row));
       const area = Number(row.get('RatingArea'));
       sliceAreas.add(area);
       inserter.add('county_rating_area', {
@@ -375,7 +427,7 @@ async function loadRows(
       const issuer = issuerRow(row);
       const plan = planRow(row);
       const { variant, limits } = variantRows(row);
-      claim('variant', variantId);
+      claim(variantKey(row));
       const fields = JSON.stringify(plan);
       const known = planFields.get(planId);
       if (known !== undefined && known !== fields) {
@@ -421,11 +473,8 @@ async function loadRows(
       throw new RowRejected('INVALID_VALUE', 'PartialCounty and ZipCodes disagree');
     }
     const area = [row.get('IssuerId'), row.get('ServiceAreaId')];
-    const covered = statewide ? slice.counties : [county];
-    const duplicate = covered.find((fips) => keys.has(['service', ...area, fips].join('\n')));
-    if (duplicate) throw new RowRejected('DUPLICATE_KEY', [...area, duplicate].join(' / '));
-    for (const fips of covered) {
-      claim('service', ...area, fips);
+    claim(serviceKeys(row));
+    for (const fips of coveredCounties(row)) {
       inserter.add('county_service_area', {
         issuer_id: area[0],
         service_area_id: area[1],
@@ -452,13 +501,7 @@ async function loadRows(
     if (filter) return filter;
     if (!sliceAreas.has(ratingArea(row))) return { filtered: 'OUTSIDE_SLICE_RATING_AREAS' };
     const rates = rateRows(row);
-    claim(
-      'rate',
-      row.get('PlanId'),
-      row.get('RatingAreaId'),
-      row.get('Age'),
-      row.get('RateEffectiveDate'),
-    );
+    claim(rateKey(row));
     for (const rate of rates) inserter.add('plan_rate', { ...rate, ...lineage });
     return undefined;
   });
@@ -470,7 +513,7 @@ async function loadRows(
     if (variant === undefined) throw new RowRejected('UNKNOWN_PLAN', row.get('PlanId'));
     if (variant === 'quarantined') throw new RowRejected('PLAN_QUARANTINED', row.get('PlanId'));
     const { benefit, costSharing } = benefitRows(row, variant.tiered);
-    claim('benefit', row.get('PlanId'), row.get('BenefitName'));
+    claim(benefitKey(row));
     inserter.add('plan_benefit', { ...benefit, ...lineage });
     for (const entry of costSharing) inserter.add('benefit_cost_sharing', { ...entry, ...lineage });
     return undefined;

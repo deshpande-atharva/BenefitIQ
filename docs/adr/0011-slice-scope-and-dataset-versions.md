@@ -28,7 +28,7 @@ The rules engine needs real plan data to be designed against, but importing ever
 
 - Old results stay reproducible, at the cost of storing repeated rows. Removing old versions will need a deliberate, separate mechanism.
 - Quarantined rows alone do not stop publication. Missing rates, benefits or service areas do.
-- When a file has two rows with the same key, the first is loaded and later ones are quarantined.
+- When rows of a file share a key, none is trusted over another. If they differ, all are quarantined with reason `DUPLICATE_KEY`. If they are identical, one is loaded and the repeats are quarantined.
 - A superuser, or the owner after disabling triggers, can still change published data.
 - Draft versions from failed imports accumulate until a cleanup process exists.
 
