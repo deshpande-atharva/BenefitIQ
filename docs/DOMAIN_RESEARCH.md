@@ -31,6 +31,10 @@ The MOOP limits qualifying cost sharing only. Presenting it as the most a househ
 | Unknown     | The source does not provide what is needed       | Say so; never show zero                               |
 | Unsupported | The plan uses a design the engine does not model | Say so and name the feature                           |
 
+## Metal levels
+
+The plan files use six values for medical plans: Catastrophic, Bronze, Expanded Bronze, Silver, Gold and Platinum. **Expanded Bronze is a distinct value**, not another spelling of Bronze. It is by far the more common of the two: 21 of the 24 bronze-type plans in the current dataset. The dataset keeps the filed value. A rule or filter that means every bronze plan must name both values. The regulation that defines the expanded range has not been read, so its actuarial limits are on the list to verify.
+
 ## Supported-rule boundary
 
 Plan designs vary more than any first engine can model. Each rule set will declare the designs it supports. A plan outside that boundary produces an Unsupported component with a reason, never an approximation presented as a result. The boundary will be drawn from the structures observed in the plan files.
@@ -182,6 +186,7 @@ eCFR refused automated access. Sources marked govinfo are the official 2025 annu
 - The percentage each employer safe harbor uses. The regulation text read shows 9.5%; the indexing rule was not read.
 - Employer penalty amounts under section 4980H. No primary source has been opened, so no amount appears here.
 - The reuse terms and update schedule of the LCSP look-up tables, and the contents of the 2026 table, which was not opened.
+- The actuarial value range that defines Expanded Bronze.
 - State licensing rules on recommending insurance.
 - The minimum legal age for tobacco use, which limits who may be charged a tobacco rate.
 - Rules for combining class types in 26 CFR 54.9802-4(d), which were read only in part.
