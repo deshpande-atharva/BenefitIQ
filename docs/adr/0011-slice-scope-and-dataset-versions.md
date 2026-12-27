@@ -14,7 +14,7 @@ The rules engine needs real plan data to be designed against, but importing ever
 
 ## Decision
 
-**Scope.** Individual-market medical plans for plan year 2027 that serve Dane, Dodge, Green Lake or Rock County, Wisconsin. The choice followed seven fixed criteria, applied to every state in the files. Wisconsin and Utah met all seven; Wisconsin ranked first because its best group of counties has six issuers against five. The full table is in [the profile](../data/PY2027_PROFILE.md#slice-selection).
+**Scope.** Individual-market medical plans for plan year 2027 that serve Dane, Dodge, Green Lake or Rock County, Wisconsin. The choice followed seven fixed criteria, applied to every state in the files. Wisconsin and Utah met all seven; Wisconsin ranked first because its best group of counties has six issuers against five. The "all metal levels" criterion includes platinum, which is a deliberate requirement and not a side effect of the wording. The full table is in [the profile](../data/PY2027_PROFILE.md#slice-selection).
 
 **Versions.** Every import creates a complete dataset version. A key made from the plan year, state, counties, source checksums and loader version identifies its content. Importing the same content again adds nothing and is reported as unchanged.
 
