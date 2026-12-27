@@ -1,0 +1,76 @@
+{
+  "planYear": 2027,
+  "landingPage": "https://www.cms.gov/marketplace/resources/data/public-use-files",
+  "files": [
+    {
+      "name": "serviceAreas",
+      "csv": "Service_Area_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
+      "archiveBytes": 38576,
+      "archiveSha256": "9ec5a16b7f87652cd70d44cc7fe55f7c1df755532736683cb05e204eeb1dc686",
+      "contentBytes": 697244,
+      "contentSha256": "9488a944bfab211bf9b2651ce7a05c9709483bbcf9659c417235123a2b87685b",
+      "etag": "\"a88bb880186c823d3959e735f78c8ff9:1797949607.571719\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:47 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:10.154Z"
+    },
+    {
+      "name": "planAttributes",
+      "csv": "Plan_Attributes_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/plan-attributes-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/plan-attributes-puf.zip",
+      "archiveBytes": 918261,
+      "archiveSha256": "f4f9eeb954308a6c95063f6d0c3b18ad806b6292f7014d8fea698acac387a3ff",
+      "contentBytes": 29371620,
+      "contentSha256": "8740acef41dd84a3bc407ec5d89f07aa38ef99b90cdba020360188c7696ec686",
+      "etag": "\"08ee3f2cbcdc3635cb05ea1ad4c07197:1797949611.14438\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:51 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:03.573Z"
+    },
+    {
+      "name": "rates",
+      "csv": "Rate_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/rate-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/rate-puf.zip",
+      "archiveBytes": 15641315,
+      "archiveSha256": "69225e49cf23ed6a8cc561559d78f3af1b02a10b2647df4a1142838c39d46b09",
+      "contentBytes": 266857908,
+      "contentSha256": "f6ceff7eb8c4f2481bde187ea56c2b9c2196c00f7147cabba095de35707a8325",
+      "etag": "\"415eaa677e86c88675bc6c9c92772996:1797949616.831301\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:56 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:06.952Z"
+    },
+    {
+      "name": "benefits",
+      "csv": "Benefits_Cost_Sharing_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/benefits-and-cost-sharing-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/benefits-and-cost-sharing-puf.zip",
+      "archiveBytes": 10756968,
+      "archiveSha256": "4af6e7a615530dbfbfdd70ad416e3e7c5c7f8dfba8ca2c3f78fc6ca7205f4b17",
+      "contentBytes": 334671236,
+      "contentSha256": "dd5f0eae507a98fbb1608a9d45d9d8bb784ca162348f55df04cc40467bdf6061",
+      "etag": "\"914b26bc7816ed04ed532e3d6df23b51:1797949613.701121\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:53 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:10.105Z"
+    },
+    {
+      "name": "businessRules",
+      "csv": "Business_Rules_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/business-rules-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/business-rules-puf.zip",
+      "archiveBytes": 29843,
+      "archiveSha256": "ff082efccae80552b027d3eb34ff13c8fc9c13af0f81dd47aecd7969f58c01e7",
+      "contentBytes": 1083437,
+      "contentSha256": "28f667cc133cb57c2ddb4c5979fe3909f385249921a80366759e4acad1d634c5",
+      "etag": "\"51036df083c80633a904e7aa611c0d85:1797949607.627122\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:47 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:10.196Z"
+    }
+  ]
+}

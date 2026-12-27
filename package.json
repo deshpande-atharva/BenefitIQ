@@ -21,7 +21,8 @@
     "db:up": "docker compose --env-file .env -f docker/compose.yaml up -d --wait",
     "db:down": "docker compose --env-file .env -f docker/compose.yaml down",
     "db:migrate": "pnpm --filter @benefitiq/database run migrate",
-    "db:roles": "docker compose --env-file .env -f docker/compose.yaml exec postgres sh /docker-entrypoint-initdb.d/02-plan-roles.sh"
+    "db:roles": "docker compose --env-file .env -f docker/compose.yaml exec postgres sh /docker-entrypoint-initdb.d/02-plan-roles.sh",
+    "data:fetch": "pnpm --filter @benefitiq/data-pipeline run cli fetch"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

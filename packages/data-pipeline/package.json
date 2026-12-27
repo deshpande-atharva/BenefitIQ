@@ -1,0 +1,27 @@
+{
+  "name": "@benefitiq/data-pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "cli": "node --env-file-if-exists=../../.env src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run --project unit"
+  },
+  "dependencies": {
+    "@benefitiq/database": "workspace:*",
+    "@benefitiq/domain": "workspace:*",
+    "csv-parse": "7.0.3",
+    "pg": "8.23.1",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/yauzl": "3.4.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
