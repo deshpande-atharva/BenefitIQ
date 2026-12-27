@@ -1,0 +1,71 @@
+# BenefitIQ
+
+BenefitIQ is a healthcare benefits decision and simulated-enrollment platform. It is designed for people comparing ACA individual-market plans, employees choosing a plan with an employer ICHRA allowance, and employers who define ICHRA contribution policies.
+
+Choosing a plan means combining premiums, subsidies, employer money and cost-sharing rules that are published separately and interact in ways that are easy to get wrong. BenefitIQ aims to make that calculation explicit: which rule produced each number, which assumptions it depends on, and what is unknown.
+
+**Status: Foundation only; no plan data or calculations yet.** The repository contains a web page, an API with health checks and one informational query, a PostgreSQL environment with restricted roles, and the design documents.
+
+## Data and ethics
+
+- Plan data will come from public CMS sources. No plan data is included yet.
+- All household and employee data is synthetic. Do not enter real medical information.
+- Nothing is submitted to an Exchange or insurer. Enrollment will be a simulation.
+- Subsidy, affordability and cost results will be labelled estimates. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate will depend on stated price assumptions.
+- BenefitIQ does not give medical, legal, tax or insurance advice.
+
+## AI features
+
+AI features are planned, not implemented. They will be an optional layer for explaining policy documents and guiding a user through results. A deterministic rules engine will own every amount and eligibility decision, and the core product will work with AI disabled. See [AI architecture](docs/AI_ARCHITECTURE.md).
+
+## Prerequisites
+
+- Node.js 26.15.1 or a later 26.x release
+- [Corepack](https://github.com/nodejs/corepack), which Node.js 26 does not bundle: `npm install --global corepack@0.37.0 && corepack enable`
+- Docker with Compose v2
+
+## Run locally
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm db:up
+pnpm db:migrate
+pnpm --filter @benefitiq/api dev    # http://127.0.0.1:4000
+pnpm --filter @benefitiq/web dev    # http://127.0.0.1:3000
+pnpm db:down                        # keeps the data volume
+```
+
+PostgreSQL is published on `127.0.0.1:5433`. If that port is taken, change `DB_PORT` in `.env`.
+
+| Endpoint       | Purpose                                        |
+| -------------- | ---------------------------------------------- |
+| `GET /healthz` | Liveness; does not touch the database          |
+| `GET /readyz`  | Readiness; runs `SELECT 1` as the runtime role |
+| `/graphql`     | GraphQL API; introspection only in development |
+
+## Test
+
+```sh
+pnpm --filter @benefitiq/web exec playwright install chromium   # once
+pnpm check
+```
+
+`pnpm check` runs linting, formatting, module boundaries, type checks, unit tests, integration tests against a PostgreSQL container, and browser tests. See [Testing strategy](docs/TESTING_STRATEGY.md).
+
+## Documentation
+
+- [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
+- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Engineering invariants](docs/ENGINEERING_INVARIANTS.md)
+- [Domain research](docs/DOMAIN_RESEARCH.md)
+- [Numeric policy](docs/NUMERIC_POLICY.md)
+- [AI architecture](docs/AI_ARCHITECTURE.md)
+- [Data sources](docs/DATA_SOURCES.md)
+- [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Architecture decisions](docs/adr/)
+
+## License
+
+No license has been chosen, so no permission to reuse this code is granted yet.
