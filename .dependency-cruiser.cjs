@@ -16,6 +16,31 @@ module.exports = {
       to: { path: '(^apps/web/|^@benefitiq/web)' },
     },
     {
+      name: 'web-must-not-import-server-packages',
+      severity: 'error',
+      from: { path: '^apps/web/' },
+      to: { path: '^packages/(database|data-pipeline)/' },
+    },
+    {
+      name: 'packages-must-not-import-apps',
+      severity: 'error',
+      from: { path: '^packages/' },
+      to: { path: '^apps/' },
+    },
+    {
+      name: 'domain-stays-pure',
+      comment: 'Domain code runs in the browser and on the server, so it depends on nothing else.',
+      severity: 'error',
+      from: { path: '^packages/domain/src/' },
+      to: { pathNot: '^packages/domain/src/' },
+    },
+    {
+      name: 'test-support-only-in-tests',
+      severity: 'error',
+      from: { path: '/src/' },
+      to: { path: '/testing/' },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},

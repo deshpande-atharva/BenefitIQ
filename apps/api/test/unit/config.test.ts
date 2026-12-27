@@ -1,5 +1,6 @@
+import { ConfigError } from '@benefitiq/database';
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadMigrationConfig, loadRuntimeConfig } from '../../src/config.ts';
+import { loadRuntimeConfig } from '../../src/config.ts';
 
 const valid = {
   NODE_ENV: 'test',
@@ -50,14 +51,5 @@ describe('loadRuntimeConfig', () => {
     expect(message).toContain('DB_PORT: must be an integer');
     expect(message).toContain('API_PORT: is required');
     expect(message).not.toContain('hunter2');
-  });
-});
-
-describe('loadMigrationConfig', () => {
-  it('requires the owner password and ignores the runtime password', () => {
-    expect(() => loadMigrationConfig(valid)).toThrow('DB_OWNER_PASSWORD: is required');
-    expect(loadMigrationConfig({ ...valid, DB_OWNER_PASSWORD: 'x' })).not.toHaveProperty(
-      'DB_APP_PASSWORD',
-    );
   });
 });

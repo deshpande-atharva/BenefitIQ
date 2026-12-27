@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { sql, type Kysely } from 'kysely';
 import { Migrator, type Migration, type MigrationProvider } from 'kysely/migration';
-import type { Database } from './database.ts';
+import type { Database } from './pools.ts';
 
 const migrationsUrl = new URL('../migrations/', import.meta.url);
 

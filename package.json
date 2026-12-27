@@ -10,9 +10,9 @@
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0 && pnpm run lint:format && pnpm run lint:boundaries",
-    "lint:format": "prettier --check apps docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
-    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs apps",
-    "format": "prettier --write apps docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "lint:format": "prettier --check apps packages docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs apps packages",
+    "format": "prettier --write apps packages docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
     "typecheck": "pnpm -r run typecheck",
     "test:unit": "pnpm -r --if-present run test:unit",
     "test:integration": "pnpm -r --if-present run test:integration",
@@ -20,7 +20,8 @@
     "check": "pnpm run \"/^(lint|typecheck|test:unit)$/\" && pnpm run \"/^test:(integration|e2e)$/\"",
     "db:up": "docker compose --env-file .env -f docker/compose.yaml up -d --wait",
     "db:down": "docker compose --env-file .env -f docker/compose.yaml down",
-    "db:migrate": "pnpm --filter @benefitiq/api run migrate"
+    "db:migrate": "pnpm --filter @benefitiq/database run migrate",
+    "db:roles": "docker compose --env-file .env -f docker/compose.yaml exec postgres sh /docker-entrypoint-initdb.d/02-plan-roles.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

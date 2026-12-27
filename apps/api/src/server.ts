@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { ConfigError } from '@benefitiq/database';
 import { createApp } from './app.ts';
-import { ConfigError, loadRuntimeConfig, type RuntimeConfig } from './config.ts';
+import { loadRuntimeConfig, type RuntimeConfig } from './config.ts';
 import { createRuntimePool } from './database.ts';
 import { createLogger } from './logger.ts';
 

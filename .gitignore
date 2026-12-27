@@ -9,6 +9,9 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
+# Downloaded source data belongs outside the repository
+/data/
+
 # Logs and local environment
 *.log
 .env

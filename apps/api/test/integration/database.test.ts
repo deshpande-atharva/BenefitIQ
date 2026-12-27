@@ -1,61 +1,32 @@
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
-import { fileURLToPath } from 'node:url';
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import type { Kysely } from 'kysely';
-import type { Pool } from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.ts';
-import { loadMigrationConfig, loadRuntimeConfig } from '../../src/config.ts';
 import {
   createKysely,
   createOwnerPool,
-  createRuntimePool,
-  type Database,
-} from '../../src/database.ts';
+  loadMigrationConfig,
+  migrateToLatest,
+} from '@benefitiq/database';
+import { startDatabase } from '@benefitiq/database/testing';
+import type { Pool } from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.ts';
+import { loadRuntimeConfig } from '../../src/config.ts';
+import { createRuntimePool } from '../../src/database.ts';
 import { createLogger } from '../../src/logger.ts';
-import { migrateToLatest } from '../../src/migrator.ts';
 
-const dockerDir = new URL('../../../../docker/', import.meta.url);
 const insufficientPrivilege = { code: '42501' };
 
 let ownerPool: Pool;
-let ownerDb: Kysely<Database>;
+let ownerDb: ReturnType<typeof createKysely>;
 let runtimePool: Pool;
 const cleanups: (() => Promise<unknown>)[] = [];
 let firstRun: string[];
 
 beforeAll(async () => {
-  const compose = await readFile(new URL('compose.yaml', dockerDir), 'utf8');
-  const image = /^\s*image: (postgres:\S+)$/m.exec(compose)?.[1];
-  if (!image) throw new Error('No postgres image found in docker/compose.yaml');
+  const database = await startDatabase();
+  cleanups.push(database.stop);
 
-  const started = await new PostgreSqlContainer(image)
-    .withDatabase('benefitiq')
-    .withUsername('postgres')
-    .withPassword('test-superuser')
-    .withEnvironment({ DB_OWNER_PASSWORD: 'test-owner', DB_APP_PASSWORD: 'test-app' })
-    .withCopyFilesToContainer([
-      {
-        source: fileURLToPath(new URL('postgres/init/01-roles.sh', dockerDir)),
-        target: '/docker-entrypoint-initdb.d/01-roles.sh',
-        mode: 0o755,
-      },
-    ])
-    .start();
-
-  cleanups.push(() => started.stop());
-
-  const env = {
-    NODE_ENV: 'test',
-    API_PORT: '4000',
-    DB_HOST: started.getHost(),
-    DB_PORT: String(started.getPort()),
-    DB_NAME: started.getDatabase(),
-    DB_OWNER_PASSWORD: 'test-owner',
-    DB_APP_PASSWORD: 'test-app',
-  };
+  const env = { NODE_ENV: 'test', API_PORT: '4000', ...database.env };
   ownerPool = createOwnerPool(loadMigrationConfig(env));
   ownerDb = createKysely(ownerPool);
   runtimePool = createRuntimePool(loadRuntimeConfig(env), createLogger('fatal'));
@@ -76,10 +47,11 @@ describe('PostgreSQL environment', () => {
     expect(rows[0]?.server_version).toMatch(/^18\.7(\s|$)/);
   });
 
-  it('records the baseline migration and is idempotent', async () => {
-    expect(firstRun).toEqual(['0001_baseline']);
+  it('records every migration in order and is idempotent', async () => {
+    const names = ['0001_baseline', '0002_plan_dataset'];
+    expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');
-    expect(rows).toEqual([{ name: '0001_baseline' }]);
+    expect(rows).toEqual(names.map((name) => ({ name })));
     expect(await migrateToLatest(ownerDb)).toEqual([]);
   });
 });
