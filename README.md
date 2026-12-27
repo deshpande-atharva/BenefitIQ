@@ -4,11 +4,11 @@ BenefitIQ is a healthcare benefits decision and simulated-enrollment platform. I
 
 Choosing a plan means combining premiums, subsidies, employer money and cost-sharing rules that are published separately and interact in ways that are easy to get wrong. BenefitIQ aims to make that calculation explicit: which rule produced each number, which assumptions it depends on, and what is unknown.
 
-**Status: Foundation only; no plan data or calculations yet.** The repository contains a web page, an API with health checks and one informational query, a PostgreSQL environment with restricted roles, and the design documents.
+**Status: plan data for one small area; no calculations yet.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. The API and web page do not use that data yet.
 
 ## Data and ethics
 
-- Plan data will come from public CMS sources. No plan data is included yet.
+- Plan data comes from public CMS files. The repository contains download code, checksums and aggregate statistics, not the files.
 - All household and employee data is synthetic. Do not enter real medical information.
 - Nothing is submitted to an Exchange or insurer. Enrollment will be a simulation.
 - Subsidy, affordability and cost results will be labelled estimates. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate will depend on stated price assumptions.
@@ -63,6 +63,19 @@ PostgreSQL is published on `127.0.0.1:5433`. If that port is taken, change `DB_P
 | `GET /readyz`  | Readiness; runs `SELECT 1` as the runtime role |
 | `/graphql`     | GraphQL API; introspection only in development |
 
+### Load plan data
+
+Set `DATA_DIR` in `.env` to an absolute path outside the repository. The files need about 700 MB, and the download stops unless 5 GiB would stay free.
+
+```sh
+pnpm data:fetch         # download and verify the CMS files
+pnpm data:load-slice    # validate and publish the plan data
+```
+
+A database volume created before the import role existed needs `pnpm db:roles` once, before `pnpm db:migrate`.
+
+To repeat the analysis behind the slice, run `pnpm data:reference`, `pnpm data:select-slice`, `pnpm data:profile` and `pnpm data:report`. `pnpm test:data` then checks the parser against every value in the files.
+
 ## Test
 
 ```sh
@@ -80,6 +93,8 @@ pnpm check
 - [Domain research](docs/DOMAIN_RESEARCH.md)
 - [Numeric policy](docs/NUMERIC_POLICY.md)
 - [AI architecture](docs/AI_ARCHITECTURE.md)
+- [Cost-sharing grammar](docs/COST_SHARING_GRAMMAR.md)
+- [2027 plan data profile](docs/data/PY2027_PROFILE.md)
 - [Data sources](docs/DATA_SOURCES.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)

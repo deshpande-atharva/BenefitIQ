@@ -8,11 +8,11 @@ Source terms are in [DATA_SOURCES.md](../DATA_SOURCES.md).
 
 | File                          | Rows      | Malformed rows | Columns | Peak RSS (MiB) | Seconds |
 | ----------------------------- | --------- | -------------- | ------- | -------------- | ------- |
-| Plan_Attributes_PUF.csv       | 20,076    | 0              | 153     | 220            | 13.9    |
-| Rate_PUF.csv                  | 2,115,809 | 0              | 20      | 246            | 41.7    |
-| Benefits_Cost_Sharing_PUF.csv | 1,321,238 | 0              | 24      | 254            | 54.8    |
-| Service_Area_PUF.csv          | 7,759     | 0              | 14      | 220            | 14.1    |
-| Business_Rules_PUF.csv        | 4,741     | 0              | 16      | 221            | 14.3    |
+| Plan_Attributes_PUF.csv       | 20,076    | 0              | 153     | 231            | 12.7    |
+| Rate_PUF.csv                  | 2,115,809 | 0              | 20      | 255            | 55.2    |
+| Benefits_Cost_Sharing_PUF.csv | 1,321,238 | 0              | 24      | 264            | 70.7    |
+| Service_Area_PUF.csv          | 7,759     | 0              | 14      | 231            | 12.8    |
+| Business_Rules_PUF.csv        | 4,741     | 0              | 16      | 231            | 13.0    |
 
 Peak memory and time are for the process at the moment the file finished. Files profiled in one run share a process.
 

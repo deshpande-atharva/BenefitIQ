@@ -1,6 +1,6 @@
 # Data sources
 
-No third-party data is included in this repository yet. Terms were checked on 2026-12-26. "Not found" means the pages read did not state it; it does not mean there is no restriction.
+The repository contains no CMS plan data. It holds a [file manifest](data/manifest-2027.json), [aggregate statistics](data/PY2027_PROFILE.md) and one small county table, described below. Terms were checked on 2026-12-26. "Not found" means the pages read did not state it; it does not mean there is no restriction.
 
 ## CMS Exchange Public Use Files
 
@@ -12,8 +12,23 @@ No third-party data is included in this repository yet. Terms were checked on 20
   - CMS recommends a specific citation, which the product will display:
     > Centers for Medicare & Medicaid Services. (2026). 2027 Health Insurance Exchange Public Use Files (Specific data file name) [Data file and code book].
   - Terms may change, so the agreement for each imported plan year must be saved with its import record.
+- **Retrieved:** five PY2027 files on 2026-12-27 (UTC), which CMS lists as updated on December 17, 2026. URLs, sizes, checksums and timestamps are in the manifest. `pnpm data:fetch` downloads them to a folder outside the repository.
+- **In the repository:** test fixtures use the real column names with invented rows, because the agreement does not explicitly allow redistribution.
 - **Limits:** the files exclude State-based Exchanges that do not use the federal platform. PY2027 files are updated during the year and can differ from HealthCare.gov.
 - **Not found:** a named open-data license or explicit redistribution grant.
+
+## CMS rating areas
+
+- **Use:** the rating area of each county.
+- **Source:** CMS's state pages, for example [Wisconsin](https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/wi-gra). The Wisconsin page was retrieved on 2026-12-27 (UTC).
+- **In the repository:** `packages/data-pipeline/reference/rating-areas-2027-WI.csv` holds the county names, FIPS codes and rating areas for all 72 Wisconsin counties. Its JSON file records the source, checksum, retrieval time and the page's modification date.
+- **Check:** the page and the Rate PUF use the same 16 rating areas. The page does not state a plan year, so the mapping is assumed to apply to 2027.
+- **Not found:** reuse terms on that page.
+
+## Census county adjacency
+
+- **Use:** choosing neighboring counties and matching county names to FIPS codes.
+- **Source:** the [2025 county adjacency file](https://www2.census.gov/geo/docs/reference/county_adjacency/county_adjacency2025.txt). It is downloaded, not included in the repository.
 
 ## CMS Marketplace API
 

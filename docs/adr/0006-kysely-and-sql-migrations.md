@@ -14,7 +14,7 @@ The design relies on PostgreSQL features: roles, grants, forced RLS, partial uni
 
 ## Decision
 
-Option 3. Migration files are plain SQL in `apps/api/migrations`, ordered by a numeric prefix and append-only. They run as `benefitiq_owner`. There are no down migrations; a mistake is corrected by a new migration.
+Option 3. Migration files are plain SQL in `packages/database/migrations`, ordered by a numeric prefix and append-only. They run as `benefitiq_owner`. There are no down migrations; a mistake is corrected by a new migration.
 
 ## Consequences
 
