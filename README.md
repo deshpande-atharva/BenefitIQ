@@ -21,8 +21,27 @@ AI features are planned, not implemented. They will be an optional layer for exp
 ## Prerequisites
 
 - Node.js 26.15.1 or a later 26.x release
-- [Corepack](https://github.com/nodejs/corepack), which Node.js 26 does not bundle: `npm install --global corepack@0.37.0 && corepack enable`
+- [Corepack](https://github.com/nodejs/corepack) 0.37.0, which Node.js 26 does not bundle. CI installs the same version.
 - Docker with Compose v2
+
+## Set up Corepack
+
+```sh
+npm install --global corepack@0.37.0
+corepack enable
+pnpm --version    # 12.31.0, from the packageManager field
+```
+
+If npm reports `EEXIST` for `yarn`, a global Yarn already owns that command. Keep it, and install Corepack in its own folder with only the pnpm shims:
+
+```sh
+npm install --global --prefix <folder> corepack@0.37.0
+node <folder>/node_modules/corepack/dist/corepack.js enable --install-directory <folder on PATH> pnpm
+```
+
+On Linux and macOS the module path is `<folder>/lib/node_modules/corepack`.
+
+Install scripts of dependencies are denied by default. The decisions are in `pnpm-workspace.yaml`, so every clone applies the same ones.
 
 ## Run locally
 
