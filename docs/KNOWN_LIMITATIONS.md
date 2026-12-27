@@ -30,7 +30,7 @@
 
 ## Verification
 
-- The continuous integration workflow has been linted but has not run on GitHub Actions.
+- The continuous integration workflow first ran on GitHub Actions for commit `5345706` and passed in 88 seconds. GitHub reported every step as succeeded. The job logs were not read, so the test counts in this repository come from local runs.
 - Development and testing so far have been on Windows 11 with Docker Desktop only.
 - Browser tests use Chromium only.
 - Accessibility has been checked with axe only, not with a screen reader.
