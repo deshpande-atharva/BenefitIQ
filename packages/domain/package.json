@@ -1,0 +1,17 @@
+{
+  "name": "@benefitiq/domain",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

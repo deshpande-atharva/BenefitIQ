@@ -7,7 +7,7 @@ engineStrict: true
 
 # Next.js optional image optimizer. Its prebuilt binaries include LGPL libvips and the app serves no optimized images.
 overrides:
-  "sharp:optional": "-"
+  'sharp:optional': '-'
 
 # Optional native accelerators and install notices; nothing here needs to run at install time.
 allowBuilds:
