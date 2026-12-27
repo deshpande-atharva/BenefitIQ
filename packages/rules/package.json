@@ -1,0 +1,24 @@
+{
+  "name": "@benefitiq/rules",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hash": "./hash/sha256.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@benefitiq/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "fast-check": "5.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

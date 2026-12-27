@@ -35,6 +35,13 @@ module.exports = {
       to: { pathNot: '^packages/domain/src/' },
     },
     {
+      name: 'rules-stay-pure',
+      comment: 'Rules run in the browser and on the server, so they reach only domain code.',
+      severity: 'error',
+      from: { path: '^packages/rules/(src|hash)/' },
+      to: { pathNot: '^packages/(rules/src|domain/src)/' },
+    },
+    {
       name: 'test-support-only-in-tests',
       severity: 'error',
       from: { path: '/src/' },
