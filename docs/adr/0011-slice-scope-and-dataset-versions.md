@@ -32,6 +32,30 @@ The rules engine needs real plan data to be designed against, but importing ever
 - A superuser, or the owner after disabling triggers, can still change published data.
 - Draft versions from failed imports accumulate until a cleanup process exists.
 
+## Rate rows and source rows
+
+One Rate PUF row becomes one or two `plan_rate` rows: always the base rate, and also the tobacco rate when the source row files one. This query proves the rule for a version:
+
+```sql
+WITH per_source_row AS (
+  SELECT source_row, count(*) AS loaded, count(*) FILTER (WHERE tobacco) AS tobacco_rows,
+         count(DISTINCT (plan_id, rating_area, age_band, effective_on)) AS keys
+    FROM plan.published_plan_rate WHERE dataset_version_id = 1 GROUP BY source_row
+)
+SELECT count(*) AS source_rows,
+       count(*) FILTER (WHERE tobacco_rows = 0) AS base_only,
+       count(*) FILTER (WHERE tobacco_rows = 1) AS base_and_tobacco,
+       sum(loaded) AS rate_rows,
+       bool_and(keys = 1 AND loaded = 1 + tobacco_rows) AS rule_holds
+  FROM per_source_row;
+```
+
+| source_rows | base_only | base_and_tobacco | rate_rows | rule_holds |
+| ----------- | --------- | ---------------- | --------- | ---------- |
+| 8,415       | 1,428     | 6,987            | 15,402    | true       |
+
+The source rows are 165 combinations of plan and rating area times 51 age bands. The rate rows are 1,428 + 2 × 6,987.
+
 ## Revisit when
 
 - More than one state or year is imported.
