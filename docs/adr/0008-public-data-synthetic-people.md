@@ -14,7 +14,7 @@ Realistic plan comparison needs real plan data. Realistic household scenarios su
 
 ## Decision
 
-Option 2. Real medical information is never solicited or stored, and never sent to a model API. Enrollment is simulated, nothing is sent to an Exchange or insurer, and the interface says so. Source terms are tracked in [Data sources](../DATA_SOURCES.md).
+Option 2. Real medical information is never solicited or stored, and never sent to a model API. The product enrolls no one and sends nothing to an Exchange or insurer, and the interface says so. Source terms are tracked in [Data sources](../DATA_SOURCES.md).
 
 ## Consequences
 

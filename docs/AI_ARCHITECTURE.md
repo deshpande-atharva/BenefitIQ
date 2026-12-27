@@ -4,11 +4,11 @@ This document describes BenefitIQ's planned AI product features. None is impleme
 
 ## Purpose
 
-Plan documents are long and their terms interact. The AI layer is meant to answer questions about a policy document with citations and to help a user explore results that the rules engine has already produced.
+Plan documents are long and their terms interact. The AI layer is an optional narrator. It explains results that the rules engine has already produced and answers questions about a policy document with citations. It never ranks or recommends plans.
 
 ## Boundaries
 
-- AI never calculates authoritative money, determines final eligibility, modifies policies or submits enrollment (INV-14).
+- AI never calculates authoritative money, determines final eligibility, modifies policies, approves reimbursements or submits anything (INV-14).
 - Policy claims are shown only when their cited spans support them. Otherwise the assistant abstains (INV-15).
 - The core product works with AI disabled (INV-16).
 - Only synthetic person data exists, and no real health information is sent to a model API (INV-19).

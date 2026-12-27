@@ -1,22 +1,22 @@
 # BenefitIQ
 
-BenefitIQ is a healthcare benefits decision and simulated-enrollment platform. It is designed for people comparing ACA individual-market plans, employees choosing a plan with an employer ICHRA allowance, and employers who define ICHRA contribution policies.
+BenefitIQ is a decision and reconciliation platform for ICHRA (now branded by CMS/SBA as CHOICE Arrangement), the arrangement in which an employer funds health coverage that employees choose and buy themselves. It is designed for employers testing allowances, employees comparing plans, and administrators matching reimbursements to proof of coverage.
 
-Choosing a plan means combining premiums, subsidies, employer money and cost-sharing rules that are published separately and interact in ways that are easy to get wrong. BenefitIQ aims to make that calculation explicit: which rule produced each number, which assumptions it depends on, and what is unknown.
+These tasks combine premiums, allowances, affordability rules and cost-sharing rules that are published separately and are easy to get wrong together. BenefitIQ aims to make each calculation explicit: which rule produced a number, which assumptions it depends on, and what is unknown. It compares plans one scenario at a time and never names a best plan.
 
-**Status: plan data for one small area; no calculations yet.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. The API and web page do not use that data yet.
+**Status: plan data for one small area, and a rules engine in progress.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. The API and web page do not use that data yet.
 
 ## Data and ethics
 
 - Plan data comes from public CMS files. The repository contains download code, checksums and aggregate statistics, not the files.
 - All household and employee data is synthetic. Do not enter real medical information.
-- Nothing is submitted to an Exchange or insurer. Enrollment will be a simulation.
-- Subsidy, affordability and cost results will be labelled estimates. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate will depend on stated price assumptions.
+- BenefitIQ does not enroll anyone or send anything to an Exchange or insurer.
+- Affordability and cost results will be labelled estimates. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate will depend on stated price assumptions.
 - BenefitIQ does not give medical, legal, tax or insurance advice.
 
 ## AI features
 
-AI features are planned, not implemented. They will be an optional layer for explaining policy documents and guiding a user through results. A deterministic rules engine will own every amount and eligibility decision, and the core product will work with AI disabled. See [AI architecture](docs/AI_ARCHITECTURE.md).
+AI features are planned, not implemented. They will be an optional narrator that explains results, with a verifier that checks each claim. A deterministic rules engine will own every amount and decision, and the core product will work with AI disabled. See [AI architecture](docs/AI_ARCHITECTURE.md).
 
 ## Prerequisites
 

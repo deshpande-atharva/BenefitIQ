@@ -2,7 +2,7 @@
 
 ## Product
 
-- There is no calculation, sign-in, enrollment or AI feature yet.
+- There is no user-facing calculation, sign-in, affordability, reimbursement or AI feature yet.
 - The web page is static and does not call the API, and the API does not serve plan data yet.
 - Exchange PUFs leave out State-based Exchanges that do not use the federal platform, so coverage will not be nationwide.
 - Public plan data does not include procedure prices. Cost estimates will depend on assumed allowed amounts.

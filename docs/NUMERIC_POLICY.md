@@ -7,7 +7,7 @@ Status: proposed, not implemented. See [ADR-0004](adr/0004-numeric-representatio
 3. **Rounding happens only at points a rule declares.** Each point states its mode, its unit and its source.
 4. **Unspecified choices are marked `ASSUMPTION`.** If the source does not state how to round, the rule says so and the assumption is visible in the result.
 5. **Totals are split by largest-remainder allocation.** Each part gets the floor of its exact share, and the remaining cents go to the largest remainders. Ties break by a stable, documented order, so the parts always sum to the total.
-6. **Results use canonical JSON and a SHA-256 hash.** Server, browser and enrollment verification compare hashes to prove parity.
+6. **Results use canonical JSON and a SHA-256 hash.** Server and browser compare hashes to prove parity.
 7. **No floating point appears in any money or rate path.** This covers parsing, arithmetic, storage, serialization and formatting.
 
 ## Worked example of a cited rounding rule

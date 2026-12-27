@@ -16,7 +16,7 @@ Employer features need a benefit type that connects with individual-market plan 
 
 Option 2. Employees choose from the same public plan catalogue as individuals, and employers define allowances by class.
 
-Affordability is modelled as two separate rules with separate results: an employee-side household estimate that bears on premium tax credits, and an employer safe-harbor test under section 4980H. See [Domain research](../DOMAIN_RESEARCH.md).
+Affordability is modelled as separate tests with separate results: an employee-side household estimate that bears on premium tax credits, and an employer safe-harbor test under section 4980H. An illustrative employee net cost is a third result and is not an affordability test. See [Domain research](../DOMAIN_RESEARCH.md).
 
 ## Consequences
 

@@ -4,7 +4,7 @@ Status: Proposed, 2026-12-26. The version, roles and explicit grants are impleme
 
 ## Context
 
-The system needs transactional integrity, constraints for enrollment rules, and tenant isolation that survives an application bug. Local development should match the planned Amazon RDS deployment.
+The system needs transactional integrity, constraints for coverage and reimbursement rules, and tenant isolation that survives an application bug. Local development should match the planned Amazon RDS deployment.
 
 ## Options
 

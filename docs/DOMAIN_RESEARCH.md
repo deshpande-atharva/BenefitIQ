@@ -1,6 +1,6 @@
 # Domain research
 
-This document records the insurance concepts behind the planned rules engine. Values were read from the listed sources on 2026-12-26. None has been implemented or professionally reviewed.
+This document records the insurance concepts behind the planned rules engine. Values were read from the listed sources on 2026-12-26 and 2026-12-27. None has been professionally reviewed.
 
 ## Cost taxonomy
 
@@ -35,18 +35,65 @@ The MOOP limits qualifying cost sharing only. Presenting it as the most a househ
 
 Plan designs vary more than any first engine can model. Each rule set will declare the designs it supports. A plan outside that boundary produces an Unsupported component with a reason, never an approximation presented as a result. The boundary will be drawn from the structures observed in the plan files.
 
-## Two ICHRA affordability questions
+## ICHRA structure and responsibilities
+
+An individual coverage HRA is an employer-funded account that reimburses the premiums, and optionally other medical costs, of individual health coverage. CMS and HealthCare.gov now call it a CHOICE Arrangement and say it was previously known as an ICHRA [S17] [S18]. The regulations still use the older name, and so does this document.
+
+| Topic              | Rule                                                                                                                                                                                                                                                                                                                           | Source       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Ownership          | The employee buys and owns the individual coverage. The employer funds it.                                                                                                                                                                                                                                                     | [S17]        |
+| Classes            | An employer may treat these groups separately: full-time, part-time, salaried, non-salaried, same rating area of the work site, seasonal, covered by a collective bargaining agreement, in a waiting period, non-resident aliens with no U.S. income, and others the regulation lists. Classes are fixed before the plan year. | [S19] (d)    |
+| Minimum class size | It applies only when the employer also offers a traditional group plan to another class, and only to certain classes. The minimum is 10 employees below 100 employees, 10% rounded down from 100 to 200, and 20 above 200.                                                                                                     | [S19] (d)(3) |
+| Same terms         | Everyone in a class gets the same terms. The maximum amount may rise with the number of covered dependents, equally for equal family size, and with age, equally for equal age. The oldest participant's maximum may not exceed three times the youngest's.                                                                    | [S19] (c)(3) |
+| Notice             | Written notice is due at least 90 calendar days before each plan year. People who become eligible later get it no later than the day the arrangement can first take effect for them.                                                                                                                                           | [S19] (c)(6) |
+| Opt-out            | A participant must be able to opt out and waive future reimbursements once, and only once, for each plan year.                                                                                                                                                                                                                 | [S19] (c)(4) |
+| Proof of coverage  | Required for the plan year, and again with each reimbursement request for the month of the expense. Either a third-party document or the participant's own attestation is accepted. The product will record which one was given.                                                                                               | [S19] (c)(5) |
+| Excess premium     | When a premium exceeds the allowance, the employer may let employees pay the rest through pre-tax salary reduction only for coverage bought outside the Exchange. If offered, it is part of the class's terms.                                                                                                                 | [S17] [S20]  |
+| Steering           | For the individual policies to stay outside ERISA plan status, buying coverage must be voluntary, and the sponsor may not select or endorse an issuer or policy or be paid for an employee's selection. General educational and contact information is allowed.                                                                | [S20]        |
+| Licensing          | Recommending a specific plan may require an insurance license under state law. State rules were not researched. BenefitIQ avoids the question by not recommending plans.                                                                                                                                                       | To verify    |
+
+### Three separate tests
 
 These use similar inputs, answer different questions, and must not share a result.
 
-| Aspect     | Employee-side estimate                                                       | Employer safe-harbor test                                                                           |
-| ---------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Question   | Does the offer count as affordable, which would affect a premium tax credit? | May the employer treat the offer as affordable under section 4980H?                                 |
-| Income     | Household income                                                             | A proxy the employer can know: Form W-2 wages, rate of pay or the federal poverty line              |
-| Plan       | Lowest-cost silver plan, self-only, where the employee resides               | May use the rating area of the employee's primary work site under the proposed location safe harbor |
-| Percentage | Indexed required contribution percentage                                     | To verify; see below                                                                                |
+| Aspect     | Employee tax credit affordability                                         | Employer section 4980H safe harbors                                                       | Illustrative employee net cost                |
+| ---------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Question   | Does the offer count as affordable, which rules out a premium tax credit? | May the employer treat the offer as affordable?                                           | What would one plan cost after the allowance? |
+| Income     | Household income                                                          | Form W-2 wages, rate of pay or the federal poverty line [S4]                              | Not used                                      |
+| Plan       | Lowest-cost silver plan (LCSP), self-only, non-tobacco rate               | The same plan definition, from the employer's table                                       | Any plan being compared                       |
+| Location   | Where the employee lives                                                  | Residence, or the primary work site under the location safe harbor                        | Where the employee lives                      |
+| Timing     | Premium and allowance for each month                                      | The look-back month safe harbor allows an earlier January premium for the whole plan year | Coverage month                                |
+| Percentage | Required contribution percentage: 9.96% for 2026, 10.22% for 2027         | To verify for each safe harbor                                                            | Not used                                      |
+| Source     | 26 CFR 1.36B-2(c)(5) [S21]                                                | Proposed 26 CFR 54.4980H-5(f) [S3]                                                        | None; it is an illustration                   |
 
-The residence and work-site descriptions come from the 2019 proposed regulations, which taxpayers may rely on for plan years beginning up to six months after final regulations are published [S3]. The income proxies appear in 26 CFR 54.4980H-5(e)(2) [S4].
+Under the employee test, the required contribution is the monthly LCSP premium less the monthly allowance. The offer is affordable for a month if that does not exceed one twelfth of household income times the percentage [S21].
+
+The employer safe harbors come from proposed regulations dated September 30, 2019. Employers may rely on them for plan years that begin within six months after final regulations are published [S3].
+
+### Which inputs change, and when
+
+Neither the LCSP nor the affordability inputs necessarily change every month.
+
+- **Locked for the plan year.** The required contribution percentage. Class definitions. Under the look-back safe harbor, the LCSP premium: a calendar-year plan may use January of the prior year for every month, and any other plan may use January of the current calendar year [S3]. This is the "January table" basis.
+- **Event-driven.** A change of residence or work site. Even with a look-back premium, the employer must use the employee's new location [S3].
+- **Monthly.** Whether coverage was active and proven, and what remains of the allowance.
+
+An LCSP does not stop being the LCSP for the tax credit test just because the plan closes or ends during the year [S21].
+
+### Employer LCSP look-up table
+
+CMS publishes the table on its [health reimbursement arrangement page](https://www.cms.gov/marketplace/private-health-insurance/health-reimbursement-arrangements) [S22]. The page was last modified on October 30, 2026 and lists one table and one data dictionary for each plan year from 2019 to 2027.
+
+| Plan year | File                                                                                                                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026      | [ichra-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm](https://www.cms.gov/files/document/ichra-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm)                           |
+| 2027      | [choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm](https://www.cms.gov/files/document/choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm) |
+
+Both are Excel workbooks with macros. The 2027 dictionary lists the business year, state, rating area, county name and FIPS code, ZIP code, plan ID and the non-tobacco rate by age [S18]. It defines the LCSP as the least expensive silver plan at the lowest age band, and covers only states that use HealthCare.gov. The page states no reuse terms and no update schedule. Nothing has been imported.
+
+### Directory and formulary data
+
+CMS copies issuers' machine-readable provider and formulary files from their websites without a quality review and provides them "AS IS". It says the data may not be current or accurate, and asks sites that reuse it to show a similar disclaimer [S23]. Network and formulary status are therefore claims with a source and date, never verified facts.
 
 ## Plan-year parameters
 
@@ -92,14 +139,17 @@ Alaska and Hawaii have separate guidelines. Which year's guideline applies to wh
 
 ## Rating and eligibility rules
 
-- Adult premiums may vary by age by no more than 3:1, and by tobacco use by no more than 1.5:1 (45 CFR 147.102(a)(1)) [S14].
-- For family members under 21, no more than the three oldest covered children are counted (45 CFR 147.102(c)(1)) [S14].
+- Premiums may vary by age by no more than 3:1 for adults aged 21 and older (45 CFR 147.102(a)(1)(iii)) [S14].
+- Age is taken on the date the policy is issued or renewed (same paragraph) [S14].
+- Tobacco use may raise a premium by no more than 1.5:1, and only for people who may legally use tobacco under federal and state law (45 CFR 147.102(a)(1)(iv)) [S14].
+- A family's premium is the sum of its members' premiums. For members under 21, only the three oldest covered children are counted (45 CFR 147.102(c)(1)) [S14].
+- The rating area comes from the primary policyholder's address (45 CFR 147.102(a)(1)(ii)) [S14].
 - Catastrophic plans are open to people under 30 before the plan year begins, or with a qualifying exemption (45 CFR 156.155(a)(5)) [S15].
 - 26 U.S.C. 223(c)(2)(H) treats bronze and catastrophic plans available as individual coverage through an Exchange as high deductible health plans [S16].
 
 ## Sources
 
-Regulation and statute text was read at Cornell's Legal Information Institute, a secondary publisher, because eCFR refused automated access. It must be checked against eCFR before a rule relies on it.
+eCFR refused automated access. Sources marked govinfo are the official 2025 annual edition of the CFR, published by the Government Publishing Office. The other regulation and statute links are to Cornell's Legal Information Institute, a secondary publisher, and must be checked before a rule relies on them.
 
 - [S1] 45 CFR 155.20: <https://www.law.cornell.edu/cfr/text/45/155.20>
 - [S2] 45 CFR 156.130: <https://www.law.cornell.edu/cfr/text/45/156.130>
@@ -114,16 +164,27 @@ Regulation and statute text was read at Cornell's Legal Information Institute, a
 - [S11] 26 CFR 1.36B-2: <https://www.law.cornell.edu/cfr/text/26/1.36B-2>
 - [S12] 2025 HHS poverty guidelines: <https://www.federalregister.gov/documents/2025/01/17/2025-01377/annual-update-of-the-hhs-poverty-guidelines>
 - [S13] 2026 HHS poverty guidelines: <https://www.federalregister.gov/documents/2026/01/15/2026-00755/annual-update-of-the-hhs-poverty-guidelines>
-- [S14] 45 CFR 147.102: <https://www.law.cornell.edu/cfr/text/45/147.102>
+- [S14] 45 CFR 147.102 (govinfo): <https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec147-102.pdf>
 - [S15] 45 CFR 156.155: <https://www.law.cornell.edu/cfr/text/45/156.155>
 - [S16] 26 U.S.C. 223: <https://www.law.cornell.edu/uscode/text/26/223>
+- [S17] HealthCare.gov, CHOICE Arrangements: <https://www.healthcare.gov/small-businesses/learn-more/individual-coverage-hra/>
+- [S18] CMS, CHOICE Arrangement look-up table data dictionary: <https://www.cms.gov/files/document/choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table-data-dictionary.pdf>
+- [S19] 26 CFR 54.9802-4 (govinfo): <https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol19/pdf/CFR-2025-title26-vol19-sec54-9802-4.pdf>. 45 CFR 146.123 contains the parallel rule.
+- [S20] 29 CFR 2510.3-1(l) (govinfo): <https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol9/pdf/CFR-2025-title29-vol9-sec2510-3-1.pdf>
+- [S21] 26 CFR 1.36B-2 (govinfo): <https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/pdf/CFR-2025-title26-vol1-sec1-36B-2.pdf>
+- [S22] CMS, Health Reimbursement Arrangements: <https://www.cms.gov/marketplace/private-health-insurance/health-reimbursement-arrangements>
+- [S23] CMS, disclaimer for the machine-readable URL file: <https://www.cms.gov/CCIIO/Resources/Data-Resources/Downloads/Data-Disclaimer-Machine-readable-URL-PUF.pdf>
 
 ## To verify
 
 - Revised 2026 reduced cost-sharing limits.
 - Whether the section 4980H proposed regulations have been finalized.
 - The percentage each employer safe harbor uses. The regulation text read shows 9.5%; the indexing rule was not read.
-- The full text of 26 CFR 1.36B-2(c)(5) and the ICHRA employee classes in 26 CFR 54.9802-4, which were read only in part.
+- Employer penalty amounts under section 4980H. No primary source has been opened, so no amount appears here.
+- The reuse terms and update schedule of the LCSP look-up tables, and the contents of the 2026 table, which was not opened.
+- State licensing rules on recommending insurance.
+- The minimum legal age for tobacco use, which limits who may be charged a tobacco rate.
+- Rules for combining class types in 26 CFR 54.9802-4(d), which were read only in part.
 - The effective date of the bronze and catastrophic HDHP rule.
 - Which poverty guideline year applies to each coverage year.
 - State age curves, and states with different age or tobacco rules.

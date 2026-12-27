@@ -18,7 +18,7 @@ Option 2, in a pnpm workspace. `apps/web` reaches data only through the API's Gr
 
 ## Consequences
 
-- Money and enrollment changes stay in one database transaction.
+- Money and coverage-record changes stay in one database transaction.
 - Shared packages avoid duplicate rules.
 - There are two processes to run locally, and the boundaries depend on lint rules rather than on a network.
 

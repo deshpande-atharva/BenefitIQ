@@ -61,4 +61,4 @@ Rules cite the Federal Register, IRS and CMS publications listed in [Domain rese
 
 ## Synthetic data
 
-All people, households, employers and elections will be generated. Real personal or health information must not be used, including for testing.
+All people, households, employers and coverage records will be generated. Real personal or health information must not be used, including for testing.

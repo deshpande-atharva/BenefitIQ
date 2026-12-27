@@ -14,7 +14,7 @@ Users will act on premiums, subsidies and eligibility. Language models produce v
 
 ## Decision
 
-Option 2. AI never calculates authoritative money, determines final eligibility, modifies policies or submits enrollment. Rules and enrollment code never import the AI package. The core product works with AI disabled.
+Option 2. AI never calculates authoritative money, determines final eligibility, modifies policies or submits anything. Rules and reconciliation code never import the AI package. The core product works with AI disabled.
 
 ## Consequences
 

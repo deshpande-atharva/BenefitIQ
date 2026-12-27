@@ -29,6 +29,6 @@
 
 - Property tests for allocation and accumulators.
 - Published worked examples as rule fixtures.
-- Parity tests across server, browser and enrollment verification.
+- Parity tests across server and browser.
 - Cross-tenant and concurrency tests.
 - An evaluation harness for AI features.

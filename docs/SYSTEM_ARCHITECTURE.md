@@ -1,12 +1,12 @@
 # System architecture
 
-BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record.
+BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record. [ADR-0012](adr/0012-product-direction.md) sets the product direction. What exists today is the foundation, a plan dataset for one area, and a rules engine in progress. No user-facing feature exists yet.
 
 ## Context
 
 ```mermaid
 flowchart LR
-  person[Individual or employee] --> web
+  person[Employee] --> web
   admin[Employer administrator] --> web
   web[apps/web<br/>Next.js] -->|GraphQL| api[apps/api<br/>GraphQL Yoga]
   api --> db[(PostgreSQL)]
@@ -24,17 +24,17 @@ Solid lines to and from `apps/api` and PostgreSQL describe the intended runtime 
 
 ## Deployables
 
-| Deployable    | Responsibility                                  | State       |
-| ------------- | ----------------------------------------------- | ----------- |
-| `apps/web`    | Server-rendered pages and interactive estimator | One page    |
-| `apps/api`    | System-of-record GraphQL API                    | Skeleton    |
-| `apps/worker` | Asynchronous consumers                          | Not created |
+| Deployable    | Responsibility                        | State       |
+| ------------- | ------------------------------------- | ----------- |
+| `apps/web`    | Decision workspace and employer views | One page    |
+| `apps/api`    | System-of-record GraphQL API          | Skeleton    |
+| `apps/worker` | Asynchronous consumers                | Not created |
 
 ## Packages
 
 | Package                  | Responsibility                                                            | State              |
 | ------------------------ | ------------------------------------------------------------------------- | ------------------ |
-| `packages/rules`         | Pure, isomorphic calculation engine; the single source of truth for money | Not created        |
+| `packages/rules`         | Pure, isomorphic calculation engine; the single source of truth for money | In progress        |
 | `packages/domain`        | Exact amounts and the cost-sharing grammar; shared types                  | In use             |
 | `packages/data-pipeline` | Download, profile, validation and loading of CMS files                    | One state and year |
 | `packages/database`      | Migrations, connection configuration and pools                            | In use             |
@@ -55,12 +55,12 @@ Active now:
 Planned with their packages:
 
 - `packages/rules` imports only `packages/domain`: no I/O, clock, randomness, environment or framework access.
-- `packages/rules`, `packages/domain` and enrollment modules must not import `packages/agents`.
-- `packages/agents` reads through typed tools and never imports database or enrollment write modules.
+- `packages/rules`, `packages/domain` and reconciliation modules must not import `packages/agents`.
+- `packages/agents` reads through typed tools and never imports modules that write to the database.
 
 ## Deterministic core and optional AI
 
-The core consists of plan data, rules, eligibility, policies and enrollment. It has no dependency on the AI layer. The AI layer may read core results and policy documents and produce cited explanations. It cannot write to the core or supply numbers to it.
+The core consists of plan data, rules, affordability, policies, coverage records and reimbursement reconciliation. It has no dependency on the AI layer. The AI layer may read core results and policy documents and produce cited explanations. It cannot write to the core or supply numbers to it.
 
 ## Ports
 
