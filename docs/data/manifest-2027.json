@@ -3,20 +3,6 @@
   "landingPage": "https://www.cms.gov/marketplace/resources/data/public-use-files",
   "files": [
     {
-      "name": "serviceAreas",
-      "csv": "Service_Area_PUF.csv",
-      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
-      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
-      "archiveBytes": 38576,
-      "archiveSha256": "9ec5a16b7f87652cd70d44cc7fe55f7c1df755532736683cb05e204eeb1dc686",
-      "contentBytes": 697244,
-      "contentSha256": "9488a944bfab211bf9b2651ce7a05c9709483bbcf9659c417235123a2b87685b",
-      "etag": "\"a88bb880186c823d3959e735f78c8ff9:1797949607.571719\"",
-      "lastModified": "Tue, 22 Dec 2026 14:26:47 GMT",
-      "sourceUpdatedOn": "2026-12-17",
-      "retrievedAt": "2026-12-27T03:21:10.154Z"
-    },
-    {
       "name": "planAttributes",
       "csv": "Plan_Attributes_PUF.csv",
       "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/plan-attributes-puf.zip",
@@ -57,6 +43,20 @@
       "lastModified": "Tue, 22 Dec 2026 14:26:53 GMT",
       "sourceUpdatedOn": "2026-12-17",
       "retrievedAt": "2026-12-27T03:21:10.105Z"
+    },
+    {
+      "name": "serviceAreas",
+      "csv": "Service_Area_PUF.csv",
+      "sourceUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
+      "finalUrl": "https://download.cms.gov/marketplace-puf/2027/service-area-puf.zip",
+      "archiveBytes": 38576,
+      "archiveSha256": "9ec5a16b7f87652cd70d44cc7fe55f7c1df755532736683cb05e204eeb1dc686",
+      "contentBytes": 697244,
+      "contentSha256": "9488a944bfab211bf9b2651ce7a05c9709483bbcf9659c417235123a2b87685b",
+      "etag": "\"a88bb880186c823d3959e735f78c8ff9:1797949607.571719\"",
+      "lastModified": "Tue, 22 Dec 2026 14:26:47 GMT",
+      "sourceUpdatedOn": "2026-12-17",
+      "retrievedAt": "2026-12-27T03:21:10.154Z"
     },
     {
       "name": "businessRules",

@@ -2,14 +2,17 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { acquire, verifyContent } from './acquire.ts';
+import { createImporterPool, loadImporterConfig } from '@benefitiq/database';
 import { loadDataPaths } from './config.ts';
 import { costSharingEntries } from './cost-sharing-rows.ts';
 import { readCsv } from './csv.ts';
+import { loadSlice } from './load-slice.ts';
 import { readManifest, writeFileAtomically } from './manifest.ts';
 import { profileFile, type Dictionary, type ProfileContext } from './profile.ts';
 import { renderReport, type StoredProfile } from './profile-report.ts';
 import {
   fetchReference,
+  readRatingAreaFile,
   readReference,
   writeRatingAreas,
 } from './reference.ts';
@@ -158,6 +161,25 @@ async function report(): Promise<void> {
   await writeFileAtomically(target, markdown);
 }
 
+async function load(): Promise<void> {
+  const { raw } = loadDataPaths(process.env);
+  const slice = await readSlice(slicePath);
+  const manifest = await readManifest(join(raw, 'manifest.json'));
+  if (!manifest) throw new Error('No manifest was found; run data:fetch');
+  const ratingAreas = await readRatingAreaFile(referenceDirectory, planYear, slice.state);
+  const pool = createImporterPool(loadImporterConfig(process.env));
+  try {
+    const result = await loadSlice({ pool, slice, manifest, rawDirectory: raw, ratingAreas, log });
+    log(`run ${result.runId}, dataset version ${result.versionId}: ${result.status.toLowerCase()}`);
+    if (result.status === 'UNCHANGED') return;
+    console.table(result.reconciliation);
+    console.table(result.validations);
+    if (result.status === 'VALIDATION_FAILED') process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
+}
+
 const commands: Record<string, () => Promise<void>> = {
   fetch: async () => {
     const { raw } = loadDataPaths(process.env);
@@ -181,6 +203,7 @@ const commands: Record<string, () => Promise<void>> = {
   },
   profile,
   'select-slice': selectSlice,
+  'load-slice': load,
   report,
 };
 

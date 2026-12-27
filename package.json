@@ -27,7 +27,8 @@
     "data:reference": "pnpm --filter @benefitiq/data-pipeline run cli reference",
     "data:select-slice": "pnpm --filter @benefitiq/data-pipeline run cli select-slice",
     "test:data": "pnpm --filter @benefitiq/data-pipeline run test:data",
-    "data:report": "pnpm --filter @benefitiq/data-pipeline run cli report"
+    "data:report": "pnpm --filter @benefitiq/data-pipeline run cli report",
+    "data:load-slice": "pnpm --filter @benefitiq/data-pipeline run cli load-slice"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -169,9 +169,11 @@ export async function acquire(options: AcquireOptions): Promise<AcquireResult> {
     );
   }
 
-  const untouched =
-    previous?.files.filter((file) => !names.includes(file.name as SourceName)) ?? [];
-  const manifest = { planYear, landingPage, files: [...files, ...untouched] };
+  const kept =
+    previous?.files.filter((file) => !files.some(({ name }) => name === file.name)) ?? [];
+  const order = (file: ManifestFile) => sourceNames.indexOf(file.name as SourceName);
+  const all = [...files, ...kept].sort((a, b) => order(a) - order(b));
+  const manifest = { planYear, landingPage, files: all };
   await writeFileAtomically(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   return { manifest, outcomes };
 
