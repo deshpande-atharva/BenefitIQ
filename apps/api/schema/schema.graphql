@@ -1,0 +1,9 @@
+type Query {
+  "Identifies the running API build."
+  serviceInfo: ServiceInfo!
+}
+
+type ServiceInfo {
+  name: String!
+  version: String!
+}
