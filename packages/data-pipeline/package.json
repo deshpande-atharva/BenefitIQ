@@ -7,7 +7,8 @@
   "scripts": {
     "cli": "node --env-file-if-exists=../../.env src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run --project unit"
+    "test:unit": "vitest run --project unit",
+    "test:data": "node --env-file-if-exists=../../.env ./node_modules/vitest/vitest.mjs run --project data"
   },
   "dependencies": {
     "@benefitiq/database": "workspace:*",

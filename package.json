@@ -22,7 +22,12 @@
     "db:down": "docker compose --env-file .env -f docker/compose.yaml down",
     "db:migrate": "pnpm --filter @benefitiq/database run migrate",
     "db:roles": "docker compose --env-file .env -f docker/compose.yaml exec postgres sh /docker-entrypoint-initdb.d/02-plan-roles.sh",
-    "data:fetch": "pnpm --filter @benefitiq/data-pipeline run cli fetch"
+    "data:fetch": "pnpm --filter @benefitiq/data-pipeline run cli fetch",
+    "data:profile": "pnpm --filter @benefitiq/data-pipeline run cli profile",
+    "data:reference": "pnpm --filter @benefitiq/data-pipeline run cli reference",
+    "data:select-slice": "pnpm --filter @benefitiq/data-pipeline run cli select-slice",
+    "test:data": "pnpm --filter @benefitiq/data-pipeline run test:data",
+    "data:report": "pnpm --filter @benefitiq/data-pipeline run cli report"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

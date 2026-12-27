@@ -1,0 +1,8 @@
+BusinessYear,StateCode,IssuerId,SourceName,ImportDate,ServiceAreaId,ServiceAreaName,CoverEntireState,County,PartialCounty,ZipCodes,PartialCountyJustification,MarketCoverage,DentalOnlyPlan
+2027,ZZ,90001,SYNTHETIC,2026-10-07,ZZS001,Example statewide,Yes,,,,,Individual,No
+2027,ZZ,90002,SYNTHETIC,2026-10-07,ZZS001,Example two counties,No,99001,No,,,Individual,No
+2027,ZZ,90002,SYNTHETIC,2026-10-07,ZZS001,Example two counties,No,99003,Yes,"00001, 00002",example,Individual,No
+2027,ZZ,90002,SYNTHETIC,2026-10-07,ZZS001,Example two counties,No,99001,No,,,Individual,No
+2027,ZZ,90002,SYNTHETIC,2026-10-07,ZZS002,Example elsewhere,No,99005,No,,,Individual,No
+2027,ZZ,90001,SYNTHETIC,2026-10-07,ZZS009,Example dental,Yes,,,,,Individual,Yes
+2027,YY,90009,SYNTHETIC,2026-10-07,YYS001,Other state,Yes,,,,,Individual,No

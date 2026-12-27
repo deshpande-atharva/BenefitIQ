@@ -1,0 +1,19 @@
+BusinessYear,StateCode,IssuerId,SourceName,ImportDate,StandardComponentId,PlanId,BenefitName,CopayInnTier1,CopayInnTier2,CopayOutofNet,CoinsInnTier1,CoinsInnTier2,CoinsOutofNet,IsEHB,IsCovered,QuantLimitOnSvc,LimitQty,LimitUnit,Exclusions,Explanation,EHBVarReason,IsExclFromInnMOOP,IsExclFromOonMOOP
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Primary Care Visit to Treat an Injury or Illness,$30.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,No,,,,"First line
+second line, with a comma",,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Specialist Visit,$60.00 Copay after deductible,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Emergency Room Services,$250.00 Copay with deductible,,Not Applicable,20.00% Coinsurance after deductible,,20.00% Coinsurance after deductible,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,"Inpatient Hospital Services (e.g., Hospital Stay)",See plan documents,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,Yes,60.0,Days per Year,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Cosmetic Surgery,,,,,,,,Not Covered,,,,,,,,
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Laboratory Outpatient and Professional Services,$12.345,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,X-rays and Diagnostic Imaging,$1O.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Primary Care Visit to Treat an Injury or Illness,$35.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-01,Truncated Row,$10.00,
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010001,90001ZZ0010001-04,Primary Care Visit to Treat an Injury or Illness,$0.00,,Not Applicable,0.00%,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90002,SYNTHETIC,2026-10-07,90002ZZ0010001,90002ZZ0010001-01,Primary Care Visit to Treat an Injury or Illness,Not Applicable,Not Applicable,Not Applicable,No Charge after deductible,40.00% Coinsurance after deductible,50.00% Coinsurance after deductible,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90002,SYNTHETIC,2026-10-07,90002ZZ0010001,90002ZZ0010001-01,Specialist Visit,Not Applicable,,Not Applicable,20.00% Coinsurance after deductible,,50.00% Coinsurance after deductible,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0010002,90001ZZ0010002-01,Primary Care Visit to Treat an Injury or Illness,$30.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90002,SYNTHETIC,2026-10-07,90002ZZ0010002,90002ZZ0010002-01,Primary Care Visit to Treat an Injury or Illness,$30.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0090001,90001ZZ0090001-01,Dental Check-Up for Children,$0.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,ZZ,90001,SYNTHETIC,2026-10-07,90001ZZ0999999,90001ZZ0999999-01,Primary Care Visit to Treat an Injury or Illness,$30.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes
+2027,YY,90009,SYNTHETIC,2026-10-07,90009YY0010001,90009YY0010001-01,Primary Care Visit to Treat an Injury or Illness,$30.00,,Not Applicable,Not Applicable,,100.00%,Yes,Covered,,,,,,,No,Yes

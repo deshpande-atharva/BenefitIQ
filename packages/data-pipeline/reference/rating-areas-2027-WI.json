@@ -1,0 +1,14 @@
+{
+  "planYear": 2027,
+  "state": "WI",
+  "csv": "rating-areas-2027-WI.csv",
+  "csvSha256": "bf863bf7e15a862e79f425a41fa66ee6f4954566626b106c8984b9b17aeb724a",
+  "source": {
+    "sourceUrl": "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/wi-gra",
+    "bytes": 193667,
+    "sha256": "285e2bb38cfd1e00f9577cbfac76dccb777221118939885797e009565f235327",
+    "retrievedAt": "2026-12-27T03:23:29.789Z",
+    "pageLastModified": "2024-09-10"
+  },
+  "problems": []
+}
