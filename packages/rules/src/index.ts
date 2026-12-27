@@ -1,5 +1,14 @@
 export { assumptions, type Assumption, type AssumptionId } from './assumptions.ts';
 export { canonicalize } from './canonical.ts';
+export * from './compare.ts';
+export {
+  engineVersion,
+  evaluate,
+  scenarioEvents,
+  type Evaluation,
+  type EvaluationInput,
+  type Invalid,
+} from './evaluate.ts';
 export {
   add,
   allocate,
@@ -12,3 +21,14 @@ export {
   type RoundingRule,
 } from './numeric.ts';
 export * from './parameters.ts';
+export type { CountedReason, MemberPremium, Premium, RateReason } from './premium.ts';
+export * from './scenarios/index.ts';
+export {
+  mappingVersion,
+  serviceMappings,
+  type ServiceCategory,
+  type ServiceMapping,
+} from './services.ts';
+export type { AccumulatorState, CoverageStatus, Line, LineResult, Simulation } from './simulate.ts';
+export type * from './types.ts';
+export type { Exclusion, ExclusionId, WorstCase } from './worst-case.ts';
