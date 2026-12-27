@@ -107,6 +107,8 @@ describe('parseCostSharing', () => {
     ],
     ['No Charge after deductible', '0.00% Coinsurance after deductible', none('after')],
     ['$0.00', '0.00%', none('exempt')],
+    ['$0.00', 'Not Applicable', none('exempt')],
+    ['$0.00 Copay after deductible', 'Not Applicable', none('after')],
     [
       '$20.00 Copay after deductible',
       'No Charge after deductible',

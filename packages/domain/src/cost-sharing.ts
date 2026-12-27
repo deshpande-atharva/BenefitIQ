@@ -135,8 +135,11 @@ export function parseCostSharing(
   }
 
   if (coinsurance.kind === 'notApplicable') {
+    if (copay.kind === 'noCharge') return supported({ kind: 'none', deductible: copay.deductible });
     return supported(
-      copay.kind === 'noCharge' ? { kind: 'none', deductible: copay.deductible } : copay,
+      copay.cents === 0n && copay.deductible !== 'with'
+        ? { kind: 'none', deductible: copay.deductible }
+        : copay,
     );
   }
 
