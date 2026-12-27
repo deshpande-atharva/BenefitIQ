@@ -4,7 +4,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'BenefitIQ',
-  description: 'Health plan comparison and simulated enrollment using public plan data.',
+  description: 'ICHRA decision support using public plan data and synthetic people.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
