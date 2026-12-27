@@ -1,0 +1,36 @@
+{
+  "name": "benefitiq",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0 && pnpm run lint:format && pnpm run lint:boundaries",
+    "lint:format": "prettier --check apps docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs apps",
+    "format": "prettier --write apps docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "typecheck": "pnpm -r run typecheck",
+    "test:unit": "pnpm -r --if-present run test:unit",
+    "test:integration": "pnpm -r --if-present run test:integration",
+    "test:e2e": "pnpm -r --if-present run test:e2e",
+    "check": "pnpm run \"/^(lint|typecheck|test:unit)$/\" && pnpm run \"/^test:(integration|e2e)$/\"",
+    "db:up": "docker compose --env-file .env -f docker/compose.yaml up -d --wait",
+    "db:down": "docker compose --env-file .env -f docker/compose.yaml down",
+    "db:migrate": "pnpm --filter @benefitiq/api run migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
