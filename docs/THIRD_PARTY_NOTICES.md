@@ -2,22 +2,24 @@
 
 Production dependency licenses, taken from `pnpm -r licenses list --prod` on Windows x64 for the committed lockfile. Platform-specific packages differ on other systems.
 
-| License                          | Packages | Names                                                                         |
-| -------------------------------- | -------- | ----------------------------------------------------------------------------- |
-| MIT                              | 95       | Includes Next.js, React, GraphQL.js, GraphQL Yoga, Kysely, pg, pino and Zod   |
-| ISC                              | 7        | electron-to-chromium, lru-cache, pg-int8, picocolors, semver, split2, yallist |
-| Apache-2.0                       | 4        | @swc/helpers, baseline-browser-mapping, detect-libc, sharp                    |
-| BSD-3-Clause                     | 1        | source-map-js                                                                 |
-| 0BSD                             | 1        | tslib                                                                         |
-| CC-BY-4.0                        | 1        | caniuse-lite                                                                  |
-| Apache-2.0 AND LGPL-3.0-or-later | 1        | @img/sharp-win32-x64                                                          |
+| License      | Packages | Names                                                                         |
+| ------------ | -------- | ----------------------------------------------------------------------------- |
+| MIT          | 94       | Includes Next.js, React, GraphQL.js, GraphQL Yoga, Kysely, pg, pino and Zod   |
+| ISC          | 7        | electron-to-chromium, lru-cache, pg-int8, picocolors, semver, split2, yallist |
+| Apache-2.0   | 2        | @swc/helpers, baseline-browser-mapping                                        |
+| BSD-3-Clause | 1        | source-map-js                                                                 |
+| 0BSD         | 1        | tslib                                                                         |
+| CC-BY-4.0    | 1        | caniuse-lite                                                                  |
 
-No package reported an unknown license.
+No package reported an unknown or copyleft license.
 
 ## Needs review
 
-- **LGPL-3.0-or-later (weak copyleft).** Next.js installs `sharp` as an optional dependency for image optimization. Its Windows binary includes libvips, and on Linux the same library arrives as `@img/sharp-libvips-linux-x64`, also LGPL-3.0-or-later. BenefitIQ does not use image optimization. Distributing a container image or bundle that includes these binaries would carry LGPL obligations. The alternative is to exclude the optional packages.
 - **CC-BY-4.0.** `caniuse-lite` data requires attribution: browser support data from [caniuse.com](https://caniuse.com), packaged by the Browserslist project.
+
+## Excluded packages
+
+Next.js declares `sharp` as an optional dependency for image optimization. Its prebuilt binaries include libvips under LGPL-3.0-or-later. An override in `pnpm-workspace.yaml` removes it, and `images.unoptimized` is set because the app does not optimize images. Removing that override brings the LGPL obligations back for any distributed build.
 
 ## NOTICE files
 
