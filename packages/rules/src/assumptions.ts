@@ -70,9 +70,9 @@ export const assumptions = {
     basis: 'The data dictionary says it applies to an inpatient stay when copays are per day.',
   },
   ENCOUNTER_COPAY_ONCE: {
-    statement: 'Services of one benefit within one stay or visit share a single copay.',
+    statement: 'Services of one inpatient benefit within one stay share a single copay.',
     basis:
-      'The CMS calculator instructions apply inpatient cost sharing once to all inpatient services of the childbirth example. Other settings are assumed to match.',
+      'The CMS calculator instructions apply inpatient cost sharing once to all inpatient services of the childbirth example. Other stays are assumed to match. Outside a stay, each service is charged on its own.',
   },
   QUANTITY_LIMIT_USE: {
     statement: 'Quantity limits apply to each member, with no use before the coverage year.',

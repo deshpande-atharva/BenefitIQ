@@ -414,13 +414,13 @@ describe('services that cannot be priced', () => {
   it('leave the rest of a shared copay unknown when the first part of it is', () => {
     const variant = plan([
       filed,
-      benefit(names.emergency, '$500.00 Copay after deductible', 'Not Applicable'),
+      benefit(names.inpatient, '$500.00 Copay after deductible', 'Not Applicable'),
     ]);
     // The first visit may or may not have met the deductible, so the copay may or may not be due.
     const care = [
       event('SPECIALIST_VISIT', '2000', away),
-      event('EMERGENCY_ROOM', '300', { encounterId: 'x' }),
-      event('EMERGENCY_ROOM', '300', { encounterId: 'x' }),
+      event('INPATIENT_STAY', '300', { encounterId: 'x' }),
+      event('INPATIENT_STAY', '300', { encounterId: 'x' }),
     ];
     const { care: result, assumptions } = run(variant, scenario('care', ...care));
     expect(result?.lines.map((line) => line.result)).toEqual([

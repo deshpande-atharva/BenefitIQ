@@ -107,6 +107,10 @@ Born January 1, 1963: 64 on January 1, 2027, so **$1,200.00**. Born January 2, 1
 
 `$500.00 Copay per Stay`, facility $7,000 and anesthesia $1,400 in one stay. Calculator: the inpatient copay is applied once to all inpatient services. Facility: copay **$500**, plan **$6,500**. Anesthesia: copay **$0**, plan **$1,400**.
 
+### G38 Two services of one emergency visit
+
+The plan charges a $500.00 emergency copay without a deductible. Services of $800.00 and $300.00 belong to one visit. The Calculator applies cost sharing once only for inpatient services of a stay, so each service here is charged on its own: **$500.00**, then the copay capped at the allowed amount, **$300.00**.
+
 ## Accumulators
 
 ### G20 Out-of-pocket maximum met within one service

@@ -298,7 +298,8 @@ export function simulate(
         count = maximum > 0 ? Math.min(coveredUnits, maximum) : coveredUnits;
       }
       copayDue = times(terms.cents as Cents, BigInt(count));
-      if (event.encounterId !== undefined) {
+      // Only a stay has a source for sharing one copay. Other visits are charged per service.
+      if (event.encounterId !== undefined && mapping.unit === 'DAY') {
         assume('ENCOUNTER_COPAY_ONCE');
         const key = `${usageKey}\n${event.encounterId}`;
         encounter = encounters.get(key) ?? { left: copayDue, uncertain: false };

@@ -108,7 +108,7 @@ export interface CareEvent {
   readonly allowedAmount: Cents;
   readonly provenance: Provenance;
   readonly network: Network;
-  /** Services with the same id belong to one stay or visit. */
+  /** Services with the same id belong to one stay or visit. Only a stay shares its copay. */
   readonly encounterId?: string;
 }
 

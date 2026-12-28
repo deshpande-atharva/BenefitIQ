@@ -246,6 +246,17 @@ describe('cost-sharing forms', () => {
       ['0', '0', '0', '1400', '0'],
     ]);
   });
+
+  golden('G38', 'two services of one emergency visit', () => {
+    const { lines } = run(plan([benefit(names.emergency, '$500.00', 'Not Applicable')]), [
+      event('EMERGENCY_ROOM', '800', { encounterId: 'visit' }),
+      event('EMERGENCY_ROOM', '300', { encounterId: 'visit' }),
+    ]);
+    expectLines(lines, [
+      ['0', '500', '0', '300', '0'],
+      ['0', '300', '0', '0', '0'],
+    ]);
+  });
 });
 
 describe('accumulators', () => {
@@ -576,7 +587,7 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.0.0',
+      engineVersion: '1.1.0',
       datasetVersionId: '7',
       planYear: 2027,
       parameterVersion: '2027.1',

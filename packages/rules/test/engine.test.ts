@@ -20,6 +20,7 @@ import {
   type Household,
   type PlanVariant,
   type Scenario,
+  type ServiceCategory,
 } from '../src/index.ts';
 import {
   adult,
@@ -423,19 +424,32 @@ describe('services without a known cost', () => {
     for (const id of result.assumptions) expect(assumptions[id].basis).not.toBe('');
   });
 
-  it('shares a copay across an encounter until it is used up', () => {
-    const result = run(
-      plan([benefit(names.emergency, '$500.00', 'Not Applicable')]),
-      scenario(
-        'care',
-        event('EMERGENCY_ROOM', '350', { encounterId: 'x' }),
-        event('EMERGENCY_ROOM', '300', { encounterId: 'x' }),
-        event('EMERGENCY_ROOM', '300', { encounterId: 'y' }),
-      ),
-    );
-    expect(
-      result.care?.lines.map((line) => (line.result.state === 'KNOWN' ? line.result.copay : null)),
-    ).toEqual([usd('350'), usd('150'), usd('300')]);
+  it('shares a copay across one stay until it is used up, and nowhere else', () => {
+    const copays = (name: string, service: ServiceCategory) => {
+      const result = run(
+        plan([benefit(name, '$500.00', 'Not Applicable')]),
+        scenario(
+          'care',
+          event(service, '350', { encounterId: 'x' }),
+          event(service, '300', { encounterId: 'x' }),
+          event(service, '300', { encounterId: 'y' }),
+        ),
+      );
+      return {
+        amounts: result.care?.lines.map((line) =>
+          line.result.state === 'KNOWN' ? line.result.copay : null,
+        ),
+        assumed: result.assumptions.includes('ENCOUNTER_COPAY_ONCE'),
+      };
+    };
+    expect(copays(names.inpatient, 'INPATIENT_STAY')).toEqual({
+      amounts: [usd('350'), usd('150'), usd('300')],
+      assumed: true,
+    });
+    expect(copays(names.emergency, 'EMERGENCY_ROOM')).toEqual({
+      amounts: [usd('350'), usd('300'), usd('300')],
+      assumed: false,
+    });
   });
 
   it('flags free text that it does not read', () => {
