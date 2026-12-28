@@ -319,7 +319,8 @@ it('gives the same bytes for the same input, whatever the order of its lists', a
     }),
     { numRuns: 25 },
   );
-});
+  // This assesses a whole workforce 75 times, which is slow when other checks share the processor.
+}, 30_000);
 
 it('has no plan comparison in anything an employer sees', () => {
   const banned = /rank|best|score|recommend|cheap|compare/i;
