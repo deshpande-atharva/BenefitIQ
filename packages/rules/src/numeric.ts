@@ -68,8 +68,9 @@ export function allocate(total: Cents, weights: readonly bigint[]): Cents[] {
     remainder: (total * weight) % sum,
   }));
   let left = total - parts.reduce((running, part) => running + part.whole, 0n);
+  // Sorting is stable, so equal remainders keep their order.
   const ordered = parts.toSorted((a, b) =>
-    a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1,
+    a.remainder === b.remainder ? 0 : a.remainder > b.remainder ? -1 : 1,
   );
   const extra = new Set<number>();
   for (const { index } of ordered) {

@@ -92,6 +92,19 @@ describe('limits that are filed without an amount', () => {
     expect(care.lines[0]?.result).toEqual(unknown);
   });
 
+  it('make a service unknown when its deductible has no amount', () => {
+    const variant = without('INDIVIDUAL', 'DEDUCTIBLE');
+    const after = benefit(
+      names.laboratory,
+      'Not Applicable',
+      '20.00% Coinsurance after deductible',
+    );
+    const { care } = run({ ...variant, benefits: { [names.laboratory]: after } }, [
+      event('LABORATORY', '50'),
+    ]);
+    expect(care.lines[0]?.result).toEqual(unknown);
+  });
+
   it('make a service unknown for a family only when the shared limit is missing', () => {
     const line = (variant: PlanVariant) =>
       run(variant, [event('LABORATORY', '50')], couple).care.lines[0]?.result;
@@ -110,6 +123,13 @@ describe('limits that are filed without an amount', () => {
       expect(worst?.outOfPocketMaximum).toEqual({ state: 'UNKNOWN', gaps });
       expect(worst?.bound).toEqual({ state: 'UNKNOWN', gaps });
     }
+  });
+
+  it('leave the bound unsupported when the premium is, and explain every exclusion', () => {
+    const worst = run({ ...tests, rates: [] }, []).worstCase;
+    expect(worst?.netPremium.state).toBe('UNSUPPORTED');
+    for (const { statement } of worst?.exclusions ?? []) expect(statement).toMatch(/^[A-Z].+\.$/);
+    expect(worst?.exclusions.length).toBeGreaterThan(4);
   });
 
   it('add separate medical and drug maximums, and need both', () => {
@@ -175,6 +195,27 @@ describe('services that cost nothing or stay unknown', () => {
     expect(care.lines[0]?.result).toMatchObject({ state: 'KNOWN', copay: usd('150') });
   });
 
+  it('apply the specialty drug maximum to no other drug', () => {
+    const drug = plan([benefit(names.generic, 'Not Applicable', '50.00%')], {
+      modifiers: { ...noModifiers, specialtyDrugMaximum: usd('100') },
+    });
+    const { care } = run(drug, [event('GENERIC_DRUG', '900')]);
+    expect(care.lines[0]?.result).toMatchObject({ state: 'KNOWN', coinsurance: usd('450') });
+  });
+
+  it('charge each stay its own copay when nothing says the services belong together', () => {
+    const hospital = plan([benefit(names.inpatient, '$300.00 Copay per Stay', 'Not Applicable')]);
+    const { care } = run(hospital, [
+      event('INPATIENT_STAY', '5000'),
+      event('INPATIENT_STAY', '5000'),
+    ]);
+    expect(care.lines.map((line) => line.result)).toMatchObject([
+      { copay: usd('300') },
+      { copay: usd('300') },
+    ]);
+    expect(care.lines.map((line) => line.result.state)).toEqual(['KNOWN', 'KNOWN']);
+  });
+
   it('record how a copay before the deductible is treated', () => {
     const untilMet = benefit(names.specialist, '$30.00 Copay with deductible', '0.00%');
     expect(untilMet.terms).toMatchObject({ value: { kind: 'copayUntilDeductibleMet' } });
@@ -194,6 +235,7 @@ describe('exact values', () => {
 
   it('serialize zero in one way and refuse what is not plain data', () => {
     expect(canonicalize([-0, 0])).toBe('[0,0]');
+    expect(() => canonicalize(0.5)).toThrow('Only integers can be serialized');
     expect(() => canonicalize(undefined)).toThrow('Cannot serialize undefined');
     expect(() => canonicalize(() => 1)).toThrow('Cannot serialize function');
     expect(() => canonicalize(new Map())).toThrow('Cannot serialize object');
