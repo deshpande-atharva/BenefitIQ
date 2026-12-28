@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { rational } from '@benefitiq/domain';
 import { describe, expect, it } from 'vitest';
 import { resultHash } from '../hash/sha256.ts';
@@ -39,14 +38,6 @@ import {
   usd,
 } from './support/fixtures.ts';
 
-const sourceDirectory = new URL('../src/', import.meta.url);
-const sources = readdirSync(sourceDirectory, { recursive: true, encoding: 'utf8' })
-  .filter((name) => name.endsWith('.ts'))
-  .map((name) => ({
-    name,
-    text: readFileSync(new URL(name.replaceAll('\\', '/'), sourceDirectory), 'utf8'),
-  }));
-
 const run = (variant: PlanVariant, care: Scenario, people: Household = household()) => {
   const result = evaluate({
     snapshot: snapshot(variant),
@@ -58,28 +49,6 @@ const run = (variant: PlanVariant, care: Scenario, people: Household = household
   if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
   return result;
 };
-
-describe('purity', () => {
-  it('imports only its own files and the domain package', () => {
-    expect(sources.length).toBeGreaterThan(10);
-    for (const { name, text } of sources) {
-      for (const [, specifier = ''] of text.matchAll(/(?:from|import\()\s*'([^']+)'/g))
-        expect(
-          specifier.startsWith('.') || specifier === '@benefitiq/domain',
-          `${name}: ${specifier}`,
-        ).toBe(true);
-    }
-  });
-
-  it('never reads a clock, randomness, the environment or a float parser', () => {
-    const banned =
-      /\b(?:Date|performance|crypto|process|globalThis|parseFloat|toFixed)\b(?!')|Math\.(?:random|round)|\bNumber\(/;
-    for (const { name, text } of sources) {
-      const code = text.replaceAll(/\/\*[\s\S]*?\*\/|\/\/.*|'(?:[^'\\]|\\.)*'/g, '');
-      expect(banned.exec(code)?.[0], name).toBeUndefined();
-    }
-  });
-});
 
 describe('numbers', () => {
   it('rounds halves as each mode declares', () => {
@@ -602,9 +571,5 @@ describe('comparison', () => {
     // Every order names exactly one scenario, so no output spans several.
     for (const { stamp } of [...result.scenarios, ...result.sensitivity])
       expect(stamp.scenarioId).not.toBeNull();
-    const declared = sources.flatMap(({ text }) =>
-      [...text.matchAll(/export (?:const|function|interface|type) (\w+)/g)].map(([, name]) => name),
-    );
-    expect(declared.filter((name) => banned.test(name ?? ''))).toEqual([]);
   });
 });

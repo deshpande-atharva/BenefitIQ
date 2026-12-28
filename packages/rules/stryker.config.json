@@ -1,0 +1,13 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["src/**/*.ts", "!src/index.ts", "!src/types.ts", "!src/scenarios/**"],
+  "coverageAnalysis": "perTest",
+  "vitest": { "configFile": "test/mutation.config.ts" },
+  "concurrency": 1,
+  "timeoutMS": 20000,
+  "reporters": ["clear-text", "json"],
+  "clearTextReporter": { "logTests": false, "reportTests": false, "allowColor": false },
+  "jsonReporter": { "fileName": ".stryker-tmp/report.json" },
+  "tempDirName": ".stryker-tmp/sandbox"
+}

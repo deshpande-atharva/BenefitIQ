@@ -8,6 +8,9 @@ engineStrict: true
 # Next.js optional image optimizer. Its prebuilt binaries include LGPL libvips and the app serves no optimized images.
 overrides:
   'sharp:optional': '-'
+  # Patched versions for the mutation-testing tool, whose own releases still pin vulnerable ones.
+  '@stryker-mutator/core>minimatch': 11.0.11
+  'typed-rest-client>qs': 6.16.3
 
 # Optional native accelerators and install notices; nothing here needs to run at install time.
 allowBuilds:

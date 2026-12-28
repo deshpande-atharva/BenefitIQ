@@ -10,12 +10,15 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@benefitiq/domain": "workspace:*"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "26.6.12",
     "fast-check": "5.0.1",
     "typescript": "6.0.3",

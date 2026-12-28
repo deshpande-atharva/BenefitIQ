@@ -63,7 +63,7 @@ module.exports = {
   options: {
     doNotFollow: { path: 'node_modules' },
     exclude: {
-      path: '(^|/)(\\.next|dist|coverage|playwright-report|test-results)(/|$)|next-env\\.d\\.ts$',
+      path: '(^|/)(\\.next|dist|coverage|playwright-report|test-results|\\.stryker-tmp)(/|$)|next-env\\.d\\.ts$',
     },
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {

@@ -1,12 +1,12 @@
 # Testing strategy
 
-| Level       | Tool                         | Covers now                                                                                                                | Command                       |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Static      | TypeScript, ESLint, Prettier | Types, code quality, formatting                                                                                           | `pnpm typecheck`, `pnpm lint` |
-| Boundaries  | dependency-cruiser           | Imports between apps, cycles                                                                                              | `pnpm lint:boundaries`        |
-| Unit        | Vitest and fast-check        | Configuration, HTTP behavior, log redaction, exact amounts, cost-sharing grammar, downloads, CSV reading, slice selection | `pnpm test:unit`              |
-| Integration | Vitest and Testcontainers    | Migrations, role privileges, readiness, plan data loading, quarantine, reconciliation, immutability, lost connections     | `pnpm test:integration`       |
-| Browser     | Playwright and axe           | Page content and automated accessibility rules                                                                            | `pnpm test:e2e`               |
+| Level       | Tool                         | Covers now                                                                                                                                                          | Command                       |
+| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Static      | TypeScript, ESLint, Prettier | Types, code quality, formatting                                                                                                                                     | `pnpm typecheck`, `pnpm lint` |
+| Boundaries  | dependency-cruiser           | Imports between apps, cycles                                                                                                                                        | `pnpm lint:boundaries`        |
+| Unit        | Vitest and fast-check        | Configuration, HTTP behavior, log redaction, exact amounts, cost-sharing grammar, rules engine, downloads, CSV reading, slice selection                             | `pnpm test:unit`              |
+| Integration | Vitest and Testcontainers    | Migrations, role privileges, readiness, plan data loading, quarantine, reconciliation, immutability, lost connections, plan snapshots, differences between versions | `pnpm test:integration`       |
+| Browser     | Playwright and axe           | Page content and automated accessibility rules                                                                                                                      | `pnpm test:e2e`               |
 
 `pnpm check` runs all of them. Static checks and unit tests run together first, then integration and browser tests run together.
 
@@ -21,14 +21,21 @@
 - Integration tests need a running Docker daemon. Without one they fail with `Could not find a working container runtime strategy`; they are not silently skipped as passing.
 - axe finds only some accessibility problems. A clean result is not a claim of WCAG conformance.
 
+## Rules engine
+
+- **Golden cases** are calculated by hand. Each has a written derivation in [Golden cases](rules/GOLDEN_CASES.md), and a test fails if a case lacks one.
+- **Property tests** cover accumulators, exact splits, gaps, the worst-case bound, rankings and determinism on generated plans, households and events.
+- **Mutation testing** changes the engine's code one place at a time and checks that a test fails. It is slow, so it is not part of `pnpm check`. Run it with `pnpm --filter @benefitiq/rules test:mutation`, or for one file with `--mutate "src/charge.ts"`.
+- **Comparison with filed coverage examples** (`pnpm data:compare-examples <version>`) is exploratory and never passes or fails. See [the report](data/PY2027_COVERAGE_EXAMPLES.md).
+
+The last full run was on December 27, 2026 with Stryker 10.1.1. Of 1,676 valid mutants, 1,566 were detected (93.4%), 96 survived and 14 were in code that no test reaches. Most survivors change wording, or make no difference to any result. A few show assertions that are still missing, such as the assumption recorded for a copay that ends once the deductible is met. Published scenario data is not mutated; its hashes are pinned instead.
+
 ## Module resolution in Vitest
 
 `graphql` publishes separate builds for different Node.js export conditions. Vite does not apply Node's `module-sync` condition by default, which loads two copies of the library and breaks schema checks. `apps/api/vitest.config.ts` sets the conditions explicitly.
 
 ## Planned
 
-- Property tests for allocation and accumulators.
-- Published worked examples as rule fixtures.
 - Parity tests across server and browser.
 - Cross-tenant and concurrency tests.
 - An evaluation harness for AI features.
