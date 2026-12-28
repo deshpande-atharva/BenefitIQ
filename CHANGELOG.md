@@ -16,8 +16,16 @@
 - Versioned scenarios and a parameter registry with sources and supersession.
 - Plan-level cost-sharing fields, published as a second dataset version.
 - Commands that evaluate and compare plans, and a comparison with filed coverage examples.
+- Declared eligibility for cost-sharing variations. A comparison leaves out variants the household may not be shown and says why.
 
 ### Changed
 
 - The product direction is now a decision and reconciliation platform for individual coverage HRAs. It never enrolls anyone.
 - Source rows that share a key but differ are all quarantined.
+- One copay is shared only by the services of one inpatient stay. Other services are charged separately.
+- A filed coverage example counts as explained only when a named convention reproduces it.
+- Planner statistics are refreshed after a dataset version is published.
+
+### Known issues in the history
+
+- One API integration test fails at each commit from `9135e06` to `8014f33`, because the expected migration list was corrected only in `83b7398`. Skip that range when bisecting.
