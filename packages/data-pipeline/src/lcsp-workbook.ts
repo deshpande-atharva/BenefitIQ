@@ -1,11 +1,8 @@
 import { ageBands } from '@benefitiq/rules';
-import readWorkbook from 'read-excel-file/node';
+import { readSheets, type Cell, type SheetRows } from './workbook.ts';
 
 /** Raise this when parsing changes. A new value loads the same workbook as a new version. */
 export const lcspLoaderVersion = '1';
-
-export type Cell = string | null;
-export type SheetRows = readonly (readonly Cell[])[];
 
 export type LcspRejection =
   | 'DUPLICATE_KEY'
@@ -183,19 +180,6 @@ export function parseLcspSheets(sheets: ReadonlyMap<string, SheetRows>): LcspTab
   };
 }
 
-/** Reads cell values only. Macros and formulas in the workbook are never evaluated. */
 export async function readLcspWorkbook(path: string): Promise<LcspTable> {
-  const sheets = await readWorkbook(path, {
-    // Keeps the stored digits, so no amount passes through a floating-point number.
-    parseNumber: (text) => text,
-    worker: false,
-  });
-  return parseLcspSheets(
-    new Map(
-      sheets.map(({ sheet, data }) => [
-        sheet,
-        data.map((row) => row.map((cell) => (cell === null ? null : String(cell)))),
-      ]),
-    ),
-  );
+  return parseLcspSheets(await readSheets(path, ['Look-up', 'HRA_States', 'States']));
 }

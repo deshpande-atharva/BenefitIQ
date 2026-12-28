@@ -2,15 +2,15 @@
 
 Production dependency licenses, taken from `pnpm -r licenses list --prod` on Windows x64 for the committed lockfile. Platform-specific packages differ on other systems.
 
-| License       | Packages | Names                                                                                                          |
-| ------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| MIT           | 103      | Includes Next.js, React, GraphQL.js, GraphQL Yoga, Kysely, pg, pino, Zod, csv-parse, read-excel-file and yauzl |
-| ISC           | 7        | electron-to-chromium, lru-cache, pg-int8, picocolors, semver, split2, yallist                                  |
-| Apache-2.0    | 2        | @swc/helpers, baseline-browser-mapping                                                                         |
-| BSD-3-Clause  | 1        | source-map-js                                                                                                  |
-| 0BSD          | 1        | tslib                                                                                                          |
-| CC-BY-4.0     | 1        | caniuse-lite                                                                                                   |
-| BlueOak-1.0.0 | 1        | graceful-fs, through read-excel-file                                                                           |
+| License       | Packages | Names                                                                                         |
+| ------------- | -------- | --------------------------------------------------------------------------------------------- |
+| MIT           | 98       | Includes Next.js, React, GraphQL.js, GraphQL Yoga, Kysely, pg, pino, Zod, csv-parse and yauzl |
+| ISC           | 7        | electron-to-chromium, lru-cache, pg-int8, picocolors, semver, split2, yallist                 |
+| Apache-2.0    | 2        | @swc/helpers, baseline-browser-mapping                                                        |
+| BSD-3-Clause  | 1        | source-map-js                                                                                 |
+| 0BSD          | 1        | tslib                                                                                         |
+| CC-BY-4.0     | 1        | caniuse-lite                                                                                  |
+| BlueOak-1.0.0 | 1        | sax                                                                                           |
 
 No package reported an unknown or copyleft license.
 

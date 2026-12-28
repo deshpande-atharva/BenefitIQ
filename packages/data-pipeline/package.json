@@ -17,13 +17,14 @@
     "@benefitiq/rules": "workspace:*",
     "csv-parse": "7.0.3",
     "pg": "8.23.1",
-    "read-excel-file": "9.3.29",
+    "sax": "1.6.1",
     "yauzl": "3.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
+    "@types/sax": "1.2.7",
     "@types/yauzl": "3.4.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

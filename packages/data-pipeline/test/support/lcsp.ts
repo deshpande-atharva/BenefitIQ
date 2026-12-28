@@ -1,5 +1,5 @@
 import { ageBands } from '@benefitiq/rules';
-import type { SheetRows } from '../../src/lcsp-workbook.ts';
+import type { SheetRows } from '../../src/workbook.ts';
 import { zipFiles } from './zip.ts';
 
 export const lcspHeader = [
