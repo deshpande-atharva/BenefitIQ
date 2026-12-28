@@ -25,6 +25,14 @@ The repository contains no CMS plan data. It holds a [file manifest](data/manife
 - **Check:** the page and the Rate PUF use the same 16 rating areas. The page does not state a plan year, so the mapping is assumed to apply to 2027.
 - **Not found:** reuse terms on that page.
 
+## CMS employer premium look-up tables
+
+- **Use:** the lowest-cost silver premium for the employer safe-harbor test.
+- **Source:** the 2026 and 2027 workbooks on CMS's [health reimbursement arrangement page](https://www.cms.gov/marketplace/private-health-insurance/health-reimbursement-arrangements), retrieved on 2026-12-28.
+- **Terms:** neither the page nor the workbooks state any. The workbooks are not in the repository. The [manifest](data/manifest-lcsp.json) records URLs, sizes, checksums and dates, and `pnpm data:fetch-lcsp` downloads them.
+- **Handling:** the files contain macros. The importer reads the sheet data and never runs them.
+- **Coverage:** states that use HealthCare.gov. Results from the table are labelled with its version.
+
 ## Census county adjacency
 
 - **Use:** choosing neighboring counties and matching county names to FIPS codes.

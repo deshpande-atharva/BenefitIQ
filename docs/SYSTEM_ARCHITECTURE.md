@@ -34,13 +34,13 @@ Solid lines to and from `apps/api` and PostgreSQL describe the intended runtime 
 
 ## Packages
 
-| Package                  | Responsibility                                                            | State              |
-| ------------------------ | ------------------------------------------------------------------------- | ------------------ |
-| `packages/rules`         | Pure, isomorphic calculation engine; the single source of truth for money | In use             |
-| `packages/domain`        | Exact amounts and the cost-sharing grammar; shared types                  | In use             |
-| `packages/data-pipeline` | Download, profile, validation and loading of CMS files                    | One state and year |
-| `packages/database`      | Migrations, connections, plan snapshots and the rules command line        | In use             |
-| `packages/agents`        | Optional AI layer                                                         | Not created        |
+| Package                  | Responsibility                                                        | State              |
+| ------------------------ | --------------------------------------------------------------------- | ------------------ |
+| `packages/rules`         | Pure calculation engine for plan costs, affordability and class rules | In use             |
+| `packages/domain`        | Exact amounts and the cost-sharing grammar; shared types              | In use             |
+| `packages/data-pipeline` | Download, profile, validation and loading of CMS files                | One state and year |
+| `packages/database`      | Migrations, connections, plan snapshots and the rules command line    | In use             |
+| `packages/agents`        | Optional AI layer                                                     | Not created        |
 
 ## Module rules
 
@@ -121,6 +121,10 @@ erDiagram
 - `benefit_cost_sharing` keeps the source text beside the parsed value, status and reason code.
 - The runtime role reads `plan.published_*` views only. Quarantine, reconciliation and import records have no view.
 
+### Employer premium tables
+
+`lcsp_table_version` and `lcsp_premium` hold CMS's employer look-up tables, one version per file. They follow the same rules as plan data: rows keep their source line, rejected rows are quarantined, counts must add up, and a published version cannot change. The runtime role reads them through `plan.published_*` views. They are separate from dataset versions, because CMS publishes them on their own schedule and employer results must cite them alone.
+
 ## Calculation
 
 ```mermaid
@@ -129,11 +133,16 @@ flowchart LR
   snapshot -->|one version, one county| engine[evaluate and compare<br/>packages/rules]
   household[Synthetic household] --> engine
   scenarios[Versioned scenarios] --> engine
+  tables[(Employer premium tables)] -->|readLcspTables| afford[affordability and class rules<br/>packages/rules]
+  snapshot --> afford
+  workforce[Synthetic workforce<br/>and policy] --> afford
+  parameters --> afford
+  afford --> result
   parameters[Sourced parameters] --> engine
   engine --> result[Result with states,<br/>versions and SHA-256]
 ```
 
-[ADR-0013](adr/0013-rules-engine-interface.md) describes the interface, [Cost-sharing semantics](rules/COST_SHARING_SEMANTICS.md) the calculation, and [Supported rules](rules/SUPPORTED_RULES.md) its limits.
+[ADR-0013](adr/0013-rules-engine-interface.md) describes the interface, [Cost-sharing semantics](rules/COST_SHARING_SEMANTICS.md) the cost calculation, [Affordability rules](rules/AFFORDABILITY_RULES.md) the tests of an offer, and [Supported rules](rules/SUPPORTED_RULES.md) its limits.
 
 ## Tenancy design (proposed)
 

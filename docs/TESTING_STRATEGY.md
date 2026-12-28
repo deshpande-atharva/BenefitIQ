@@ -1,12 +1,12 @@
 # Testing strategy
 
-| Level       | Tool                         | Covers now                                                                                                                                                          | Command                       |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Static      | TypeScript, ESLint, Prettier | Types, code quality, formatting                                                                                                                                     | `pnpm typecheck`, `pnpm lint` |
-| Boundaries  | dependency-cruiser           | Imports between apps, cycles                                                                                                                                        | `pnpm lint:boundaries`        |
-| Unit        | Vitest and fast-check        | Configuration, HTTP behavior, log redaction, exact amounts, cost-sharing grammar, rules engine, downloads, CSV reading, slice selection                             | `pnpm test:unit`              |
-| Integration | Vitest and Testcontainers    | Migrations, role privileges, readiness, plan data loading, quarantine, reconciliation, immutability, lost connections, plan snapshots, differences between versions | `pnpm test:integration`       |
-| Browser     | Playwright and axe           | Page content and automated accessibility rules                                                                                                                      | `pnpm test:e2e`               |
+| Level       | Tool                         | Covers now                                                                                                                                                                               | Command                       |
+| ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Static      | TypeScript, ESLint, Prettier | Types, code quality, formatting                                                                                                                                                          | `pnpm typecheck`, `pnpm lint` |
+| Boundaries  | dependency-cruiser           | Imports between apps, cycles                                                                                                                                                             | `pnpm lint:boundaries`        |
+| Unit        | Vitest and fast-check        | Configuration, HTTP behavior, log redaction, exact amounts, cost-sharing grammar, rules engine, affordability and class rules, downloads, workbook reading, CSV reading, slice selection | `pnpm test:unit`              |
+| Integration | Vitest and Testcontainers    | Migrations, role privileges, readiness, plan data and premium table loading, quarantine, reconciliation, immutability, lost connections, plan snapshots, differences between versions    | `pnpm test:integration`       |
+| Browser     | Playwright and axe           | Page content and automated accessibility rules                                                                                                                                           | `pnpm test:e2e`               |
 
 `pnpm check` runs all of them. Static checks and unit tests run together first, then integration and browser tests run together.
 
@@ -24,7 +24,7 @@
 ## Rules engine
 
 - **Golden cases** are calculated by hand. Each has a written derivation in [Golden cases](rules/GOLDEN_CASES.md), and a test fails if a case lacks one.
-- **Property tests** cover accumulators, exact splits, gaps, the worst-case bound, rankings and determinism on generated plans, households and events.
+- **Property tests** cover accumulators, exact splits, gaps, the worst-case bound, rankings and determinism on generated plans, households and events. For affordability they check that a higher allowance or income never makes a result worse, that stamps are complete, that locked inputs stay fixed, and that the class rules reject every variation the regulation forbids.
 - **Mutation testing** changes the engine's code one place at a time and checks that a test fails. It is slow, so it is not part of `pnpm check`. Run it with `pnpm --filter @benefitiq/rules test:mutation`, or for one file with `--mutate "src/charge.ts"`.
 - **Comparison with filed coverage examples** (`pnpm data:compare-examples <version>`) is exploratory and never passes or fails. See [the report](data/PY2027_COVERAGE_EXAMPLES.md).
 

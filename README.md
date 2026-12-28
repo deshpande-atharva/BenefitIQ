@@ -4,7 +4,7 @@ BenefitIQ is a decision and reconciliation platform for ICHRA (now branded by CM
 
 These tasks combine premiums, allowances, affordability rules and cost-sharing rules that are published separately and are easy to get wrong together. BenefitIQ aims to make each calculation explicit: which rule produced a number, which assumptions it depends on, and what is unknown. It compares plans one scenario at a time and never names a best plan.
 
-**Status: plan data for one small area, and a rules engine without a user interface.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data, and runs from the command line. Affordability is not calculated yet. The API and web page do not use the data or the engine.
+**Status: plan data for one small area, and a rules engine without a user interface.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data. It also checks an employer's ICHRA policy against the class rules and runs three separate affordability and net-cost tests for a synthetic workforce, using CMS's employer premium tables. All of it runs from the command line. The API and web page do not use the data or the engine.
 
 ## Data and ethics
 
@@ -87,6 +87,16 @@ pnpm rules:compare --dataset 1 --county 55025 --household docs/rules/example-hou
 
 `--dataset` is the version that the load reported, and paths are relative to the repository root. The first command prints one plan's breakdown, worst case and assumptions. The second orders plans within each scenario and shows where the order changes. The household file must describe invented people.
 
+The affordability commands need CMS's employer premium tables as well:
+
+```sh
+pnpm data:fetch-lcsp
+pnpm data:load-lcsp
+pnpm rules:affordability --fixture packages/rules/fixtures/affordability-2027.json --plan-year 2027 --month 2027-01 --employee employee-012
+```
+
+Without `--employee`, the last command prints the policy check and three tests for all 42 invented employees.
+
 ## Test
 
 ```sh
@@ -105,8 +115,8 @@ pnpm check
 - [Numeric policy](docs/NUMERIC_POLICY.md)
 - [AI architecture](docs/AI_ARCHITECTURE.md)
 - [Cost-sharing grammar](docs/COST_SHARING_GRAMMAR.md)
-- [Cost-sharing semantics](docs/rules/COST_SHARING_SEMANTICS.md), [supported rules](docs/rules/SUPPORTED_RULES.md) and [golden cases](docs/rules/GOLDEN_CASES.md)
-- [2027 plan data profile](docs/data/PY2027_PROFILE.md) and [coverage-example comparison](docs/data/PY2027_COVERAGE_EXAMPLES.md)
+- [Cost-sharing semantics](docs/rules/COST_SHARING_SEMANTICS.md), [supported rules](docs/rules/SUPPORTED_RULES.md), [affordability rules](docs/rules/AFFORDABILITY_RULES.md) and [golden cases](docs/rules/GOLDEN_CASES.md)
+- [2027 plan data profile](docs/data/PY2027_PROFILE.md), [coverage-example comparison](docs/data/PY2027_COVERAGE_EXAMPLES.md) and [lowest-cost silver premium comparison](docs/data/LCSP_COMPARISON.md)
 - [Data sources](docs/DATA_SOURCES.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)

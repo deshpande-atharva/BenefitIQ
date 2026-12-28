@@ -1,4 +1,4 @@
-# Supported-rule boundary, engine 1.1.0
+# Supported-rule boundary, engine 1.3.0
 
 The engine calculates only what is listed as supported. Anything else gives an Unknown or Unsupported result with a reason code, never a zero and never a guess. "Unknown" means a value is missing. "Unsupported" means the value exists but the engine does not model it.
 
@@ -18,7 +18,7 @@ The engine calculates only what is listed as supported. Anything else gives an U
 | A plan not offered in the county, or a county outside the dataset | `PLAN_NOT_OFFERED_IN_COUNTY`, `COUNTY_NOT_IN_SNAPSHOT` |
 | No rate for the age, or none in effect on the date                | `RATE_NOT_FILED`, `RATE_NOT_IN_EFFECT`                 |
 
-Premium tax credits, affordability tests and mid-year changes are outside the engine.
+Premium tax credit amounts and premium changes during a year are outside the engine. The affordability tests and class rules, with what they leave out, are in [Affordability rules](AFFORDABILITY_RULES.md).
 
 ## Cost sharing
 

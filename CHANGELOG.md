@@ -17,6 +17,10 @@
 - Plan-level cost-sharing fields, published as a second dataset version.
 - Commands that evaluate and compare plans, and a comparison with filed coverage examples.
 - Declared eligibility for cost-sharing variations. A comparison leaves out variants the household may not be shown and says why.
+- Employee tax credit affordability, employer safe harbors and illustrative net cost, as three separate tests with versioned inputs.
+- Checks of ICHRA policies against the class, class-size and same-terms rules.
+- CMS's employer premium look-up tables for 2026 and 2027, versioned and immutable, with a comparison against the premium derived from the plan files.
+- A synthetic workforce and a command that prints its policy check and affordability results.
 
 ### Changed
 
