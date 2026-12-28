@@ -1,3 +1,4 @@
+import { table } from './markdown.ts';
 import type { Counts, FileProfile, Pattern } from './profile.ts';
 import type { Reference } from './reference.ts';
 import type { Candidate } from './select-slice.ts';
@@ -18,15 +19,6 @@ export type StoredProfile = FileProfile & {
 const number = (value: number) => value.toLocaleString('en-US');
 const percent = (part: number, whole: number) =>
   whole === 0 ? '-' : `${((100 * part) / whole).toFixed(2)}%`;
-const cell = (value: string | number) =>
-  (typeof value === 'number' ? number(value) : value).replaceAll('|', '\\|');
-
-function table(headings: string[], rows: (string | number)[][]): string {
-  return [headings, headings.map(() => '---'), ...rows]
-    .map((row) => `| ${row.map(cell).join(' | ')} |`)
-    .join('\n');
-}
-
 const total = (counts: Counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
 const shares = (label: string, counts: Counts) =>
   table(

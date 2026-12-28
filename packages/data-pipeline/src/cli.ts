@@ -2,7 +2,16 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { acquire, verifyContent } from './acquire.ts';
-import { createImporterPool, loadImporterConfig } from '@benefitiq/database';
+import {
+  createImporterPool,
+  createKysely,
+  createRuntimePool,
+  loadImporterConfig,
+  loadRuntimeConfig,
+  readPlanSnapshot,
+} from '@benefitiq/database';
+import { renderExampleReport } from './coverage-example-report.ts';
+import { compareExamples, type FiledVariant } from './coverage-examples.ts';
 import { loadDataPaths } from './config.ts';
 import { costSharingEntries } from './cost-sharing-rows.ts';
 import { readCsv } from './csv.ts';
@@ -180,6 +189,42 @@ async function load(): Promise<void> {
   }
 }
 
+/** Compares the engine's coverage examples with the ones filed for the slice's plans. */
+async function compareFiledExamples(): Promise<void> {
+  const [datasetVersionId] = rest;
+  if (datasetVersionId === undefined) throw new Error('Expected a dataset version');
+  const paths = loadDataPaths(process.env);
+  const { counties } = await readSlice(slicePath);
+  const offered = new Map<string, FiledVariant['snapshot']>();
+  const db = createKysely(createRuntimePool(loadRuntimeConfig(process.env)));
+  try {
+    for (const county of counties) {
+      const snapshot = await readPlanSnapshot(db, datasetVersionId, county);
+      for (const { variantId } of snapshot.variants) offered.set(variantId, snapshot);
+    }
+  } finally {
+    await db.destroy();
+  }
+  const variants: FiledVariant[] = [];
+  for await (const { rows } of readCsv(rawPath('planAttributes'))) {
+    for (const row of rows) {
+      const snapshot = offered.get(row.get('PlanId'));
+      if (snapshot) variants.push({ row, snapshot });
+    }
+  }
+  const results = compareExamples(variants);
+  await mkdir(paths.profile, { recursive: true });
+  await writeFileAtomically(
+    join(paths.profile, 'coverage-examples.json'),
+    `${JSON.stringify(results, (_key, value: unknown) => (typeof value === 'bigint' ? value.toString() : value), 2)}\n`,
+  );
+  await writeFileAtomically(
+    resolve(repository, `docs/data/PY${String(planYear)}_COVERAGE_EXAMPLES.md`),
+    renderExampleReport(results, datasetVersionId),
+  );
+  log(`${String(variants.length)} variants, ${String(results.length)} results`);
+}
+
 const commands: Record<string, () => Promise<void>> = {
   fetch: async () => {
     const { raw } = loadDataPaths(process.env);
@@ -205,6 +250,7 @@ const commands: Record<string, () => Promise<void>> = {
   'select-slice': selectSlice,
   'load-slice': load,
   report,
+  'compare-examples': compareFiledExamples,
 };
 
 try {
