@@ -8,25 +8,33 @@ import {
   cents,
   classRules,
   derivedLcsp,
+  engineVersion,
   illustrateNetCost,
+  incomeProxySources,
   inputCadence,
   minimumSizeApplies,
   officialLcsp,
   parameters,
+  parameterVersion,
   permittedCriteria,
   policyProblems,
   primaryWorksite,
+  ptcConsequences,
   resolveInput,
+  safeHarborNotice,
   scheduledAllowance,
   testEmployeePtcAffordability,
   testEmployerSafeHarbor,
   validatePolicy,
   type AssessmentInput,
   type ClassCriterion,
+  type ClassMember,
   type Employee,
   type EmployeeAssessment,
   type EmployeeClass,
   type IchraPolicy,
+  type IncomeProxy,
+  type OfficialLcspTable,
   type PlanSnapshot,
   type Workforce,
 } from '../src/index.ts';
@@ -956,5 +964,543 @@ describe('input cadence', () => {
       netCost?.netMonthly,
     ]);
     for (const item of others) expect(item).toEqual(others[0]);
+  });
+});
+
+describe('details of the results', () => {
+  const evaluated = <T extends { status: string }>(result: T) => {
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result));
+    return result as Exclude<T, { status: 'INVALID' }>;
+  };
+  const percentage = {
+    parameterId: 'required-contribution-2027',
+    value: '511/5000',
+    source: expect.stringContaining('Rev. Proc. 2026-26') as string,
+  };
+  const versions = {
+    engineVersion,
+    parameterVersion,
+    planYearStartsOn: '2027-01-01',
+    effectiveFrom: '2027-01-01',
+    effectiveTo: '2027-01-31',
+  };
+
+  it('gives the whole employee result', () => {
+    // $60,000 x 10.22% / 12 = $511.00.
+    expect(testEmployeePtcAffordability(ptcInput())).toEqual({
+      status: 'EVALUATED',
+      testType: 'EMPLOYEE_PREMIUM_TAX_CREDIT',
+      label: 'Estimate from synthetic household data',
+      employeeId: 'ana',
+      outcome: {
+        state: 'KNOWN',
+        affordableForEmployee: true,
+        lcspMonthly: usd('511.20'),
+        allowanceMonthly: usd('300.00'),
+        requiredContributionMonthly: usd('211.20'),
+        limitMonthlyExact: '51100/1',
+        highestPassingContributionMonthly: usd('511.00'),
+      },
+      consequence: { id: 'BARRED_BY_AFFORDABILITY', ...ptcConsequences.BARRED_BY_AFFORDABILITY },
+      premiumTaxCredit: {
+        state: 'UNSUPPORTED',
+        gaps: [
+          {
+            component: 'premiumTaxCredit',
+            state: 'UNSUPPORTED',
+            reason: 'PTC_ESTIMATE_NOT_MODELED',
+          },
+        ],
+      },
+      assumptions: ['PTC_AGE_DATE', 'PTC_LCSP_IN_COUNTY', 'RESIDENCE_ON_FIRST_OF_MONTH'],
+      stamp: {
+        ...versions,
+        lcsp: {
+          kind: 'DERIVED_FROM_PLAN_DATA',
+          label: 'derived from Exchange PUFs',
+          datasetVersionId: snapshot(plan([])).datasetVersionId,
+          planYear: 2027,
+          planId: '90001ZZ0010001',
+        },
+        percentage,
+        location: { basis: 'RESIDENCE', countyFips: '99001', zipCode: null, ratingArea: 1 },
+        age: { basis: 'EXCHANGE_COVERAGE_START', on: '2027-01-01', age: 40 },
+        incomeMeasure: 'HOUSEHOLD_INCOME',
+        safeHarbor: 'NONE',
+        source: '26 CFR 1.36B-2(c)(5)',
+      },
+    });
+  });
+
+  it('gives the whole employer result', () => {
+    const result = testEmployerSafeHarbor(
+      harborInput({ locationBasis: 'PRIMARY_WORKSITE', proxy: povertyLine }),
+    );
+    // $15,960 / 12 x 10.22% = $135.926.
+    expect(result).toEqual({
+      status: 'EVALUATED',
+      testType: 'EMPLOYER_SAFE_HARBOR',
+      label: 'Estimate from synthetic workforce data',
+      employeeId: 'ana',
+      outcome: {
+        state: 'KNOWN',
+        safeHarborMet: false,
+        lcspMonthly: usd('650.00'),
+        allowanceMonthly: usd('200.00'),
+        requiredContributionMonthly: usd('450.00'),
+        limitMonthlyExact: '67963/5',
+        highestPassingContributionMonthly: usd('135.92'),
+      },
+      notice: safeHarborNotice,
+      assumptions: ['WORKSITE_CHANGE_DATE'],
+      stamp: {
+        ...versions,
+        lcsp: {
+          kind: 'OFFICIAL_EMPLOYER_TABLE',
+          label: 'CMS employer lowest-cost silver plan look-up table',
+          tableVersionId: 'v2026',
+          planYear: 2026,
+          ratesAsOf: '2025-12-10',
+          publishedOn: '2025-12-10',
+          contentSha256: 'c'.repeat(64),
+          planId: '90001ZZ0010001',
+        },
+        percentage,
+        location: { basis: 'PRIMARY_WORKSITE', countyFips: '99003', zipCode: null, ratingArea: 2 },
+        age: { basis: 'FIRST_DAY_OF_PLAN_YEAR', on: '2027-01-01', age: 40 },
+        lookBack: { basis: 'LOOK_BACK_MONTH', premiumMonth: '2026-01-01' },
+        safeHarbor: {
+          proxy: 'FEDERAL_POVERTY_LINE',
+          parameterId: 'poverty-guideline-contiguous-2026',
+          wages: null,
+          source: incomeProxySources.FEDERAL_POVERTY_LINE,
+        },
+        source: 'Proposed 26 CFR 54.4980H-5(f), 84 FR 51471',
+      },
+    });
+  });
+
+  it('gives the whole net cost for coverage from July', () => {
+    const july = { ...dates, monthStartsOn: '2027-07-01' };
+    const result = illustrateNetCost({
+      ...july,
+      employeeId: 'ana',
+      variantId: '90001ZZ0010001-01',
+      members: [{ ...adult, usesTobacco: true }],
+      coverageEffectiveOn: '2027-07-01',
+      monthlyAllowance: usd('100.00'),
+      decision: 'ACCEPTED',
+      variation: null,
+      snapshot: snapshot(plan([], { rates: flat('500.00') })),
+    });
+    expect(result).toEqual({
+      status: 'EVALUATED',
+      testType: 'ILLUSTRATIVE_NET_COST',
+      label: 'Illustration only. This is not an affordability determination.',
+      employeeId: 'ana',
+      variantId: '90001ZZ0010001-01',
+      decision: 'ACCEPTED',
+      grossMonthly: { state: 'KNOWN', cents: usd('500.00') },
+      allowanceUsedMonthly: { state: 'KNOWN', cents: usd('100.00') },
+      netMonthly: { state: 'KNOWN', cents: usd('400.00') },
+      netAnnual: { state: 'KNOWN', cents: usd('2400.00') },
+      monthsInAnnual: 6,
+      assumptions: expect.arrayContaining(['AGE_ON_EFFECTIVE_DATE', 'PREMIUM_MONTHS']) as string[],
+      stamp: {
+        ...versions,
+        effectiveFrom: '2027-07-01',
+        effectiveTo: '2027-07-31',
+        datasetVersionId: snapshot(plan([])).datasetVersionId,
+        dataLabel: 'derived from Exchange PUFs',
+        countyFips: '99001',
+        ratingArea: 1,
+        ageOn: '2027-07-01',
+        lcsp: 'NOT_USED',
+        percentage: 'NOT_USED',
+        safeHarbor: 'NONE',
+      },
+    });
+  });
+
+  it('names only the missing percentage when everything else is known', () => {
+    const year = {
+      planYearStartsOn: '2028-01-01',
+      monthStartsOn: '2028-01-01',
+      ichraEffectiveOn: '2028-01-01',
+    };
+    const gap = { component: 'percentage', state: 'UNKNOWN', reason: 'PARAMETER_NOT_LOADED' };
+    const rates = flat('500.00').map((item) => ({ ...item, expiresOn: '2028-12-31' }));
+    const own = testEmployeePtcAffordability(
+      ptcInput({ ...year, snapshot: { ...snapshot(plan([], { rates })), planYear: 2028 } }),
+    );
+    const harbor = testEmployerSafeHarbor(harborInput(year));
+    for (const result of [evaluated(own), evaluated(harbor)]) {
+      expect(result.outcome).toEqual({ state: 'UNKNOWN', gaps: [gap] });
+      expect(result.stamp.percentage).toBeNull();
+      expect(result.stamp.lcsp).not.toBeNull();
+    }
+    const reduced = { ...harborInput().proxy, salaryReduced: true } as IncomeProxy;
+    expect(
+      evaluated(testEmployerSafeHarbor(harborInput({ ...year, proxy: reduced }))),
+    ).toMatchObject({
+      outcome: {
+        state: 'UNSUPPORTED',
+        gaps: [gap, { component: 'incomeProxy', state: 'UNSUPPORTED', reason: 'SALARY_REDUCED' }],
+      },
+      stamp: { safeHarbor: { parameterId: null } },
+    });
+    const { outcome } = evaluated(
+      testEmployerSafeHarbor(harborInput({ proxy: { ...povertyLine, guidelineYear: 2024 } })),
+    );
+    expect(outcome).toEqual({
+      state: 'UNKNOWN',
+      gaps: [{ component: 'incomeProxy', state: 'UNKNOWN', reason: 'PARAMETER_NOT_LOADED' }],
+    });
+  });
+
+  it('cites the rule when a safe harbor does not apply', () => {
+    const source = (extra: Parameters<typeof harborInput>[0]) =>
+      evaluated(testEmployerSafeHarbor(harborInput(extra))).outcome;
+    expect(source({ fullTimeEmployee: false })).toMatchObject({
+      source: 'Proposed 26 CFR 54.4980H-5(f)(2)',
+    });
+    expect(source({ applicableLargeEmployer: false })).toMatchObject({
+      source: 'Proposed 26 CFR 54.4980H-5(f)(2); 26 CFR 54.4980H-1(a)(4)',
+    });
+  });
+
+  it('accepts the smallest and largest inputs in range', () => {
+    const largest = cents(1_000_000_000n);
+    for (const dateOfBirth of ['2027-01-01', '1896-06-15']) {
+      evaluated(testEmployeePtcAffordability(ptcInput({ dateOfBirth })));
+      evaluated(testEmployerSafeHarbor(harborInput({ dateOfBirth })));
+    }
+    evaluated(testEmployeePtcAffordability(ptcInput({ annualHouseholdIncome: largest })));
+    for (const monthsEmployed of [1, 12]) {
+      const proxy = {
+        kind: 'FORM_W2_WAGES',
+        annualWages: usd('12000.00'),
+        monthsEmployed,
+        wages: 'FINAL',
+        contributionConsistent: true,
+      } as const;
+      // $12,000 over one month allows $1,226.40, and over twelve $102.20.
+      expect(evaluated(testEmployerSafeHarbor(harborInput({ proxy }))).outcome).toMatchObject({
+        highestPassingContributionMonthly: usd(monthsEmployed === 1 ? '1226.40' : '102.20'),
+      });
+    }
+    expect(
+      policyProblems(policyOf([employeeClass('all', [{ kind: 'FULL_TIME' }])]), [
+        classMember('old', { age: 130, dependents: 20 }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('reads the official table and the plan data whatever their order', () => {
+    const at = { countyFips: '99001', zipCode: '00002' };
+    const read = (list: readonly OfficialLcspTable[]) => {
+      const found = officialLcsp(list, 2026, '2027-01-01', at, 40);
+      return found.state === 'KNOWN' ? found.monthly : found.reason;
+    };
+    const older = table(2026, '2025-12-10', [lcspRow('99001', '600.00')], 'older');
+    const zip = (zipCode: string, amount: string) =>
+      lcspRow('99001', amount, {}, { zipScope: 'ONE', zipCode });
+    const newer = table(2026, '2026-02-10', [zip('00001', '700.00'), zip('00002', '710.00')], 'n');
+    expect([read([older, newer]), read([newer, older])]).toEqual([usd('710.00'), usd('710.00')]);
+
+    const same = ['90001ZZ0010001', '90001ZZ0010002'].map((planId) =>
+      plan([], { planId, variantId: `${planId}-01`, rates: flat('500.00') }),
+    );
+    for (const list of [same, same.toReversed()]) {
+      const found = derivedLcsp(snapshot(...list), 40, '2027-01-01');
+      expect(found.state === 'KNOWN' && found.source.planId).toBe('90001ZZ0010001');
+    }
+    const lastDay = flat('500.00').map((item) => ({ ...item, expiresOn: '2027-03-01' }));
+    const until = snapshot(plan([], { rates: lastDay }));
+    expect(derivedLcsp(until, 40, '2027-03-01').state).toBe('KNOWN');
+    expect(derivedLcsp(until, 40, '2027-04-01').state).toBe('UNKNOWN');
+  });
+});
+
+describe('details of the class rules', () => {
+  const fullTime = [{ kind: 'FULL_TIME' }] as const;
+  const violations = (policy: IchraPolicy, members: readonly ClassMember[], expected = 60) => {
+    const result = validatePolicy(policy, members, expected);
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result.problems));
+    return result.violations.map(({ ruleId, detail, employeeIds }) => [
+      ruleId,
+      detail,
+      employeeIds,
+    ]);
+  };
+  const one = (extra: Partial<EmployeeClass>, criteria: EmployeeClass['criteria'] = fullTime) =>
+    policyOf([employeeClass('all', criteria, extra)]);
+  const a = classMember('a', { age: 30 });
+  const b = classMember('b', { age: 50 });
+  const c = classMember('c', { age: 64, dependents: 2 });
+
+  it('tells employees apart by one attribute at a time', () => {
+    const flags = {
+      SEASONAL: 'seasonal',
+      WAITING_PERIOD: 'inWaitingPeriod',
+      NON_RESIDENT_ALIEN: 'nonResidentAlien',
+      TEMPORARY_PLACEMENT: 'temporaryPlacement',
+    } as const;
+    for (const [kind, flag] of Object.entries(flags))
+      for (const other of Object.values(flags))
+        expect(
+          belongsTo(
+            employeeClass('x', [{ kind: kind as keyof typeof flags }]),
+            classMember('m', { [other]: true }),
+          ),
+          `${kind} ${other}`,
+        ).toBe(flag === other);
+    const chosen = employeeClass('x', [
+      { kind: 'OTHER', description: 'chosen', employeeIds: ['a'] },
+    ]);
+    expect([belongsTo(chosen, a), belongsTo(chosen, b)]).toEqual([true, false]);
+  });
+
+  it('states what is wrong and names the employees affected', () => {
+    const ratio = { allowances: amounts([0, 0, 300], [40, 0, 900], [60, 0, 901]) };
+    expect(violations(one(ratio), [a, b, c])).toEqual([
+      ['AGE_RATIO_ABOVE_THREE', '90100 cents at age 64, 30000 cents at age 30', ['c']],
+    ]);
+    expect(violations(one({ allowances: amounts([31, 0, 300]) }), [a, b])).toEqual([
+      ['EMPLOYEE_WITHOUT_AMOUNT', 'the schedule starts at age 31', ['a']],
+      ['AGE_RATIO_ABOVE_THREE', '30000 cents at age 50, 0 cents at age 30', ['b']],
+    ]);
+    expect(violations(one({ groupPlanOffered: true }), [a, b])).toEqual([
+      ['GROUP_PLAN_AND_ICHRA', 'both are offered to the class', ['a', 'b']],
+    ]);
+    const small = policyOf([
+      employeeClass('all', fullTime),
+      employeeClass('part', [{ kind: 'PART_TIME' }], groupPlanOnly),
+    ]);
+    expect(violations(small, [a, b])).toEqual([
+      ['CLASS_TOO_SMALL', '2 employees, at least 10 needed', ['a', 'b']],
+    ]);
+    expect(validatePolicy(one({}), [a], 60)).toMatchObject({
+      status: 'VALIDATED',
+      publishable: true,
+      assumptions: ['AGE_RATIO_OF_EMPLOYEES_OFFERED'],
+    });
+    expect(validatePolicy(one({ groupPlanOffered: true }), [a], 60)).toMatchObject({
+      publishable: false,
+    });
+    expect(validatePolicy(one({}), [a], 1)).toMatchObject({ status: 'VALIDATED' });
+  });
+
+  it('reads schedules in any order and checks every age and number of dependents', () => {
+    expect(violations(one({ allowances: amounts([40, 0, 400], [0, 0, 300]) }), [a, b])).toEqual([]);
+    expect(violations(one({ allowances: amounts([40, 0, 299], [21, 0, 300]) }), [a, b])).toEqual([
+      ['AMOUNT_FALLS_WITH_AGE', 'a higher age has a lower amount', ['a', 'b']],
+    ]);
+    const rising = amounts([0, 2, 500], [0, 0, 300], [0, 1, 400]);
+    expect(violations(one({ allowances: rising }), [a, c])).toEqual([]);
+    // Two dependents add less than one, and only from age 40.
+    const falling = [...rising, ...amounts([40, 0, 300], [40, 1, 500], [40, 2, 400])];
+    expect(violations(one({ allowances: falling }), [a, c])).toEqual([
+      ['AMOUNT_FALLS_WITH_DEPENDENTS', 'more dependents have a lower amount', ['a', 'c']],
+      ['DEPENDENT_INCREASE_VARIES', 'the increase for dependents differs by age', ['c']],
+    ]);
+  });
+
+  it('compares a promised amount only with the schedule of that employee', () => {
+    const allowances = amounts([0, 0, 300], [40, 0, 400]);
+    const promised = (employeeId: string) => ({
+      allowances,
+      individualAmounts: [{ employeeId, monthly: usd('300.00') }],
+    });
+    expect(violations(one(promised('a')), [a, b])).toEqual([]);
+    expect(violations(one(promised('b')), [a, b])).toEqual([
+      ['INDIVIDUAL_AMOUNT', 'an amount differs from the schedule', ['b']],
+    ]);
+  });
+
+  it('applies the terms of a new-hire subclass only to the new hires', () => {
+    const newHires = (from: string, allowances = amounts([0, 0, 300], [60, 0, 1000])) =>
+      one({ groupPlanOffered: true, ichraForHiresFrom: from, allowances });
+    const hired = (id: string, hiredOn: string, age: number) => classMember(id, { hiredOn, age });
+    const members = [hired('old', '2019-12-31', 64), hired('new', '2020-01-01', 30)];
+    expect(violations(newHires('2020-01-01'), members)).toEqual([]);
+    expect(violations(newHires('2019-12-31', amounts([0, 0, 300])), members)).toEqual([
+      ['HIRE_DATE_BEFORE_2020', '2019-12-31', ['old', 'new']],
+    ]);
+  });
+
+  it('ignores the terms of a class that is not offered the ICHRA', () => {
+    const terms = { allowances: amounts([0, 0, 300], [40, 0, 200]) };
+    expect(violations(one({ ...groupPlanOnly, ...terms }), [a, b])).toEqual([]);
+  });
+
+  it('compares definitions when only some classes use them', () => {
+    const definitions = {
+      fullTime: 'SECTION_105H',
+      partTime: 'SECTION_4980H',
+      seasonal: 'SECTION_4980H',
+    } as const;
+    const union = employeeClass('union', [{ kind: 'COLLECTIVE_BARGAINING', unit: 'Unit 1' }]);
+    const partTime = employeeClass('part', [{ kind: 'PART_TIME' }]);
+    expect(violations(policyOf([partTime, union], { definitions }), [a])).toEqual([
+      [
+        'DEFINITIONS_INCONSISTENT',
+        'full-time SECTION_105H, part-time SECTION_4980H, seasonal SECTION_4980H',
+        ['a'],
+      ],
+    ]);
+  });
+
+  it('looks at every class with a group plan for the minimum size', () => {
+    const union = employeeClass(
+      'union',
+      [{ kind: 'COLLECTIVE_BARGAINING', unit: 'Unit 1' }],
+      groupPlanOnly,
+    );
+    const partTime = employeeClass('part', [{ kind: 'PART_TIME' }], groupPlanOnly);
+    const applies = (item: EmployeeClass, ...others: EmployeeClass[]) =>
+      minimumSizeApplies(item, [item, ...others]);
+    expect(applies(employeeClass('full', fullTime), union, partTime)).toBe(true);
+    // A class without a working-time criterion is not the opposite of a full-time one.
+    const full = employeeClass('full', fullTime, groupPlanOnly);
+    expect(applies(employeeClass('seasonal', [{ kind: 'SEASONAL' }]), full)).toBe(false);
+    // The group plan must go to another class.
+    const both = employeeClass('x', [{ kind: 'SALARIED' }], { groupPlanOffered: true });
+    expect(applies(both)).toBe(false);
+  });
+
+  it('refuses amounts that no employee alone could receive, and repeated promises', () => {
+    const paths = (extra: Partial<EmployeeClass>) =>
+      policyProblems(one(extra), [a, b]).map((item) => item.path);
+    expect(paths({ allowances: amounts([0, 0, 300], [40, 1, 400]) })).toEqual([
+      'classes.0.allowances.1',
+    ]);
+    const promise = { employeeId: 'a', monthly: usd('300.00') };
+    expect(paths({ individualAmounts: [promise, promise] })).toEqual([
+      'classes.0.individualAmounts',
+    ]);
+  });
+});
+
+describe('details of the workforce', () => {
+  const january = { planYearStartsOn: '2027-01-01', monthStartsOn: '2027-01-01' };
+  const withClass = (id: string, extra: Partial<EmployeeClass>): AssessmentInput['policies'] => [
+    {
+      from: '2027-01-01',
+      value: {
+        ...validPolicy,
+        classes: validPolicy.classes.map((item) => (item.id === id ? { ...item, ...extra } : item)),
+      },
+    },
+  ];
+
+  it('counts a site at once when it is the first or was assigned by the plan year', () => {
+    const first = { from: '2027-03-10', value: 'late' };
+    expect(
+      primaryWorksite({ worksite: [first] }, { ...january, monthStartsOn: '2027-04-01' }),
+    ).toBe('late');
+    const moved = [
+      { from: '2026-01-01', value: 'before' },
+      { from: '2027-01-01', value: 'after' },
+    ];
+    expect(primaryWorksite({ worksite: moved }, january)).toBe('after');
+  });
+
+  it('uses the site where each employee works', () => {
+    const premium = (number: number) =>
+      offerOf({ locationBases: ['PRIMARY_WORKSITE'] }, number).harbors[1]?.outcome;
+    expect(premium(12)).toMatchObject({ lcspMonthly: usd('540.00') });
+    expect(premium(23)).toMatchObject({ lcspMonthly: usd('560.00') });
+  });
+
+  it('takes the lowest hourly rate of the month and no rate from before it', () => {
+    const limit = (...rate: readonly (readonly [string, string])[]) => {
+      const pay = {
+        kind: 'HOURLY',
+        rate: rate.map(([from, amount]) => ({ from, value: usd(amount) })),
+      } as const;
+      const outcome = offerOf({ workforce: change(12, { pay }), locationBases: ['RESIDENCE'] }, 12)
+        .harbors[1]?.outcome;
+      return outcome?.state === 'KNOWN' ? outcome.highestPassingContributionMonthly : outcome;
+    };
+    // 130 x $20.00 x 10.22% = $265.72 and 130 x $15.00 x 10.22% = $199.29.
+    expect(limit(['2026-01-01', '10.00'], ['2027-01-01', '20.00'])).toBe(usd('265.72'));
+    expect(limit(['2027-01-01', '20.00'], ['2027-01-10', '15.00'], ['2027-01-20', '30.00'])).toBe(
+      usd('199.29'),
+    );
+    expect(limit(['2027-01-01', '20.00'], ['2027-02-01', '15.00'])).toBe(usd('265.72'));
+  });
+
+  it('checks the class rules for someone hired on the first day', () => {
+    const policies = [{ from: '2027-01-01', value: examplePolicies[1] ?? validPolicy }];
+    const { policy } = assess({ policies, workforce: change(12, { hiredOn: '2027-01-01' }) });
+    expect(policy.violations.flatMap((item) => item.employeeIds)).toEqual(
+      assess({ policies }).policy.violations.flatMap((item) => item.employeeIds),
+    );
+  });
+
+  it('offers nothing without an amount or to a class with only a group plan', () => {
+    const late = withClass('hourly-madison', { allowances: amounts([60, 0, 300]) });
+    expect(find(assess({ policies: late }).employees, 12)).toMatchObject({
+      classId: 'hourly-madison',
+      offer: null,
+    });
+    const listed = withClass('bargaining-unit', { allowances: amounts([0, 0, 300]) });
+    expect(find(assess({ policies: listed }).employees, 38).offer).toBeNull();
+  });
+
+  it('uses an amount promised to one employee', () => {
+    const promised = withClass('hourly-madison', {
+      individualAmounts: [{ employeeId: employeeId(12), monthly: usd('123.00') }],
+    });
+    expect(offerOf({ policies: promised }, 12).selfOnlyMonthly).toBe(usd('123.00'));
+    expect(offerOf({ policies: promised }, 13).selfOnlyMonthly).toBe(
+      offerOf({}, 13).selfOnlyMonthly,
+    );
+  });
+
+  it('passes on the decision and the plan data of the year', () => {
+    const decided = (value: 'ACCEPTED' | 'OPTED_OUT') =>
+      offerOf({ workforce: change(12, { decision: [{ from: '2027-01-01', value }] }) }, 12);
+    expect(decided('ACCEPTED').employeePtc.consequence.id).toBe('BARRED_BY_ACCEPTANCE');
+    expect(decided('OPTED_OUT').netCost?.decision).toBe('OPTED_OUT');
+    const { snapshots } = assessment();
+    const earlier = snapshots.map((item) => ({ ...item, planYear: 2026 }));
+    expect(offerOf({ snapshots: [...earlier, ...snapshots] }, 12).employeePtc.outcome.state).toBe(
+      'KNOWN',
+    );
+  });
+
+  it('ignores months in which the safe harbors do not apply when wages are used', () => {
+    const [current] = exampleWorkforce().employees[11]?.employment ?? [];
+    if (!current) throw new Error('No employment');
+    const employment = [
+      { ...current, value: { ...current.value, fullTime: false } },
+      { from: '2027-03-01', value: { ...current.value, fullTime: true } },
+    ];
+    const policies = withClass('hourly-madison', {});
+    const { offer } = find(
+      assess({ workforce: change(12, { employment }), policies, monthStartsOn: '2027-06-01' })
+        .employees,
+      12,
+    );
+    expect(offer?.employerSafeHarbors[0]).toMatchObject({ outcome: { state: 'KNOWN' } });
+  });
+
+  it('starts a new calendar year of coverage within a plan year', () => {
+    const workforce = { ...exampleWorkforce(), planYearStartsOn: '2027-07-01' };
+    const { netCost } = offerOf({ workforce, monthStartsOn: '2028-02-01' }, 12);
+    expect(netCost?.stamp.ageOn).toBe('2028-01-01');
+    expect(netCost?.netMonthly.state).toBe('UNKNOWN');
+  });
+
+  it('checks every site of an employee', () => {
+    const worksite = [
+      { from: '2027-01-01', value: 'site-madison' },
+      { from: '2027-05-01', value: 'nowhere' },
+    ];
+    expect(assessWorkforce(assessment({ workforce: change(12, { worksite }) }))).toMatchObject({
+      problems: [{ path: 'employees.11.worksite' }],
+    });
   });
 });
