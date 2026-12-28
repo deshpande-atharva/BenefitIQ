@@ -1,13 +1,8 @@
 import { parseCents, parseCoinsurance, toJson } from '@benefitiq/domain';
+import { ageBands } from '@benefitiq/rules';
 import { costSharingEntries } from './cost-sharing-rows.ts';
 import type { Row } from './csv.ts';
 import type { InsertRow } from './insert.ts';
-
-export const ageBands = [
-  '0-14',
-  ...Array.from({ length: 49 }, (_, index) => String(index + 15)),
-  '64 and over',
-];
 
 /** Thrown for a source row that cannot be converted exactly. The row is quarantined. */
 export class RowRejected extends Error {

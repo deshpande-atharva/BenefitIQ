@@ -8,6 +8,7 @@ export interface DataPaths {
   raw: string;
   profile: string;
   reference: string;
+  lcsp: string;
 }
 
 export function loadDataPaths(env: Environment): DataPaths {
@@ -23,5 +24,6 @@ export function loadDataPaths(env: Environment): DataPaths {
     raw: join(root, 'raw', year),
     profile: join(root, 'profile', year),
     reference: join(root, 'reference', year),
+    lcsp: join(root, 'raw', 'lcsp'),
   };
 }

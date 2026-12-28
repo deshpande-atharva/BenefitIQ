@@ -1,0 +1,27 @@
+{
+  "landingPage": "https://www.cms.gov/marketplace/private-health-insurance/health-reimbursement-arrangements",
+  "files": [
+    {
+      "planYear": 2026,
+      "fileName": "ichra-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "sourceUrl": "https://www.cms.gov/files/document/ichra-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "finalUrl": "https://www.cms.gov/files/document/ichra-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "bytes": 3374284,
+      "sha256": "a24d59e9ccff780b22306818fb5395d536807aeac07b3f987b78049d833ebb00",
+      "etag": null,
+      "lastModified": "Wed, 10 Dec 2025 18:21:12 GMT",
+      "retrievedAt": "2026-12-28T19:03:28.873Z"
+    },
+    {
+      "planYear": 2027,
+      "fileName": "choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "sourceUrl": "https://www.cms.gov/files/document/choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "finalUrl": "https://www.cms.gov/files/document/choice-arrangement-employer-lowest-cost-silver-plan-premium-look-up-table.xlsm",
+      "bytes": 2872865,
+      "sha256": "85773b49677d29f086953ae60926524b8ae2c594e210f67d4bd7d72973557327",
+      "etag": null,
+      "lastModified": "Fri, 30 Oct 2026 19:00:49 GMT",
+      "retrievedAt": "2026-12-28T19:03:29.542Z"
+    }
+  ]
+}

@@ -8,11 +8,15 @@ import {
   createRuntimePool,
   loadImporterConfig,
   loadRuntimeConfig,
+  readLcspTables,
   readPlanSnapshot,
 } from '@benefitiq/database';
 import { renderExampleReport } from './coverage-example-report.ts';
 import { compareExamples, type FiledVariant } from './coverage-examples.ts';
 import { loadDataPaths } from './config.ts';
+import { fetchLcspTables, readLcspManifest } from './lcsp-acquire.ts';
+import { compareLcsp, renderLcspReport } from './lcsp-comparison.ts';
+import { loadLcspTable } from './lcsp-load.ts';
 import { costSharingEntries } from './cost-sharing-rows.ts';
 import { readCsv } from './csv.ts';
 import { loadSlice } from './load-slice.ts';
@@ -225,6 +229,47 @@ async function compareFiledExamples(): Promise<void> {
   log(`${String(variants.length)} variants, ${String(results.length)} results`);
 }
 
+async function fetchTables(): Promise<void> {
+  const manifest = await fetchLcspTables({ directory: loadDataPaths(process.env).lcsp, log });
+  await writeFileAtomically(resolve(repository, 'docs/data/manifest-lcsp.json'), json(manifest));
+}
+
+async function loadTables(): Promise<void> {
+  const { lcsp } = loadDataPaths(process.env);
+  const pool = createImporterPool(loadImporterConfig(process.env));
+  try {
+    for (const file of await readLcspManifest(lcsp)) {
+      const result = await loadLcspTable({ pool, directory: lcsp, file });
+      log(
+        `plan year ${String(result.planYear)}, look-up table version ${result.versionId}: ${result.status.toLowerCase()}`,
+      );
+      console.table([result.reconciliation]);
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
+async function comparePremiums(): Promise<void> {
+  const [datasetVersionId] = rest;
+  if (datasetVersionId === undefined) throw new Error('Expected a dataset version');
+  const { counties } = await readSlice(slicePath);
+  const db = createKysely(createRuntimePool(loadRuntimeConfig(process.env)));
+  try {
+    const tables = await readLcspTables(db, counties);
+    const results = [];
+    for (const county of counties)
+      results.push(...compareLcsp(await readPlanSnapshot(db, datasetVersionId, county), tables));
+    await writeFileAtomically(
+      resolve(repository, 'docs/data/LCSP_COMPARISON.md'),
+      renderLcspReport(results, datasetVersionId, planYear),
+    );
+    log(`${String(results.length)} comparisons`);
+  } finally {
+    await db.destroy();
+  }
+}
+
 const commands: Record<string, () => Promise<void>> = {
   fetch: async () => {
     const { raw } = loadDataPaths(process.env);
@@ -251,6 +296,9 @@ const commands: Record<string, () => Promise<void>> = {
   'load-slice': load,
   report,
   'compare-examples': compareFiledExamples,
+  'fetch-lcsp': fetchTables,
+  'load-lcsp': loadTables,
+  'compare-lcsp': comparePremiums,
 };
 
 try {

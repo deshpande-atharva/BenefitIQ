@@ -28,10 +28,14 @@
     "data:select-slice": "pnpm --filter @benefitiq/data-pipeline run cli select-slice && prettier --write --log-level warn packages/data-pipeline/slices",
     "test:data": "pnpm --filter @benefitiq/data-pipeline run test:data",
     "data:report": "pnpm --filter @benefitiq/data-pipeline run cli report && prettier --write --log-level warn docs/data",
+    "data:fetch-lcsp": "pnpm --filter @benefitiq/data-pipeline run cli fetch-lcsp",
+    "data:load-lcsp": "pnpm --filter @benefitiq/data-pipeline run cli load-lcsp",
+    "data:compare-lcsp": "pnpm --filter @benefitiq/data-pipeline run cli compare-lcsp",
     "data:compare-examples": "pnpm --filter @benefitiq/data-pipeline run cli compare-examples",
     "data:load-slice": "pnpm --filter @benefitiq/data-pipeline run cli load-slice",
     "rules:evaluate": "pnpm --filter @benefitiq/database run rules evaluate",
-    "rules:compare": "pnpm --filter @benefitiq/database run rules compare"
+    "rules:compare": "pnpm --filter @benefitiq/database run rules compare",
+    "rules:affordability": "pnpm --filter @benefitiq/database run affordability"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

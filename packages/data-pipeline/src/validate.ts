@@ -1,5 +1,5 @@
 import type { ClientBase } from 'pg';
-import { ageBands } from './convert.ts';
+import { ageBands } from '@benefitiq/rules';
 import { statutoryMoopCents } from './sources.ts';
 
 export interface Validation {

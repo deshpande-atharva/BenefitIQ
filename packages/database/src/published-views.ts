@@ -1,5 +1,5 @@
 import type { UnsupportedReason } from '@benefitiq/domain';
-import type { BenefitScope, Coverage, LimitType } from '@benefitiq/rules';
+import type { BenefitScope, Coverage, LimitType, ZipScope } from '@benefitiq/rules';
 
 /** Columns of the published views that the application reads. The driver returns bigint as text. */
 export interface PublishedViews {
@@ -70,6 +70,21 @@ export interface PublishedViews {
     has_quantity_limit: boolean;
     limit_quantity: string | null;
     limit_unit: string | null;
+  };
+  'plan.published_lcsp_table_version': {
+    lcsp_table_version_id: string;
+    plan_year: number;
+    content_sha256: string;
+  };
+  'plan.published_lcsp_premium': {
+    lcsp_table_version_id: string;
+    county_fips: string;
+    zip_scope: ZipScope;
+    zip_code: string | null;
+    rating_area: number;
+    plan_id: string;
+    monthly_cents: string[];
+    source_row: string;
   };
   'plan.published_benefit_cost_sharing': {
     dataset_version_id: string;

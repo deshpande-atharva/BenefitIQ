@@ -53,6 +53,7 @@ describe('PostgreSQL environment', () => {
       '0002_plan_dataset',
       '0003_plan_modifiers',
       '0004_analyze_dataset',
+      '0005_lcsp_tables',
     ];
     expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');

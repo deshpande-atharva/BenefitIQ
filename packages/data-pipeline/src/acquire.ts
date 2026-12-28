@@ -237,7 +237,7 @@ export async function acquire(options: AcquireOptions): Promise<AcquireResult> {
   }
 }
 
-async function matches(path: string, bytes: number, sha256: string): Promise<boolean> {
+export async function matches(path: string, bytes: number, sha256: string): Promise<boolean> {
   try {
     return (await stat(path)).size === bytes && (await hashFile(path)) === sha256;
   } catch (error) {
