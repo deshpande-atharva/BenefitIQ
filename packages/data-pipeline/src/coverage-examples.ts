@@ -19,7 +19,7 @@ import {
 import type { Row } from './csv.ts';
 
 /** Raise this when a convention changes. The report records it. */
-export const conventionVersion = '1.0.0';
+export const conventionVersion = '2.0.0';
 
 /**
  * An alternative service mapping an issuer could have used. CMS does not settle these choices.
@@ -30,8 +30,8 @@ interface Convention {
   readonly statement: string;
   readonly change:
     | { readonly from: ServiceCategory; readonly to: ServiceCategory }
-    /** Prices each visit's services of one benefit as a single service. */
-    | 'COMBINE_VISIT';
+    /** Prices the services of this category in one visit as a single service. */
+    | { readonly combineVisit: ServiceCategory };
 }
 
 interface Example {
@@ -103,10 +103,9 @@ export const examples: readonly Example[] = [
         change: { from: 'PHYSICAL_THERAPY', to: 'OUTPATIENT_FACILITY' },
       },
       {
-        id: 'ONE_COPAY_PER_VISIT',
-        statement:
-          'The emergency services of one visit share one copay, and so do the ambulance services of one trip',
-        change: 'COMBINE_VISIT',
+        id: 'ONE_SPECIALIST_COPAY_PER_VISIT',
+        statement: 'The specialist services of the follow-up visit are priced as one service',
+        change: { combineVisit: 'SPECIALIST_VISIT' },
       },
     ],
   },
@@ -170,17 +169,22 @@ const person: Household = {
 function applyConventions(scenario: Scenario, conventions: readonly Convention[]): Scenario {
   const services = new Map(
     conventions.flatMap(({ change }) =>
-      change === 'COMBINE_VISIT' ? [] : [[change.from, change.to] as const],
+      'from' in change ? [[change.from, change.to] as const] : [],
     ),
+  );
+  const combine = new Set(
+    conventions.flatMap(({ change }) => ('combineVisit' in change ? [change.combineVisit] : [])),
   );
   const events = scenario.events.map((event) => ({
     ...event,
     service: services.get(event.service) ?? event.service,
   }));
-  if (!conventions.some(({ change }) => change === 'COMBINE_VISIT')) return { ...scenario, events };
   const combined = new Map<string, (typeof events)[number]>();
   for (const event of events) {
-    const key = event.encounterId ? `${event.encounterId} ${event.service}` : event.id;
+    const key =
+      event.encounterId !== undefined && combine.has(event.service)
+        ? `${event.encounterId} ${event.service}`
+        : event.id;
     const first = combined.get(key);
     combined.set(
       key,

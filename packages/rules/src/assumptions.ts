@@ -72,7 +72,13 @@ export const assumptions = {
   ENCOUNTER_COPAY_ONCE: {
     statement: 'Services of one inpatient benefit within one stay share a single copay.',
     basis:
-      'The CMS calculator instructions apply inpatient cost sharing once to all inpatient services of the childbirth example. Other stays are assumed to match. Outside a stay, each service is charged on its own.',
+      'The CMS calculator instructions apply inpatient cost sharing once to all inpatient services of the childbirth example. Other stays are assumed to match.',
+  },
+  ONE_COPAY_PER_VISIT: {
+    statement:
+      'Emergency room services of one visit share a single copay, and so do ambulance services of one trip. Any other service outside a stay has its own copay.',
+    basis:
+      'No CMS instruction covers this. Summaries of benefits from three of the four sampled issuers with an emergency copay state it per visit, one also states the ambulance copay per transport, and the fourth states no unit. Inpatient cost sharing is applied once in the same way.',
   },
   QUANTITY_LIMIT_USE: {
     statement: 'Quantity limits apply to each member, with no use before the coverage year.',

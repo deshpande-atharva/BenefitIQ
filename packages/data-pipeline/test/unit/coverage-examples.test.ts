@@ -46,7 +46,12 @@ const names = [
 ];
 
 /** A plan with a $9,000 deductible that applies to everything except preventive care. */
-function variant(variantId: string, fracture: string, unsupported = false): FiledVariant {
+function variant(
+  variantId: string,
+  fracture: string,
+  unsupported = false,
+  copayment = '$0',
+): FiledVariant {
   const benefits = names.map((name): PlanBenefit => ({
     name,
     covered: true,
@@ -101,7 +106,7 @@ function variant(variantId: string, fracture: string, unsupported = false): File
     ['SBCHavingSimplefracture', fracture],
   ] as const) {
     filed[`${prefix}Deductible`] = deductible;
-    filed[`${prefix}Copayment`] = '$0';
+    filed[`${prefix}Copayment`] = prefix === 'SBCHavingSimplefracture' ? copayment : '$0';
     filed[`${prefix}Coinsurance`] = '$0';
   }
   const columns = new Map(Object.keys(filed).map((name, index) => [name, index]));
@@ -148,45 +153,57 @@ it('classifies matches, reproduced causes and plans it cannot calculate', () => 
   ]);
 });
 
+function withServiceCopay(
+  name: string,
+  deductible: string,
+  copayment = '$0',
+  copay = 30_000n,
+): FiledVariant {
+  const filed = variant('90003ZZ0010001-01', deductible, false, copayment);
+  const [plan] = filed.snapshot.variants;
+  const benefit = plan?.benefits[name];
+  if (!plan || !benefit) throw new Error('no benefit');
+  const terms = {
+    status: 'supported',
+    value: { kind: 'copay', cents: copay, unit: 'service', deductible: 'exempt' },
+  } as const;
+  const benefits = { ...plan.benefits, [name]: { ...benefit, terms } };
+  return { ...filed, snapshot: { ...filed.snapshot, variants: [{ ...plan, benefits }] } };
+}
+
 it('explains a mismatch only by recalculating it under a convention', () => {
-  const copay = (id: string, filed: string): FiledVariant => {
-    const plan = variant(id, '$0');
-    const [first] = plan.snapshot.variants;
-    if (!first) throw new Error('no plan');
-    const emergency = first.benefits['Emergency Room Services'];
-    if (!emergency) throw new Error('no benefit');
-    const terms = {
-      status: 'supported',
-      value: { kind: 'copay', cents: 30_000n, unit: 'service', deductible: 'exempt' },
-    } as const;
-    const benefits = { ...first.benefits, 'Emergency Room Services': { ...emergency, terms } };
-    const cells = new Map([
-      ['PlanId', id],
-      ['IssuerId', id.slice(0, 5)],
-      ...['SBCHavingaBaby', 'SBCHavingDiabetes', 'SBCHavingSimplefracture'].flatMap(
-        (prefix): [string, string][] => [
-          [`${prefix}Deductible`, prefix === 'SBCHavingSimplefracture' ? '$2,100' : '$0'],
-          [`${prefix}Copayment`, prefix === 'SBCHavingSimplefracture' ? filed : '$0'],
-          [`${prefix}Coinsurance`, '$0'],
-        ],
-      ),
-    ]);
-    const columns = new Map([...cells.keys()].map((name, index) => [name, index]));
-    return {
-      row: new Row(2, [...cells.values()], columns),
-      snapshot: { ...plan.snapshot, variants: [{ ...first, benefits }] },
-    };
-  };
-  const [separate, shared] = [
-    compareExamples([copay('90003ZZ0010001-01', '$600')]).at(-1),
-    compareExamples([copay('90003ZZ0010001-01', '$300')]).at(-1),
-  ];
-  expect(separate).toMatchObject({ classification: 'MATCH_WITHIN_TOLERANCE' });
-  expect(shared).toMatchObject({
+  const withTherapyCopay = (deductible: string) =>
+    withServiceCopay('Outpatient Rehabilitation Services', deductible);
+  // Every service, therapy included, goes to the deductible only if therapy is facility care.
+  expect(compareExamples([withTherapyCopay('$2,800')]).at(-1)).toMatchObject({
     classification: 'MISMATCH_EXPLAINED',
-    reasons: ['ONE_COPAY_PER_VISIT'],
-    reproducedAloneBy: ['ONE_COPAY_PER_VISIT'],
+    reasons: ['THERAPY_AS_FACILITY'],
+    reproducedAloneBy: ['THERAPY_AS_FACILITY'],
     contradictions: [],
+  });
+  expect(compareExamples([withTherapyCopay('$1,500')]).at(-1)).toMatchObject({
+    classification: 'MISMATCH_UNEXPLAINED',
+    reasons: [],
+    reproducedAloneBy: [],
+  });
+});
+
+it('prices one emergency visit with one copay, as the engine does', () => {
+  // Emergency care costs $357.31, $49.72 and $335.16. The rest of the example is $2,043.64.
+  const filed = (copayment: string) =>
+    compareExamples([withServiceCopay('Emergency Room Services', '$2,000', copayment)]).at(-1);
+  expect(filed('$300')?.classification).toBe('MATCH_WITHIN_TOLERANCE');
+  expect(filed('$700')?.classification).toBe('MISMATCH_UNEXPLAINED');
+});
+
+it('can price the specialist services of one visit as a single service', () => {
+  // Visits cost $127.51, $132.03 and $81.66. Two share a visit, so $341.20 becomes $300 or less.
+  const result = compareExamples([
+    withServiceCopay('Specialist Visit', '$2,400', '$190', 11_000n),
+  ]).at(-1);
+  expect(result).toMatchObject({
+    classification: 'MISMATCH_EXPLAINED',
+    reasons: ['ONE_SPECIALIST_COPAY_PER_VISIT'],
   });
 });
 

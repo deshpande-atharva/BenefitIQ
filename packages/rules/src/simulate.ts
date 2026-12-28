@@ -4,6 +4,8 @@ import type { AssumptionId } from './assumptions.ts';
 import { charge, type Charge } from './charge.ts';
 import { add, allocate, least, subtract, times, zero, type Cents } from './numeric.ts';
 import {
+  ambulanceBenefit,
+  emergencyRoomBenefit,
   mappingFor,
   primaryCareBenefit,
   specialtyDrugBenefit,
@@ -217,6 +219,14 @@ function expand(event: CareEvent, assume: (id: AssumptionId) => void): CareEvent
   }));
 }
 
+/** Why services of one encounter share a copay. Null when each service has its own. */
+function sharedCopay(benefit: string, { unit }: ServiceMapping): AssumptionId | null {
+  if (unit === 'DAY') return 'ENCOUNTER_COPAY_ONCE';
+  return benefit === emergencyRoomBenefit || benefit === ambulanceBenefit
+    ? 'ONE_COPAY_PER_VISIT'
+    : null;
+}
+
 /** Expects a household and events that have passed validation. */
 export function simulate(
   variant: PlanVariant,
@@ -298,9 +308,9 @@ export function simulate(
         count = maximum > 0 ? Math.min(coveredUnits, maximum) : coveredUnits;
       }
       copayDue = times(terms.cents as Cents, BigInt(count));
-      // Only a stay has a source for sharing one copay. Other visits are charged per service.
-      if (event.encounterId !== undefined && mapping.unit === 'DAY') {
-        assume('ENCOUNTER_COPAY_ONCE');
+      const shared = sharedCopay(benefit.name, mapping);
+      if (event.encounterId !== undefined && shared) {
+        assume(shared);
         const key = `${usageKey}\n${event.encounterId}`;
         encounter = encounters.get(key) ?? { left: copayDue, uncertain: false };
         encounters.set(key, encounter);

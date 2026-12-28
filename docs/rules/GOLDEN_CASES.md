@@ -109,7 +109,7 @@ Born January 1, 1963: 64 on January 1, 2027, so **$1,200.00**. Born January 2, 1
 
 ### G38 Two services of one emergency visit
 
-The plan charges a $500.00 emergency copay without a deductible. Services of $800.00 and $300.00 belong to one visit. The Calculator applies cost sharing once only for inpatient services of a stay, so each service here is charged on its own: **$500.00**, then the copay capped at the allowed amount, **$300.00**.
+The plan charges a $500.00 emergency copay without a deductible. Services of $800.00 and $300.00 belong to one visit. A: `ONE_COPAY_PER_VISIT` charges the copay once for the visit: **$500.00** on the first service, and **$0.00** on the second because the copay is used up.
 
 ## Accumulators
 

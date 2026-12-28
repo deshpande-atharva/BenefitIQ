@@ -28,6 +28,8 @@ const drug = (benefit: string, source: string): ServiceMapping => ({
   source,
 });
 
+export const emergencyRoomBenefit = 'Emergency Room Services';
+export const ambulanceBenefit = 'Emergency Transportation/Ambulance';
 export const primaryCareBenefit = 'Primary Care Visit to Treat an Injury or Illness';
 export const specialtyDrugBenefit = 'Specialty Drugs';
 
@@ -41,8 +43,8 @@ export const serviceMappings = {
   LABORATORY: medical('Laboratory Outpatient and Professional Services', 'SERVICE', sameName),
   XRAY: medical('X-rays and Diagnostic Imaging', 'SERVICE', sbcTable),
   ADVANCED_IMAGING: medical('Imaging (CT/PET Scans, MRIs)', 'SERVICE', sbcTable),
-  EMERGENCY_ROOM: medical('Emergency Room Services', 'VISIT', sbcTable),
-  AMBULANCE: medical('Emergency Transportation/Ambulance', 'SERVICE', sbcTable),
+  EMERGENCY_ROOM: medical(emergencyRoomBenefit, 'VISIT', sbcTable),
+  AMBULANCE: medical(ambulanceBenefit, 'SERVICE', sbcTable),
   URGENT_CARE: medical('Urgent Care Centers or Facilities', 'VISIT', sbcTable),
   OUTPATIENT_FACILITY: medical(
     'Outpatient Facility Fee (e.g., Ambulatory Surgery Center)',

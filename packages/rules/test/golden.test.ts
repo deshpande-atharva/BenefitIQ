@@ -279,7 +279,7 @@ describe('cost-sharing forms', () => {
     ]);
     expectLines(lines, [
       ['0', '500', '0', '300', '0'],
-      ['0', '300', '0', '0', '0'],
+      ['0', '0', '0', '300', '0'],
     ]);
   });
 });
@@ -680,7 +680,7 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.3.0',
+      engineVersion: '1.4.0',
       datasetVersionId: '7',
       planYear: 2027,
       parameterVersion: '2027.2',

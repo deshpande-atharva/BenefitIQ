@@ -425,7 +425,7 @@ describe('services without a known cost', () => {
     for (const id of result.assumptions) expect(assumptions[id].basis).not.toBe('');
   });
 
-  it('shares a copay across one stay until it is used up, and nowhere else', () => {
+  it('shares a copay across one stay, emergency visit or ambulance trip, and nowhere else', () => {
     const copays = (name: string, service: ServiceCategory) => {
       const result = run(
         plan([benefit(name, '$500.00', 'Not Applicable')]),
@@ -440,16 +440,24 @@ describe('services without a known cost', () => {
         amounts: result.care?.lines.map((line) =>
           line.result.state === 'KNOWN' ? line.result.copay : null,
         ),
-        assumed: result.assumptions.includes('ENCOUNTER_COPAY_ONCE'),
+        assumed: result.assumptions.filter((id) => /COPAY_(ONCE|PER_VISIT)$/.test(id)),
       };
     };
     expect(copays(names.inpatient, 'INPATIENT_STAY')).toEqual({
       amounts: [usd('350'), usd('150'), usd('300')],
-      assumed: true,
+      assumed: ['ENCOUNTER_COPAY_ONCE'],
     });
-    expect(copays(names.emergency, 'EMERGENCY_ROOM')).toEqual({
+    for (const [name, service] of [
+      [names.emergency, 'EMERGENCY_ROOM'],
+      ['Emergency Transportation/Ambulance', 'AMBULANCE'],
+    ] as const)
+      expect(copays(name, service)).toEqual({
+        amounts: [usd('350'), usd('150'), usd('300')],
+        assumed: ['ONE_COPAY_PER_VISIT'],
+      });
+    expect(copays(names.laboratory, 'LABORATORY')).toEqual({
       amounts: [usd('350'), usd('300'), usd('300')],
-      assumed: false,
+      assumed: [],
     });
   });
 

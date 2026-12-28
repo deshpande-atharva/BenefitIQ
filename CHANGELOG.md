@@ -26,7 +26,7 @@
 
 - The product direction is now a decision and reconciliation platform for individual coverage HRAs. It never enrolls anyone.
 - Source rows that share a key but differ are all quarantined.
-- One copay is shared only by the services of one inpatient stay. Other services are charged separately.
+- One copay is shared by the services of one inpatient stay, by the emergency room services of one visit and by the ambulance services of one trip. Other services are charged separately.
 - A filed coverage example counts as explained only when a named convention reproduces it.
 - Planner statistics are refreshed after a dataset version is published.
 

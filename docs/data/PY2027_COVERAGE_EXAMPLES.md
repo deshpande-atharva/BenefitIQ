@@ -9,7 +9,7 @@ Issuers file the three coverage examples from their Summary of Benefits and Cove
 - Each plan variant is evaluated for one person with the CMS allowed amounts, in order of service date.
 - The deductible, copay and coinsurance are compared. Calculated amounts are rounded as the CMS instructions say: $100 or more to the nearest hundred, and less to the nearest ten.
 - A result matches when every component is within one rounding step, which is $10 when both amounts are under $100 and $100 otherwise. Issuers may round before or after they apply a plan's limits.
-- A mismatch is explained only when recalculating that same result under a named convention below reproduces every filed component within the tolerance. Conventions are alternative service mappings, version 1.0.0. Only this comparison uses them.
+- A mismatch is explained only when recalculating that same result under a named convention below reproduces every filed component within the tolerance. Conventions are alternative service mappings, version 2.0.0. Only this comparison uses them.
 - One set of conventions has to serve all of an issuer's plans for an example: the set that reproduces most of them. A result names only the conventions it needs. Results that the issuer's set does not reproduce stay unexplained, even if another set would reproduce them.
 - The list of conventions was written after looking at which changes brought many results into line, so it favors agreement. "Explained" means consistent with the convention. The issuer has not confirmed it.
 - Plans whose cost sharing the engine cannot calculate are not compared.
@@ -20,14 +20,14 @@ Issuers file the three coverage examples from their Summary of Benefits and Cove
 | --------------------- | ---------------------- | ------------------ | -------------------- | ------------ |
 | cms-having-a-baby     | 169                    | 118                | 70                   | 9            |
 | cms-managing-diabetes | 82                     | 111                | 132                  | 41           |
-| cms-simple-fracture   | 149                    | 73                 | 103                  | 41           |
-| All                   | 400                    | 302                | 305                  | 91           |
+| cms-simple-fracture   | 151                    | 71                 | 103                  | 41           |
+| All                   | 402                    | 300                | 305                  | 91           |
 
 By issuer, across the three examples:
 
 | Issuer | MATCH_WITHIN_TOLERANCE | MISMATCH_EXPLAINED | MISMATCH_UNEXPLAINED | NOT_COMPARED |
 | ------ | ---------------------- | ------------------ | -------------------- | ------------ |
-| 37833  | 120                    | 108                | 48                   | 0            |
+| 37833  | 122                    | 106                | 48                   | 0            |
 | 38345  | 80                     | 98                 | 68                   | 0            |
 | 58326  | 63                     | 19                 | 17                   | 0            |
 | 79475  | 24                     | 6                  | 2                    | 91           |
@@ -45,14 +45,12 @@ By issuer, across the three examples:
 | INSULIN_AS_BRAND                   | 16             | 3                | Insulin is priced as a preferred brand drug.                                                                                                                                                                                             |
 | LIMITED_COST_SHARING_FILED_AS_ZERO | 54             | 54               | The filed amounts are those of the plan's zero cost-sharing variant. A limited cost-sharing variant charges nothing only at an Indian health care provider or with its referral, and the calculation uses the terms for other providers. |
 | OBSTETRIC_FEE_INPATIENT            | 0              | 0                | The obstetric fee is priced as an inpatient physician service.                                                                                                                                                                           |
-| ONE_COPAY_PER_VISIT                | 45             | 45               | The emergency services of one visit share one copay, and so do the ambulance services of one trip.                                                                                                                                       |
+| ONE_SPECIALIST_COPAY_PER_VISIT     | 40             | 40               | The specialist services of the follow-up visit are priced as one service.                                                                                                                                                                |
 | PRENATAL_TESTS_PREVENTIVE          | 76             | 80               | Prenatal laboratory tests are priced as preventive care.                                                                                                                                                                                 |
 | SUPPLIES_AS_DRUGS                  | 40             | 18               | Diabetes supplies are priced as generic drugs.                                                                                                                                                                                           |
 | TESTS_PREVENTIVE                   | 0              | 16               | Laboratory tests are priced as preventive care.                                                                                                                                                                                          |
-| THERAPY_AS_FACILITY                | 12             | 12               | Physical therapy is priced as outpatient facility care.                                                                                                                                                                                  |
+| THERAPY_AS_FACILITY                | 15             | 21               | Physical therapy is priced as outpatient facility care.                                                                                                                                                                                  |
 | ULTRASOUNDS_PREVENTIVE             | 24             | 26               | Prenatal ultrasounds are priced as preventive care.                                                                                                                                                                                      |
-
-The CMS instructions apply one copay to all inpatient services of the childbirth example and say nothing about emergency visits. The engine therefore charges each emergency and ambulance service its own copay. Issuers whose results need `ONE_COPAY_PER_VISIT` charge one copay instead.
 
 ## Unexplained mismatches
 
@@ -72,7 +70,7 @@ The differences below were checked against every result in the group, and at lea
 | cms-managing-diabetes | 94529  | 45      | Filed coinsurance is $60 to $450 higher in every result, and copays are higher in 31. In 9 results no benefit of the plan has coinsurance.                                                                     |
 | cms-simple-fracture   | 38345  | 18      | Filed copays are $100 to $200 lower in every result, and the deductible is $100 to $400 higher in 16.                                                                                                          |
 | cms-simple-fracture   | 58326  | 6       | In 5 results the filed deductible is $100 to $400 lower. In the other, coinsurance is $320 lower.                                                                                                              |
-| cms-simple-fracture   | 81413  | 46      | The filed total is $390 to $800 lower in every result. In 26 the filed deductible leaves out emergency care, although the plan files it as due after the deductible.                                           |
+| cms-simple-fracture   | 81413  | 46      | The filed total is $130 to $700 lower in every result. In 26 the filed deductible leaves out emergency care, although the plan files it as due after the deductible.                                           |
 | cms-simple-fracture   | 94529  | 33      | The filed total is $110 to $650 lower in 30 results, and in 17 of them the filed deductible leaves out emergency care that the plan files as due after the deductible. In the other 3, copays are $830 higher. |
 
 ## Filed examples that contradict the plan's filed terms

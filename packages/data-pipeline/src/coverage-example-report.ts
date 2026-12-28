@@ -94,7 +94,7 @@ const findings: readonly [scenarioId: string, issuerId: string, finding: string]
   [
     'cms-simple-fracture',
     '81413',
-    'The filed total is $390 to $800 lower in every result. In 26 the filed deductible leaves out emergency care, although the plan files it as due after the deductible.',
+    'The filed total is $130 to $700 lower in every result. In 26 the filed deductible leaves out emergency care, although the plan files it as due after the deductible.',
   ],
   [
     'cms-simple-fracture',
@@ -204,8 +204,6 @@ ${table(
       meaning,
     ]),
 )}
-
-The CMS instructions apply one copay to all inpatient services of the childbirth example and say nothing about emergency visits. The engine therefore charges each emergency and ambulance service its own copay. Issuers whose results need \`ONE_COPAY_PER_VISIT\` charge one copay instead.
 
 ## Unexplained mismatches
 

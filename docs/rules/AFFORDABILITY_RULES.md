@@ -1,4 +1,4 @@
-# Affordability and class rules, engine 1.3.0
+# Affordability and class rules, engine 1.4.0
 
 Three separate calculations look at an ICHRA offer, and a validator checks the employer's policy. They use synthetic people only. Results are estimates, not tax or legal advice. Sources are listed in [Domain research](../DOMAIN_RESEARCH.md), assumptions in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md#assumptions), and worked examples in [Golden cases](GOLDEN_CASES.md) G42 to G66.
 
