@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   cents,
@@ -39,7 +40,8 @@ const householdFile = z.strictObject({
 
 async function readHousehold(path: string): Promise<Household> {
   const { monthlyContribution, ...rest } = householdFile.parse(
-    JSON.parse(await readFile(path, 'utf8')),
+    // pnpm runs this script in the package folder. INIT_CWD is the folder that pnpm started in.
+    JSON.parse(await readFile(resolve(process.env.INIT_CWD ?? '.', path), 'utf8')),
   );
   return monthlyContribution === undefined
     ? rest
