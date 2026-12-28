@@ -6,6 +6,7 @@ import {
   type Household,
   type Line,
   type PlanVariant,
+  type VariantEligibility,
 } from '../src/index.ts';
 import { computePremium } from '../src/premium.ts';
 import { simulate } from '../src/simulate.ts';
@@ -26,6 +27,7 @@ import {
   rate,
   scenario,
   snapshot,
+  standardOnly,
   usd,
 } from './support/fixtures.ts';
 
@@ -525,6 +527,7 @@ describe('comparison', () => {
     const result = compare({
       snapshot: snapshot(lean, rich),
       household: household(),
+      eligibility: standardOnly,
       scenarios: [none, scenario('stay', event('INPATIENT_STAY', '10000'))],
     });
     if (result.status !== 'COMPARED') throw new Error('Expected a comparison');
@@ -547,10 +550,77 @@ describe('comparison', () => {
     ]);
   });
 
+  describe('eligibility for variants', () => {
+    const silver = (suffix: string, csrVariation: string) =>
+      plan([], {
+        variantId: `90001ZZ0010001-${suffix}`,
+        csrVariation,
+        rates: [rate('40', '500.00')],
+      });
+    const offered = snapshot(
+      silver('00', 'Standard Silver Off Exchange Plan'),
+      silver('01', 'Standard Silver On Exchange Plan'),
+      silver('02', 'Zero Cost Sharing Plan Variation'),
+      silver('03', 'Limited Cost Sharing Plan Variation'),
+      silver('05', '87% AV Level Silver Plan'),
+      silver('06', '94% AV Level Silver Plan'),
+    );
+    const shown = (eligibility: VariantEligibility) => {
+      const result = compare({
+        snapshot: offered,
+        household: household(),
+        eligibility,
+        scenarios: [none],
+      });
+      if (result.status !== 'COMPARED') throw new Error('Expected a comparison');
+      return {
+        compared: result.worstCases.map((item) => item.variantId.slice(-2)),
+        excluded: result.excluded.map((item) => [item.variantId.slice(-2), item.reason]),
+      };
+    };
+
+    golden('G39', 'ICHRA participant and reduced cost sharing', () => {
+      expect(shown({ ichra: 'ACCEPTED', variation: 'SILVER_87' })).toEqual({
+        compared: ['00', '01'],
+        excluded: [
+          ['02', 'NOT_DECLARED_ELIGIBLE'],
+          ['03', 'NOT_DECLARED_ELIGIBLE'],
+          ['05', 'ICHRA_BARS_PREMIUM_TAX_CREDIT'],
+          ['06', 'NOT_DECLARED_ELIGIBLE'],
+        ],
+      });
+    });
+
+    golden('G40', 'household eligible for reduced cost sharing', () => {
+      expect(shown({ ichra: 'UNAFFORDABLE_AND_OPTED_OUT', variation: 'SILVER_87' })).toEqual({
+        compared: ['00', '05'],
+        excluded: [
+          ['01', 'REPLACED_BY_VARIATION'],
+          ['02', 'NOT_DECLARED_ELIGIBLE'],
+          ['03', 'NOT_DECLARED_ELIGIBLE'],
+          ['06', 'NOT_DECLARED_ELIGIBLE'],
+        ],
+      });
+    });
+
+    golden('G41', 'ICHRA participant and the limited variation', () => {
+      expect(shown({ ichra: 'ACCEPTED', variation: 'LIMITED_COST_SHARING' })).toEqual({
+        compared: ['00', '03'],
+        excluded: [
+          ['01', 'REPLACED_BY_VARIATION'],
+          ['02', 'NOT_DECLARED_ELIGIBLE'],
+          ['05', 'NOT_DECLARED_ELIGIBLE'],
+          ['06', 'NOT_DECLARED_ELIGIBLE'],
+        ],
+      });
+    });
+  });
+
   golden('G36', 'ranking that changes with prices', () => {
     const result = compare({
       snapshot: snapshot(lean, rich),
       household: household(),
+      eligibility: standardOnly,
       scenarios: [scenario('stay', event('INPATIENT_STAY', '4000'))],
     });
     if (result.status !== 'COMPARED') throw new Error('Expected a comparison');
@@ -587,7 +657,7 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.1.0',
+      engineVersion: '1.2.0',
       datasetVersionId: '7',
       planYear: 2027,
       parameterVersion: '2027.1',

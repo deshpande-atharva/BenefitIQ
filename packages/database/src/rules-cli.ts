@@ -11,6 +11,8 @@ import {
   type Comparison,
   type Evaluation,
   type Household,
+  type IchraStatus,
+  type VariationKind,
   type Problem,
   type Stamp,
   type WorstCase,
@@ -36,6 +38,24 @@ const householdFile = z.strictObject({
       usesTobacco: z.boolean(),
     }),
   ),
+});
+
+const eligibilityOptions = z.strictObject({
+  ichra: z.enum([
+    'ACCEPTED',
+    'AFFORDABLE',
+    'UNAFFORDABLE_AND_OPTED_OUT',
+    'NOT_OFFERED',
+  ] satisfies IchraStatus[]),
+  variation: z
+    .enum([
+      'SILVER_73',
+      'SILVER_87',
+      'SILVER_94',
+      'ZERO_COST_SHARING',
+      'LIMITED_COST_SHARING',
+    ] satisfies VariationKind[])
+    .nullable(),
 });
 
 async function readHousehold(path: string): Promise<Household> {
@@ -141,6 +161,11 @@ function printComparison(result: Comparison): void {
   const [first] = result.scenarios;
   if (first) printStamp(first.stamp);
   print('Every amount is an estimate. Each order holds for one scenario only.');
+  const { ichra, variation } = result.eligibility;
+  print(`Declared: ICHRA ${ichra}, cost-sharing variation ${variation ?? 'none'}`);
+  const excluded = new Map<string, number>();
+  for (const { reason } of result.excluded) excluded.set(reason, (excluded.get(reason) ?? 0) + 1);
+  for (const [reason, count] of excluded) print(`  excluded: ${String(count)} ${reason}`);
   for (const { stamp, ranked, unranked } of result.scenarios) {
     print(
       '',
@@ -192,6 +217,8 @@ async function main(): Promise<void> {
       plan: { type: 'string' },
       scenario: { type: 'string' },
       household: { type: 'string' },
+      ichra: { type: 'string', default: 'NOT_OFFERED' },
+      variation: { type: 'string' },
     },
   });
   const required = (name: 'dataset' | 'county' | 'plan' | 'scenario' | 'household'): string => {
@@ -220,7 +247,11 @@ async function main(): Promise<void> {
       printEvaluation(result);
       print('', `SHA-256: ${await resultHash(result)}`);
     } else {
-      const result = compare({ snapshot, household, scenarios: scenarioLibrary });
+      const eligibility = eligibilityOptions.parse({
+        ichra: values.ichra,
+        variation: values.variation ?? null,
+      });
+      const result = compare({ snapshot, household, eligibility, scenarios: scenarioLibrary });
       if (result.status === 'INVALID') refuse(result.problems);
       printComparison(result);
       print('', `SHA-256: ${await resultHash(result)}`);

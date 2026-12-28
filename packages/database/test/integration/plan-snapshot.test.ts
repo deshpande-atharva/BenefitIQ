@@ -95,7 +95,7 @@ async function insertVersion({ key, modifiers, changedRate, publish }: Contents)
       issuer,
     );
     await insert(
-      `INSERT INTO plan.plan_variant VALUES ($1, $3, $4, 'Example', 'Standard', false, true, true,
+      `INSERT INTO plan.plan_variant VALUES ($1, $3, $4, 'Example', 'Standard Silver On Exchange Plan', false, true, true,
          false, NULL, '{}', $2, 1)`,
       variant,
       plan,
@@ -330,6 +330,7 @@ describe('two published versions', () => {
       const result = compare({
         snapshot: await readPlanSnapshot(db, version, county),
         household,
+        eligibility: { ichra: 'NOT_OFFERED', variation: null },
         scenarios: scenarioLibrary,
       });
       if (result.status !== 'COMPARED') throw new Error('Expected a comparison');

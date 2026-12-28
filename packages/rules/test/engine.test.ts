@@ -36,6 +36,7 @@ import {
   rate,
   scenario,
   snapshot,
+  standardOnly,
   usd,
 } from './support/fixtures.ts';
 
@@ -540,6 +541,7 @@ describe('comparison', () => {
   const input = {
     snapshot: snapshot(...variants),
     household: household(),
+    eligibility: standardOnly,
     scenarios: [scenario('none'), scenario('care', event('LABORATORY', '10'))],
   };
   const result = compare(input);
@@ -576,6 +578,8 @@ describe('comparison', () => {
     expect(Object.keys(api).filter((name) => banned.test(name))).toEqual([]);
     expect([...new Set(keysOf(result))].filter((name) => banned.test(name))).toEqual([]);
     expect(Object.keys(result).sort()).toEqual([
+      'eligibility',
+      'excluded',
       'reversals',
       'scenarios',
       'sensitivity',

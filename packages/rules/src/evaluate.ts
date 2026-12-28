@@ -22,7 +22,7 @@ import { validateEvents, validateHousehold } from './validate.ts';
 import { worstCase, type WorstCase } from './worst-case.ts';
 
 /** Raise this when any calculation changes. Results record it. */
-export const engineVersion = '1.1.0';
+export const engineVersion = '1.2.0';
 
 export interface EvaluationInput {
   readonly snapshot: PlanSnapshot;

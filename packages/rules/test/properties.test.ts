@@ -30,6 +30,7 @@ import {
   plan,
   scenario,
   snapshot,
+  standardOnly,
 } from './support/fixtures.ts';
 
 const ignore = () => undefined;
@@ -332,6 +333,7 @@ describe('totals', () => {
           const result = compare({
             snapshot: offered,
             household: household(),
+            eligibility: standardOnly,
             scenarios: [care],
           });
           if (result.status !== 'COMPARED') throw new Error('Expected a comparison');

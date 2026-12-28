@@ -210,6 +210,18 @@ Plan L costs $300 a month, with a $5,000 deductible, 20% after it and an $8,000 
 
 The order differs, so the pair is reported as a reversal. No combined result is produced.
 
+### G39 ICHRA participant and reduced cost sharing
+
+One silver plan has six variants. The employee accepted an ICHRA and is declared eligible for the 87% variation. 45 CFR 155.305(g)(1)(i)(B) requires eligibility for advance payments of the premium tax credit, and an employee who accepts the ICHRA may not claim the credit for that coverage (26 CFR 54.9802-4(c)(6)(ii)(D)). So the 87% variant is left out because of the ICHRA, the other variations because they were never declared, and the two standard variants remain: **-00 and -01**.
+
+### G40 Household eligible for reduced cost sharing
+
+The same plan. The ICHRA was unaffordable and the employee opted out, so it does not bar the credit. The issuer must assign the household to the 87% variation when it buys this plan on the Exchange (45 CFR 156.410(b)(1)), which replaces **-01** with **-05**. The off-Exchange form **-00** stays, because variations are assigned only through an Exchange.
+
+### G41 ICHRA participant and the limited variation
+
+The employee accepted an ICHRA and is declared eligible for limited cost sharing. 45 CFR 155.350(b) sets no income or tax credit condition, so the ICHRA does not matter: **-03** replaces **-01**, and **-00** stays.
+
 ### G36 Ranking that changes with prices
 
 A $4,000 stay.

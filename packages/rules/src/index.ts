@@ -1,6 +1,7 @@
 export { assumptions, type Assumption, type AssumptionId } from './assumptions.ts';
 export { canonicalize } from './canonical.ts';
 export * from './compare.ts';
+export * from './eligibility.ts';
 export {
   engineVersion,
   evaluate,

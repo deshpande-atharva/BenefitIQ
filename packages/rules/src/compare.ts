@@ -1,4 +1,10 @@
 import type { Rational } from '@benefitiq/domain';
+import {
+  exclusionReason,
+  variantExclusions,
+  type ExcludedVariant,
+  type VariantEligibility,
+} from './eligibility.ts';
 import type { Cents } from './numeric.ts';
 import { evaluateVariant, stampFor, validateInput, type Invalid } from './evaluate.ts';
 import { parameter } from './parameters.ts';
@@ -47,6 +53,10 @@ export interface SensitivityResult {
 
 export interface Comparison {
   readonly status: 'COMPARED';
+  /** As declared by the caller. */
+  readonly eligibility: VariantEligibility;
+  /** Requested plans the household may not be shown. They appear nowhere else in the result. */
+  readonly excluded: readonly ExcludedVariant[];
   readonly scenarios: readonly ScenarioRanking[];
   readonly reversals: readonly RankingReversal[];
   readonly sensitivity: readonly SensitivityResult[];
@@ -56,6 +66,8 @@ export interface Comparison {
 export interface ComparisonInput {
   readonly snapshot: PlanSnapshot;
   readonly household: Household;
+  /** Decides which cost-sharing variations of a plan are compared. */
+  readonly eligibility: VariantEligibility;
   readonly scenarios: readonly Scenario[];
   /** All plans in the snapshot when omitted. */
   readonly variantIds?: readonly string[];
@@ -146,7 +158,7 @@ function rankChanges(base: ScenarioRanking, scaled: ScenarioRanking): RankChange
  * prices. It never combines scenarios, because choosing how to weigh them would be a recommendation.
  */
 export function compare(input: ComparisonInput): Comparison | Invalid {
-  const { snapshot, household, scenarios, variantIds } = input;
+  const { snapshot, household, eligibility, scenarios, variantIds } = input;
   const problems = validateInput(snapshot, household, scenarios);
   const offered = new Map(snapshot.variants.map((variant) => [variant.variantId, variant]));
   const requested = [...new Set(variantIds ?? offered.keys())];
@@ -154,12 +166,22 @@ export function compare(input: ComparisonInput): Comparison | Invalid {
     if (!offered.has(id))
       problems.push({ path: 'variantIds', message: `${id} is not offered here` });
   if (problems.length > 0) return { status: 'INVALID', problems };
-  const variants = requested.flatMap((id) => offered.get(id) ?? []);
+  const excluded: ExcludedVariant[] = [];
+  const variants = requested.flatMap((variantId) => {
+    const variant = offered.get(variantId);
+    if (!variant) return [];
+    const reason = exclusionReason(variant, offered.values(), eligibility);
+    if (reason === null) return [variant];
+    excluded.push({ variantId, reason, source: variantExclusions[reason].source });
+    return [];
+  });
 
   const rankings = scenarios.map((scenario) => rank(snapshot, variants, household, scenario));
   const multipliers = parameter('sensitivity-multipliers', 'RATES').rates;
   return {
     status: 'COMPARED',
+    eligibility,
+    excluded,
     scenarios: rankings,
     reversals: findReversals(rankings),
     sensitivity: scenarios.flatMap((scenario, index) =>

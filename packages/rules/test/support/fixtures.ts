@@ -14,6 +14,7 @@ import {
   type PlanVariant,
   type Scenario,
   type ServiceCategory,
+  type VariantEligibility,
 } from '../../src/index.ts';
 
 export function usd(text: string): Cents {
@@ -132,6 +133,8 @@ export function plan(
     benefits: Object.fromEntries(benefits.map((item) => [item.name, item])),
   };
 }
+
+export const standardOnly: VariantEligibility = { ichra: 'NOT_OFFERED', variation: null };
 
 export const snapshot = (...variants: readonly PlanVariant[]): PlanSnapshot => ({
   datasetVersionId: '7',

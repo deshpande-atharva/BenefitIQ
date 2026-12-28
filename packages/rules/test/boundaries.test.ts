@@ -28,6 +28,7 @@ import {
   rate,
   scenario,
   snapshot,
+  standardOnly,
   usd,
 } from './support/fixtures.ts';
 
@@ -539,6 +540,7 @@ describe('comparison order', () => {
     const result = compare({
       snapshot: snapshot(...variants),
       household: household(),
+      eligibility: standardOnly,
       scenarios: [scenario('none'), scenario('care', event('LABORATORY', '900'))],
     });
     if (result.status !== 'COMPARED') throw new Error('Expected a comparison');

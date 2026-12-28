@@ -56,7 +56,17 @@ Expanded Bronze is a separate level from Bronze and is kept as filed. The engine
 
 ## Eligibility for variants
 
-The engine evaluates any variant in the dataset, including cost-sharing reduction variants. It does not decide who may enroll in one. A comparison of all variants therefore contains plans that a given household could not choose.
+The engine evaluates any single variant on request. A comparison needs the household's declared eligibility and shows only the variants that household may be shown. The engine does not determine eligibility itself.
+
+| Variant                                     | Shown when                                                                                                      | Source                                                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Standard, off the Exchange                  | Always                                                                                                          | 45 CFR 156.410(b) assigns variations only through an Exchange                |
+| Standard, on the Exchange                   | Always, unless the household is eligible for a variation of the same plan, which the issuer must assign instead | 45 CFR 156.410(b)                                                            |
+| Silver with 73%, 87% or 94% actuarial value | Declared eligible at that level, with no accepted or affordable ICHRA                                           | 45 CFR 155.305(g), 26 CFR 1.36B-2(c)(3)(i)(B), 26 CFR 54.9802-4(c)(6)(ii)(D) |
+| Zero cost sharing                           | Declared eligible, with no accepted or affordable ICHRA                                                         | 45 CFR 155.350(a)                                                            |
+| Limited cost sharing                        | Declared eligible, with or without an ICHRA                                                                     | 45 CFR 155.350(b)                                                            |
+
+Reduced cost sharing by income requires eligibility for premium tax credits, and an employee who accepts an ICHRA, or whose ICHRA is affordable, is not eligible for them. The limited variation is different: 45 CFR 155.350(b) grants it to an Indian regardless of income and without that requirement, so an ICHRA does not rule it out. A comparison lists every variant it leaves out, with the reason and its source.
 
 ## Comparison
 
