@@ -680,7 +680,7 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.4.0',
+      engineVersion: '1.5.0',
       datasetVersionId: '7',
       planYear: 2027,
       parameterVersion: '2027.2',
@@ -1056,6 +1056,7 @@ describe('illustrative net cost', () => {
       coverageEffectiveOn: '2027-01-01',
       monthlyAllowance: usd('300.00'),
       decision: 'ACCEPTED',
+      affordableForEmployee: null,
       variation: null,
       snapshot: snapshot(plan([])),
       ...extra,
@@ -1086,12 +1087,20 @@ describe('illustrative net cost', () => {
     expect(run({ monthlyAllowance: usd('511.19') })[2]).toBe(usd('0.01'));
   });
 
-  golden('G66', 'employee who opted out', () => {
-    expect(run({ decision: 'OPTED_OUT' })).toEqual([
-      usd('511.20'),
-      'UNSUPPORTED',
-      'UNSUPPORTED',
-      'UNSUPPORTED',
-    ]);
+  golden('G66', 'employee who opted out of an unaffordable ICHRA', () => {
+    for (const affordableForEmployee of [false, null])
+      expect(run({ decision: 'OPTED_OUT', affordableForEmployee })).toEqual([
+        usd('511.20'),
+        'UNSUPPORTED',
+        'UNSUPPORTED',
+        'UNSUPPORTED',
+      ]);
+  });
+
+  golden('G68', 'employee who opted out of an affordable ICHRA', () => {
+    const optedOut = { decision: 'OPTED_OUT', affordableForEmployee: true } as const;
+    expect(run(optedOut)).toEqual([usd('511.20'), 0n, usd('511.20'), usd('6134.40')]);
+    // The finding matters only after an opt-out.
+    expect(run({ affordableForEmployee: true })[2]).toBe(usd('211.20'));
   });
 });

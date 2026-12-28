@@ -21,6 +21,11 @@ export interface IllustrativeNetCostInput extends MonthInput {
   /** For the people covered, so it may exceed the self-only amount. */
   readonly monthlyAllowance: Cents;
   readonly decision: IchraDecision;
+  /**
+   * What the employee test found for the same month. Null when it reached no conclusion. After an
+   * opt-out it decides whether a premium tax credit can be ruled out.
+   */
+  readonly affordableForEmployee: boolean | null;
   /** Only for a variation that an Exchange determined. */
   readonly variation: VariationKind | null;
   readonly snapshot: PlanSnapshot | null;
@@ -62,10 +67,12 @@ export function illustrateNetCost(input: IllustrativeNetCostInput): Illustrative
   const read = readMonth(input);
   if (Array.isArray(read)) return { status: 'INVALID', problems: read };
   const { snapshot, variantId, decision, monthlyAllowance, coverageEffectiveOn } = input;
+  const optedOut = decision === 'OPTED_OUT';
   const household: Household = {
     members: input.members,
     coverageEffectiveOn,
-    monthlyContribution: monthlyAllowance,
+    // An employee who opts out gives up the allowance.
+    ...(optedOut ? {} : { monthlyContribution: monthlyAllowance }),
   };
   const problems = [
     ...amountProblems({ monthlyAllowance }),
@@ -81,8 +88,8 @@ export function illustrateNetCost(input: IllustrativeNetCostInput): Illustrative
     variant && snapshot?.planYear === read.month.year
       ? computePremium(variant, household, (id) => used.add(id))
       : null;
-  // Once the employee opts out, a premium tax credit may apply, and it is not modelled.
-  const optedOut = decision === 'OPTED_OUT';
+  // An affordable ICHRA rules out the credit even after an opt-out. Otherwise it may apply.
+  const creditPossible = optedOut && input.affordableForEmployee !== true;
   const amounts = ((): Pick<
     IllustrativeNetCost,
     'grossMonthly' | 'allowanceUsedMonthly' | 'netMonthly' | 'netAnnual'
@@ -98,13 +105,13 @@ export function illustrateNetCost(input: IllustrativeNetCostInput): Illustrative
       return all(missing('UNKNOWN', 'premium', 'PLAN_DATA_NOT_LOADED'));
     if (!variant || !premium) return unsupported('PLAN_NOT_OFFERED_IN_COUNTY');
     const eligibility = {
-      ichra: optedOut ? 'UNAFFORDABLE_AND_OPTED_OUT' : 'ACCEPTED',
+      ichra: creditPossible ? 'UNAFFORDABLE_AND_OPTED_OUT' : optedOut ? 'AFFORDABLE' : 'ACCEPTED',
       variation: input.variation,
     } as const;
     if (exclusionReason(variant, snapshot.variants, eligibility) !== null)
       return unsupported('VARIANT_NOT_ELIGIBLE');
     if (premium.state !== 'KNOWN') return all({ state: 'UNSUPPORTED', gaps: premium.gaps });
-    if (optedOut)
+    if (creditPossible)
       return {
         grossMonthly: known(premium.grossMonthly),
         allowanceUsedMonthly: ptcNotModeled(),

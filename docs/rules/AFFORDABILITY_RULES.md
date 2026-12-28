@@ -1,6 +1,6 @@
-# Affordability and class rules, engine 1.4.0
+# Affordability and class rules, engine 1.5.0
 
-Three separate calculations look at an ICHRA offer, and a validator checks the employer's policy. They use synthetic people only. Results are estimates, not tax or legal advice. Sources are listed in [Domain research](../DOMAIN_RESEARCH.md), assumptions in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md#assumptions), and worked examples in [Golden cases](GOLDEN_CASES.md) G42 to G67.
+Three separate calculations look at an ICHRA offer, and a validator checks the employer's policy. They use synthetic people only. Results are estimates, not tax or legal advice. Sources are listed in [Domain research](../DOMAIN_RESEARCH.md), assumptions in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md#assumptions), and worked examples in [Golden cases](GOLDEN_CASES.md) G42 to G68.
 
 ## The three tests
 
@@ -56,7 +56,7 @@ The four ways to stand in for income are separate results, shown side by side:
 
 ### Net cost
 
-The employee names one plan and sees its premium, the allowance used and what remains. The result contains no other plan, no order and no conclusion about affordability. After an opt-out the net amounts are Unsupported, because a tax credit might apply.
+The employee names one plan and sees its premium, the allowance used and what remains. The result contains no other plan, no order and no conclusion about affordability. After an opt-out the allowance is given up. If the employee test found the ICHRA affordable, no tax credit is possible either, so the net cost is the whole premium. If it found the ICHRA unaffordable, or reached no conclusion, a credit might apply and the net amounts are Unsupported.
 
 ## What each result records
 

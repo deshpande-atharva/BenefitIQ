@@ -450,6 +450,7 @@ describe('input that cannot be read', () => {
       coverageEffectiveOn: '2027-01-01',
       monthlyAllowance: usd('300.00'),
       decision: 'ACCEPTED',
+      affordableForEmployee: null,
       variation: null,
       snapshot: snapshot(plan([])),
     } as const;
@@ -484,9 +485,11 @@ describe('input that cannot be read', () => {
       'UNSUPPORTED',
       'VARIANT_NOT_ELIGIBLE',
     ]);
-    expect(net({ snapshot: reduced, variation: 'SILVER_87', decision: 'OPTED_OUT' })).toEqual([
+    const optedOut = { snapshot: reduced, variation: 'SILVER_87', decision: 'OPTED_OUT' };
+    expect(net(optedOut)).toEqual(['UNSUPPORTED', 'PTC_ESTIMATE_NOT_MODELED']);
+    expect(net({ ...optedOut, affordableForEmployee: true })).toEqual([
       'UNSUPPORTED',
-      'PTC_ESTIMATE_NOT_MODELED',
+      'VARIANT_NOT_ELIGIBLE',
     ]);
   });
 });
@@ -1093,6 +1096,7 @@ describe('details of the results', () => {
       coverageEffectiveOn: '2027-07-01',
       monthlyAllowance: usd('100.00'),
       decision: 'ACCEPTED',
+      affordableForEmployee: null,
       variation: null,
       snapshot: snapshot(plan([], { rates: flat('500.00') })),
     });
@@ -1475,7 +1479,12 @@ describe('details of the workforce', () => {
     const decided = (value: 'ACCEPTED' | 'OPTED_OUT') =>
       offerOf({ workforce: change(12, { decision: [{ from: '2027-01-01', value }] }) }, 12);
     expect(decided('ACCEPTED').employeePtc.consequence.id).toBe('BARRED_BY_ACCEPTANCE');
-    expect(decided('OPTED_OUT').netCost?.decision).toBe('OPTED_OUT');
+    const optedOut = decided('OPTED_OUT');
+    expect(optedOut.netCost?.decision).toBe('OPTED_OUT');
+    const { employeePtc, netCost } = optedOut;
+    expect(employeePtc.outcome).toMatchObject({ affordableForEmployee: true });
+    if (!netCost) throw new Error('Expected a net cost');
+    expect(netCost.netMonthly).toEqual(netCost.grossMonthly);
     const { snapshots } = assessment();
     const earlier = snapshots.map((item) => ({ ...item, planYear: 2026 }));
     expect(offerOf({ snapshots: [...earlier, ...snapshots] }, 12).employeePtc.outcome.state).toBe(

@@ -366,6 +366,10 @@ $511.20 − $300.00 = **$211.20** a month, and × 12 = **$2,534.40**. From March
 
 With $511.20 the net premium is **$0**. With $600.00 only $511.20 is used and the net premium is still **$0** (INV-04). With $511.19 it is **$0.01**.
 
-### G66 Employee who opted out
+### G66 Employee who opted out of an unaffordable ICHRA
 
-The premium is $511.20. The allowance is not paid, and a premium tax credit may or may not apply. Its amount is not modelled, so the net cost is **Unsupported**, `PTC_ESTIMATE_NOT_MODELED`.
+The premium is $511.20. The allowance is not paid, and a premium tax credit may or may not apply. The same holds when affordability is not known. Its amount is not modelled, so the net cost is **Unsupported**, `PTC_ESTIMATE_NOT_MODELED`.
+
+### G68 Employee who opted out of an affordable ICHRA
+
+The allowance is not paid. An affordable ICHRA rules out the premium tax credit even after an opt-out (26 CFR 1.36B-2(c)(3)(i)(B) and (c)(5)(i)). Nothing reduces the premium: **$511.20** a month and $511.20 × 12 = **$6,134.40** a year. An employee who accepted the same offer pays $211.20, as in G64.

@@ -410,6 +410,10 @@ export function assessWorkforce(input: AssessmentInput): WorkforceAssessment {
               coverageEffectiveOn: laterOf(ichraEffectiveOn, `${monthStartsOn.slice(0, 4)}-01-01`),
               monthlyAllowance: offer.household,
               decision,
+              affordableForEmployee:
+                employeePtc.status === 'EVALUATED' && employeePtc.outcome.state === 'KNOWN'
+                  ? employeePtc.outcome.affordableForEmployee
+                  : null,
               snapshot,
             })
           : null,

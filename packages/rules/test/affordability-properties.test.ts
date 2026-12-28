@@ -149,6 +149,7 @@ it('stamps every result completely', async () => {
           coverageEffectiveOn: '2027-01-01',
           monthlyAllowance: usd('300.00'),
           decision: 'ACCEPTED',
+          affordableForEmployee: null,
           variation: null,
           snapshot: snapshot(plan([])),
         });

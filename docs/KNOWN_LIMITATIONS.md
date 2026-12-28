@@ -34,7 +34,7 @@
 ## Affordability and class rules
 
 - The employer location and look-back rules come from regulations proposed in 2019. Employers may rely on them, but no final rule was found.
-- Premium tax credit amounts are not calculated. An employee who opts out therefore gets no net cost.
+- Premium tax credit amounts are not calculated. An employee who opts out therefore gets a net cost only when the ICHRA is affordable, which rules the credit out.
 - The derived premium works for whole counties only. Where a plan sold in part of a county could be the cheapest, the employee test is Unknown.
 - The employee test covers the four counties in the plan dataset. The employer tables cover states that use HealthCare.gov.
 - Form W-2 results use projected wages until the year ends, and need a calendar plan year and a contribution that stays the same.
