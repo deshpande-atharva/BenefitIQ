@@ -808,6 +808,9 @@ describe('the example workforce', () => {
     const at = (field: string) => `employees.11.${field}`;
     expect(paths({ id: 'employee-011' })).toEqual(['employees']);
     expect(paths({ dateOfBirth: '2030-01-01' })).toEqual([at('dateOfBirth')]);
+    expect(paths({ dateOfBirth: '1896-01-01' })).toEqual([at('dateOfBirth')]);
+    expect(paths({ dateOfBirth: '1896-01-02' })).toEqual([]);
+    expect(paths({ dateOfBirth: '2027-01-01' })).toEqual([]);
     expect(paths({ hiredOn: 'x' })).toContain(at('hiredOn'));
     expect(paths({ ichraEffectiveOn: '2027-03-15' })).toEqual([at('ichraEffectiveOn')]);
     expect(paths({ worksite: [{ from: '2027-01-01', value: 'nowhere' }] })).toEqual([
