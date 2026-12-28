@@ -9,6 +9,7 @@
     "./testing": "./testing/container.ts"
   },
   "scripts": {
+    "affordability": "node --env-file-if-exists=../../.env src/affordability-cli.ts",
     "rules": "node --env-file-if-exists=../../.env src/rules-cli.ts",
     "migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
     "typecheck": "tsc --noEmit",
