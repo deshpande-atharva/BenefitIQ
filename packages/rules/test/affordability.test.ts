@@ -1105,7 +1105,7 @@ describe('details of the results', () => {
       netMonthly: { state: 'KNOWN', cents: usd('400.00') },
       netAnnual: { state: 'KNOWN', cents: usd('2400.00') },
       monthsInAnnual: 6,
-      assumptions: expect.arrayContaining(['AGE_ON_EFFECTIVE_DATE', 'PREMIUM_MONTHS']) as string[],
+      assumptions: ['AGE_ON_EFFECTIVE_DATE', 'PREMIUM_MONTHS', 'TOBACCO_LEGAL_AGE'],
       stamp: {
         ...versions,
         effectiveFrom: '2027-07-01',
@@ -1215,6 +1215,14 @@ describe('details of the results', () => {
       const found = derivedLcsp(snapshot(...list), 40, '2027-01-01');
       expect(found.state === 'KNOWN' && found.source.planId).toBe('90001ZZ0010001');
     }
+    const priced = (planId: string, amount: string) =>
+      plan([], { planId, variantId: `${planId}-01`, rates: flat(amount) });
+    const dearer = [priced('90001ZZ0010002', '500.00'), priced('90001ZZ0010001', '501.00')];
+    for (const list of [dearer, dearer.toReversed()])
+      expect(derivedLcsp(snapshot(...list), 40, '2027-01-01')).toMatchObject({
+        monthly: usd('500.00'),
+        source: { planId: '90001ZZ0010002' },
+      });
     const lastDay = flat('500.00').map((item) => ({ ...item, expiresOn: '2027-03-01' }));
     const until = snapshot(plan([], { rates: lastDay }));
     expect(derivedLcsp(until, 40, '2027-03-01').state).toBe('KNOWN');
@@ -1379,6 +1387,7 @@ describe('details of the class rules', () => {
     expect(paths({ individualAmounts: [promise, promise] })).toEqual([
       'classes.0.individualAmounts',
     ]);
+    expect(paths({ individualAmounts: [promise, { ...promise, employeeId: 'b' }] })).toEqual([]);
   });
 });
 
