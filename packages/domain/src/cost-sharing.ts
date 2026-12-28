@@ -221,3 +221,53 @@ export function toJson(value: CostSharing | CopayTerm | CoinsuranceTerm): JsonVa
       : String(item);
   return convert(value);
 }
+
+/** Reads what `toJson` wrote. Throws on anything else, because stored terms were already parsed. */
+export function costSharingFromJson(json: unknown): CostSharing {
+  const invalid = () => new TypeError(`Not a stored cost-sharing term: ${JSON.stringify(json)}`);
+  const field = (from: unknown, name: string): unknown =>
+    typeof from === 'object' && from !== null && Object.hasOwn(from, name)
+      ? (from as Record<string, unknown>)[name]
+      : undefined;
+  const integer = (value: unknown): bigint => {
+    if (typeof value !== 'string' || !/^\d{1,15}$/.test(value)) throw invalid();
+    return BigInt(value);
+  };
+  const oneOf = <const T extends string>(value: unknown, options: readonly T[]): T => {
+    const found = options.find((option) => option === value);
+    if (found === undefined) throw invalid();
+    return found;
+  };
+  const deductible = field(json, 'deductible');
+  const copay = () => ({
+    cents: integer(field(json, 'cents')),
+    unit: oneOf(field(json, 'unit'), ['service', 'day', 'stay']),
+  });
+  const kind = oneOf(field(json, 'kind'), [
+    'noSeparateTier',
+    'none',
+    'copay',
+    'copayUntilDeductibleMet',
+    'coinsurance',
+  ]);
+  switch (kind) {
+    case 'noSeparateTier':
+      return { kind };
+    case 'none':
+      return { kind, deductible: oneOf(deductible, ['exempt', 'after']) };
+    case 'copay':
+      return { kind, ...copay(), deductible: oneOf(deductible, ['exempt', 'after', 'with']) };
+    case 'copayUntilDeductibleMet':
+      return { kind, ...copay() };
+    case 'coinsurance': {
+      const rate = field(json, 'rate');
+      const denominator = integer(field(rate, 'denominator'));
+      if (denominator === 0n) throw invalid();
+      return {
+        kind,
+        rate: rational(integer(field(rate, 'numerator')), denominator),
+        deductible: oneOf(deductible, ['exempt', 'after']),
+      };
+    }
+  }
+}

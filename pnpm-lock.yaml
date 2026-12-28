@@ -289,6 +289,9 @@ importers:
       '@benefitiq/domain':
         specifier: workspace:*
         version: link:../domain
+      '@benefitiq/rules':
+        specifier: workspace:*
+        version: link:../rules
       csv-parse:
         specifier: 7.0.3
         version: 7.0.3
@@ -320,6 +323,12 @@ importers:
 
   packages/database:
     dependencies:
+      '@benefitiq/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@benefitiq/rules':
+        specifier: workspace:*
+        version: link:../rules
       kysely:
         specifier: 0.29.10
         version: 0.29.10

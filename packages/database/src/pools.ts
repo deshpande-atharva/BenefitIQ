@@ -1,8 +1,9 @@
 import { Kysely, PostgresDialect } from 'kysely';
 import { Pool, type PoolConfig } from 'pg';
-import type { ImporterConfig, MigrationConfig } from './config.ts';
+import type { ImporterConfig, MigrationConfig, RuntimeConfig } from './config.ts';
+import type { PublishedViews } from './published-views.ts';
 
-export interface Database {
+export interface Database extends PublishedViews {
   'app.schema_info': { key: string; value: string };
 }
 
@@ -35,6 +36,14 @@ export const createImporterPool = (config: ImporterConfig): Pool =>
     password: config.DB_IMPORTER_PASSWORD,
     application_name: 'benefitiq-import',
     max: 3,
+  });
+
+export const createRuntimePool = (config: RuntimeConfig): Pool =>
+  createPool(config, {
+    user: 'benefitiq_app',
+    password: config.DB_APP_PASSWORD,
+    application_name: 'benefitiq-rules',
+    max: 2,
   });
 
 export const createKysely = (pool: Pool): Kysely<Database> =>

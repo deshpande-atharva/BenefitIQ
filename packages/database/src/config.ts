@@ -14,9 +14,11 @@ export const databaseFields = {
 
 const migrationSchema = z.object({ ...databaseFields, DB_OWNER_PASSWORD: z.string().min(1) });
 const importerSchema = z.object({ ...databaseFields, DB_IMPORTER_PASSWORD: z.string().min(1) });
+const runtimeSchema = z.object({ ...databaseFields, DB_APP_PASSWORD: z.string().min(1) });
 
 export type MigrationConfig = z.infer<typeof migrationSchema>;
 export type ImporterConfig = z.infer<typeof importerSchema>;
+export type RuntimeConfig = z.infer<typeof runtimeSchema>;
 export type Environment = Record<string, string | undefined>;
 
 export class ConfigError extends Error {
@@ -39,3 +41,6 @@ export const loadMigrationConfig = (env: Environment): MigrationConfig =>
 
 export const loadImporterConfig = (env: Environment): ImporterConfig =>
   parseConfig(importerSchema, env);
+
+export const loadRuntimeConfig = (env: Environment): RuntimeConfig =>
+  parseConfig(runtimeSchema, env);

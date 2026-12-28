@@ -1,0 +1,12 @@
+{
+  "coverageEffectiveOn": "2027-01-01",
+  "monthlyContribution": "30000",
+  "members": [
+    {
+      "id": "adult",
+      "relationship": "SELF",
+      "dateOfBirth": "1986-06-15",
+      "usesTobacco": false
+    }
+  ]
+}

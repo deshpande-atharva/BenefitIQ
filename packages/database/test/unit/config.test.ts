@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadImporterConfig, loadMigrationConfig } from '../src/index.ts';
+import { loadImporterConfig, loadMigrationConfig } from '../../src/index.ts';
 
 const connection = { DB_HOST: '127.0.0.1', DB_PORT: '5433', DB_NAME: 'benefitiq' };
 

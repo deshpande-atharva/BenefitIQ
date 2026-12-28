@@ -4,12 +4,14 @@ import {
   parseCoinsurance,
   parseCopay,
   parseCostSharing,
+  costSharingFromJson,
   rational,
   renderCoinsurance,
   renderCopay,
   toJson,
   type CoinsuranceTerm,
   type CopayTerm,
+  type CostSharing,
 } from '../src/index.ts';
 
 const unsupported = (reason: string) => ({ status: 'unsupported', reason });
@@ -277,5 +279,32 @@ it('serializes amounts as strings', () => {
     kind: 'coinsurance',
     rate: { numerator: '1', denominator: '5' },
     deductible: 'after',
+  });
+});
+
+describe('stored terms', () => {
+  it.each([
+    { kind: 'noSeparateTier' },
+    { kind: 'none', deductible: 'after' },
+    { kind: 'copay', cents: 3_050n, unit: 'day', deductible: 'with' },
+    { kind: 'copayUntilDeductibleMet', cents: 0n, unit: 'service' },
+    { kind: 'coinsurance', rate: rational(1n, 5n), deductible: 'exempt' },
+  ] satisfies CostSharing[])('read back as they were written: $kind', (terms) => {
+    expect(costSharingFromJson(JSON.parse(JSON.stringify(toJson(terms))))).toEqual(terms);
+  });
+
+  it.each([
+    null,
+    'none',
+    {},
+    { kind: 'other' },
+    { kind: 'none' },
+    { kind: 'none', deductible: 'with' },
+    { kind: 'copay', cents: 30, unit: 'day', deductible: 'after' },
+    { kind: 'copay', cents: '-30', unit: 'day', deductible: 'after' },
+    { kind: 'copay', cents: '30', unit: 'week', deductible: 'after' },
+    { kind: 'coinsurance', rate: { numerator: '1', denominator: '0' }, deductible: 'after' },
+  ])('are refused when they are not a stored term: %j', (json) => {
+    expect(() => costSharingFromJson(json)).toThrow('Not a stored cost-sharing term');
   });
 });
