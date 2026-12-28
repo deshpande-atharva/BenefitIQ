@@ -735,6 +735,26 @@ describe('employee premium tax credit test', () => {
     });
   });
 
+  golden('G67', 'employee hired during the year', () => {
+    const july = {
+      monthStartsOn: '2027-07-01',
+      snapshot: snapshot(plan([], { rates: [rate('40', '511.20'), rate('41', '525.00')] })),
+    };
+    const hired = run({ ...july, ichraEffectiveOn: '2027-07-01' });
+    expect(hired.stamp.age).toEqual({
+      basis: 'EXCHANGE_COVERAGE_START',
+      on: '2027-07-01',
+      age: 41,
+    });
+    expect(hired.outcome).toMatchObject({
+      lcspMonthly: usd('525.00'),
+      requiredContributionMonthly: usd('225.00'),
+    });
+    const colleague = run({ ...july, ichraEffectiveOn: '2027-01-01' });
+    expect(colleague.stamp.age).toMatchObject({ on: '2027-01-01', age: 40 });
+    expect(colleague.outcome).toMatchObject({ requiredContributionMonthly: usd('211.20') });
+  });
+
   golden('G44', 'which plan is the lowest-cost silver plan', () => {
     const silver = (id: string, amount: string, extra: Partial<PlanVariant> = {}) =>
       plan([], { planId: id, variantId: `${id}-01`, rates: [rate('40', amount)], ...extra });

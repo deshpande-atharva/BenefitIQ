@@ -1,20 +1,20 @@
 # Affordability and class rules, engine 1.4.0
 
-Three separate calculations look at an ICHRA offer, and a validator checks the employer's policy. They use synthetic people only. Results are estimates, not tax or legal advice. Sources are listed in [Domain research](../DOMAIN_RESEARCH.md), assumptions in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md#assumptions), and worked examples in [Golden cases](GOLDEN_CASES.md) G42 to G66.
+Three separate calculations look at an ICHRA offer, and a validator checks the employer's policy. They use synthetic people only. Results are estimates, not tax or legal advice. Sources are listed in [Domain research](../DOMAIN_RESEARCH.md), assumptions in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md#assumptions), and worked examples in [Golden cases](GOLDEN_CASES.md) G42 to G67.
 
 ## The three tests
 
-| Aspect        | Employee tax credit affordability              | Employer safe harbor                                                                           | Illustrative net cost                      |
-| ------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Function      | `testEmployeePtcAffordability`                 | `testEmployerSafeHarbor`                                                                       | `illustrateNetCost`                        |
-| Result type   | `EmployeePtcAffordability`                     | `EmployerSafeHarborAffordability`                                                              | `IllustrativeNetCost`                      |
-| Rule          | 26 CFR 1.36B-2(c)(5)                           | Proposed 26 CFR 54.4980H-5(f); 26 CFR 54.4980H-5(e)(2) for income                              | None                                       |
-| Premium       | Derived from the plan files, for the residence | CMS's official employer table only                                                             | The plan the employee names                |
-| Location      | Residence                                      | Residence, or primary worksite. Remote work with no site uses the residence.                   | Residence                                  |
-| Age           | On January 1, or when the ICHRA starts later   | On the first day of the plan year, or the first day the ICHRA can take effect for the employee | On the first day of coverage               |
-| Income        | Household income                               | Form W-2 wages, hourly rate, monthly salary or the poverty guideline                           | Not used                                   |
-| Percentage    | For the calendar year the plan year begins in  | The same one                                                                                   | Not used                                   |
-| Possible ends | Affordable, not affordable, Unknown            | Met, not met, not applicable, Unknown, Unsupported                                             | Known, Unknown, Unsupported; no conclusion |
+| Aspect        | Employee tax credit affordability                                                          | Employer safe harbor                                                                           | Illustrative net cost                      |
+| ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Function      | `testEmployeePtcAffordability`                                                             | `testEmployerSafeHarbor`                                                                       | `illustrateNetCost`                        |
+| Result type   | `EmployeePtcAffordability`                                                                 | `EmployerSafeHarborAffordability`                                                              | `IllustrativeNetCost`                      |
+| Rule          | 26 CFR 1.36B-2(c)(5)                                                                       | Proposed 26 CFR 54.4980H-5(f); 26 CFR 54.4980H-5(e)(2) for income                              | None                                       |
+| Premium       | Derived from the plan files, for the residence                                             | CMS's official employer table only                                                             | The plan the employee names                |
+| Location      | Residence                                                                                  | Residence, or primary worksite. Remote work with no site uses the residence.                   | Residence                                  |
+| Age           | When Exchange coverage starts: January 1, or the first day of coverage for a mid-year hire | On the first day of the plan year, or the first day the ICHRA can take effect for the employee | On the first day of coverage               |
+| Income        | Household income                                                                           | Form W-2 wages, hourly rate, monthly salary or the poverty guideline                           | Not used                                   |
+| Percentage    | For the calendar year the plan year begins in                                              | The same one                                                                                   | Not used                                   |
+| Possible ends | Affordable, not affordable, Unknown                                                        | Met, not met, not applicable, Unknown, Unsupported                                             | Known, Unknown, Unsupported; no conclusion |
 
 There is no shared "affordability" type, and no function turns one result into another. The first two can disagree for the same person and month; case G56 shows it.
 
@@ -31,6 +31,8 @@ The rules state no rounding, and the engine rounds nothing before comparing. The
 ### Employee test
 
 Each result states its effect on the premium tax credit. Accepting the ICHRA rules the credit out for every month it covers. An affordable offer rules it out even if the employee opts out. An unaffordable offer leaves it possible only after opting out, when other requirements still apply. The amount of the credit is never calculated and is reported as `PTC_ESTIMATE_NOT_MODELED`.
+
+The rule names no date for the age. The test compares an Exchange premium, and 45 CFR 147.102(a)(1)(iii) rates that by the age on the date coverage is issued or renewed, so the test uses the same age for the whole year. This is the assumption `PTC_AGE_DATE`; case G67 shows it for someone hired in July.
 
 ### Employer safe harbors
 

@@ -252,6 +252,10 @@ Income $60,000: $60,000 × 10.22% ÷ 12 = $511.00 exactly. Allowance $0.20: $511
 
 Income $24,000: $24,000 × 10.22% ÷ 12 = $204.40. Contribution $511.20 − $300.00 = **$211.20**, so the offer is **unaffordable**. Under 26 CFR 1.36B-2(c)(3)(i)(B) the consequence depends on the decision. An employee who opted out may be eligible. One who has not decided may be eligible only after opting out. One who accepted is not (26 CFR 54.9802-4(c)(6)(ii)(D)). The credit amount is **Unsupported** in each case.
 
+### G67 Employee hired during the year
+
+The ICHRA first covers the employee on July 1, 2027, and the plan files $511.20 at age 40 and $525.00 at 41. The employee was born June 15, 1986. A: `PTC_AGE_DATE` takes the age when coverage starts, which is the rating date of 45 CFR 147.102(a)(1)(iii): **41** on July 1, although it was 40 on January 1. Contribution: $525.00 − $300.00 = **$225.00**. A colleague with the same birthday who was covered from January 1 is still rated at **40** in July, so $511.20 − $300.00 = **$211.20**.
+
 ### G44 Which plan is the lowest-cost silver plan
 
 Five plans at age 40: A silver $520, B silver $505, C bronze $300, D silver sold only off the Exchange $400, E a 94% silver variation $410. Paragraph (c)(5)(ii) asks for the lowest-cost silver plan offered in the Exchange. C is not silver, D is not offered in the Exchange, and E is a variation, not a plan. B remains: **$505.00**, less $300.00 = **$205.00**.

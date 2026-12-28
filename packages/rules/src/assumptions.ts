@@ -98,9 +98,9 @@ export const assumptions = {
   },
   PTC_AGE_DATE: {
     statement:
-      'The premium tax credit test uses the age on January 1 of the calendar year, or on the first day that the ICHRA covers the employee if later.',
+      'The premium tax credit test uses the age on the date Exchange coverage starts: January 1 for a full year, and the first day of coverage for someone hired during the year.',
     basis:
-      '26 CFR 1.36B-2(c)(5)(ii) names no date. Exchange premiums use the age on issuance or renewal under 45 CFR 147.102(a)(1)(iii).',
+      '26 CFR 1.36B-2(c)(5)(ii) names no date. The premium it refers to is an Exchange premium, and 45 CFR 147.102(a)(1)(iii) sets the age for that on the date the policy is issued or renewed. The engine takes the first day the ICHRA covers the employee as the start of coverage.',
   },
   PTC_LCSP_IN_COUNTY: {
     statement:
