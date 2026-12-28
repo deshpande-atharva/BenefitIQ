@@ -1,0 +1,5728 @@
+{
+  "workforce": {
+    "employerName": "Prairie Lantern Works (Synthetic)",
+    "planYearStartsOn": "2027-01-01",
+    "precedingYearFullTimeEquivalents": 54,
+    "employeesExpected": 41,
+    "povertyGuideline": {
+      "year": 2026,
+      "region": "CONTIGUOUS"
+    },
+    "worksites": [
+      {
+        "id": "site-madison",
+        "name": "Madison site (Synthetic)",
+        "ratingArea": "WI-2",
+        "countyFips": "55025",
+        "zipCode": "53703"
+      },
+      {
+        "id": "site-janesville",
+        "name": "Janesville site (Synthetic)",
+        "ratingArea": "WI-14",
+        "countyFips": "55105",
+        "zipCode": "53545"
+      }
+    ],
+    "employees": [
+      {
+        "id": "employee-001",
+        "name": "Employee 001 (Synthetic)",
+        "email": "employee-001@example.test",
+        "dateOfBirth": "1964-02-10",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-001-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2019-03-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-001-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-05-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-001-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": null
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "13080000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "840000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "10080000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-002",
+        "name": "Employee 002 (Synthetic)",
+        "email": "employee-002@example.test",
+        "dateOfBirth": "2003-05-20",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-002-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1984-06-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "9720000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "685000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "8220000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-003",
+        "name": "Employee 003 (Synthetic)",
+        "email": "employee-003@example.test",
+        "dateOfBirth": "1971-09-05",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-003-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2020-08-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8700000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "480000"
+            },
+            {
+              "from": "2027-09-01",
+              "value": "400000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "8700000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-004",
+        "name": "Employee 004 (Synthetic)",
+        "email": "employee-004@example.test",
+        "dateOfBirth": "1982-11-12",
+        "usesTobacco": false,
+        "hiredOn": "2018-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-004-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1975-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-004-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2013-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-004-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-08-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "10620000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "635000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7620000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-05",
+              "variation": "SILVER_87"
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-005",
+        "name": "Employee 005 (Synthetic)",
+        "email": "employee-005@example.test",
+        "dateOfBirth": "1963-08-10",
+        "usesTobacco": false,
+        "hiredOn": "2015-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-005-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1976-06-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-005-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2020-06-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8400000"
+          },
+          {
+            "from": "2027-08-01",
+            "value": "4000000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "635000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7620000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-006",
+        "name": "Employee 006 (Synthetic)",
+        "email": "employee-006@example.test",
+        "dateOfBirth": "1990-05-26",
+        "usesTobacco": false,
+        "hiredOn": "2022-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-006-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2023-07-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-006-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2015-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-006-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2015-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "9480000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "665000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7980000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-007",
+        "name": "Employee 007 (Synthetic)",
+        "email": "employee-007@example.test",
+        "dateOfBirth": "1973-05-28",
+        "usesTobacco": false,
+        "hiredOn": "2015-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-007-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2019-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "10020000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "835000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "10020000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-008",
+        "name": "Employee 008 (Synthetic)",
+        "email": "employee-008@example.test",
+        "dateOfBirth": "1975-08-05",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-008-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-04-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-008-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2010-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6900000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "575000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6900000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-009",
+        "name": "Employee 009 (Synthetic)",
+        "email": "employee-009@example.test",
+        "dateOfBirth": "1965-01-25",
+        "usesTobacco": true,
+        "hiredOn": "2025-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-009-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1990-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-009-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2017-01-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-009-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2010-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "9480000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "665000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7980000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-010",
+        "name": "Employee 010 (Synthetic)",
+        "email": "employee-010@example.test",
+        "dateOfBirth": "1982-03-06",
+        "usesTobacco": false,
+        "hiredOn": "2018-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-010-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2022-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "10800000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "775000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "9300000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-011",
+        "name": "Employee 011 (Synthetic)",
+        "email": "employee-011@example.test",
+        "dateOfBirth": "1986-05-08",
+        "usesTobacco": false,
+        "hiredOn": "2024-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": true,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6180000"
+          }
+        ],
+        "pay": {
+          "kind": "SALARIED",
+          "monthly": [
+            {
+              "from": "2027-01-01",
+              "value": "390000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "4680000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-012",
+        "name": "Employee 012 (Synthetic)",
+        "email": "employee-012@example.test",
+        "dateOfBirth": "1986-06-15",
+        "usesTobacco": false,
+        "hiredOn": "2024-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "2751429"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1825"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "3796000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-013",
+        "name": "Employee 013 (Synthetic)",
+        "email": "employee-013@example.test",
+        "dateOfBirth": "1986-06-15",
+        "usesTobacco": false,
+        "hiredOn": "2023-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "2751428"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3500"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7280000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-014",
+        "name": "Employee 014 (Synthetic)",
+        "email": "employee-014@example.test",
+        "dateOfBirth": "1994-07-09",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-014-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2017-09-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          },
+          {
+            "from": "2027-04-15",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7056000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1950"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "4056000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          },
+          {
+            "from": "2027-05-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-015",
+        "name": "Employee 015 (Synthetic)",
+        "email": "employee-015@example.test",
+        "dateOfBirth": "1988-11-07",
+        "usesTobacco": false,
+        "hiredOn": "2024-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-015-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1987-07-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-015-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2023-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          },
+          {
+            "from": "2027-03-10",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8512000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2650"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5512000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-016",
+        "name": "Employee 016 (Synthetic)",
+        "email": "employee-016@example.test",
+        "dateOfBirth": "1992-06-02",
+        "usesTobacco": false,
+        "hiredOn": "2024-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-016-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1982-05-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-016-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2021-06-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-016-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2023-03-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7740000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2600"
+            },
+            {
+              "from": "2027-06-10",
+              "value": "1900"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6240000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-017",
+        "name": "Employee 017 (Synthetic)",
+        "email": "employee-017@example.test",
+        "dateOfBirth": "1987-07-01",
+        "usesTobacco": false,
+        "hiredOn": "2018-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5616000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2700"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5616000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-018",
+        "name": "Employee 018 (Synthetic)",
+        "email": "employee-018@example.test",
+        "dateOfBirth": "1967-07-25",
+        "usesTobacco": false,
+        "hiredOn": "2027-06-01",
+        "ichraEffectiveOn": "2027-07-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7732000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2275"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "2800000",
+          "monthsEmployed": 7,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-019",
+        "name": "Employee 019 (Synthetic)",
+        "email": "employee-019@example.test",
+        "dateOfBirth": "1968-09-28",
+        "usesTobacco": false,
+        "hiredOn": "2021-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7688000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2975"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6188000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-020",
+        "name": "Employee 020 (Synthetic)",
+        "email": "employee-020@example.test",
+        "dateOfBirth": "1964-03-21",
+        "usesTobacco": false,
+        "hiredOn": "2017-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-020-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-05-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-020-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "9448000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3100"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6448000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-021",
+        "name": "Employee 021 (Synthetic)",
+        "email": "employee-021@example.test",
+        "dateOfBirth": "1993-10-06",
+        "usesTobacco": false,
+        "hiredOn": "2025-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-021-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-06-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-021-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2021-09-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6916000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3325"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6916000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-022",
+        "name": "Employee 022 (Synthetic)",
+        "email": "employee-022@example.test",
+        "dateOfBirth": "1971-05-16",
+        "usesTobacco": false,
+        "hiredOn": "2015-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-022-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2011-09-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6232000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2275"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "4732000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-023",
+        "name": "Employee 023 (Synthetic)",
+        "email": "employee-023@example.test",
+        "dateOfBirth": "1986-06-15",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "3640000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1750"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "3640000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-024",
+        "name": "Employee 024 (Synthetic)",
+        "email": "employee-024@example.test",
+        "dateOfBirth": "1963-09-17",
+        "usesTobacco": false,
+        "hiredOn": "2025-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "3484000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1675"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "3484000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-025",
+        "name": "Employee 025 (Synthetic)",
+        "email": "employee-025@example.test",
+        "dateOfBirth": "1968-01-11",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-025-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1981-03-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7740000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3000"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6240000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-026",
+        "name": "Employee 026 (Synthetic)",
+        "email": "employee-026@example.test",
+        "dateOfBirth": "1963-10-07",
+        "usesTobacco": true,
+        "hiredOn": "2021-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-026-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2015-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-026-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2011-09-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-026-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2014-03-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6536000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1700"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "3536000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-027",
+        "name": "Employee 027 (Synthetic)",
+        "email": "employee-027@example.test",
+        "dateOfBirth": "1974-09-16",
+        "usesTobacco": false,
+        "hiredOn": "2020-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-027-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1982-07-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8096000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2450"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5096000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-028",
+        "name": "Employee 028 (Synthetic)",
+        "email": "employee-028@example.test",
+        "dateOfBirth": "1966-05-02",
+        "usesTobacco": true,
+        "hiredOn": "2015-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-028-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1981-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55025",
+              "zipCode": "53703"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8156000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3200"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6656000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "94529WI0240079-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-029",
+        "name": "Employee 029 (Synthetic)",
+        "email": "employee-029@example.test",
+        "dateOfBirth": "1966-06-17",
+        "usesTobacco": false,
+        "hiredOn": "2018-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-029-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1978-06-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "7220000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2750"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5720000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-030",
+        "name": "Employee 030 (Synthetic)",
+        "email": "employee-030@example.test",
+        "dateOfBirth": "1999-12-04",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-030-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2021-07-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-030-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2015-03-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6908000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2600"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5408000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-031",
+        "name": "Employee 031 (Synthetic)",
+        "email": "employee-031@example.test",
+        "dateOfBirth": "1999-04-22",
+        "usesTobacco": false,
+        "hiredOn": "2025-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-031-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1991-03-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-031-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2020-03-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-031-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2015-09-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8616000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2700"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5616000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-032",
+        "name": "Employee 032 (Synthetic)",
+        "email": "employee-032@example.test",
+        "dateOfBirth": "1975-04-28",
+        "usesTobacco": false,
+        "hiredOn": "2023-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-032-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-05-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-032-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-07-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "8460000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2625"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5460000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-033",
+        "name": "Employee 033 (Synthetic)",
+        "email": "employee-033@example.test",
+        "dateOfBirth": "1967-09-04",
+        "usesTobacco": false,
+        "hiredOn": "2019-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-033-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1981-08-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-033-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-03-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-033-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2020-01-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": false,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "4716000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "1650"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "1716000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-034",
+        "name": "Employee 034 (Synthetic)",
+        "email": "employee-034@example.test",
+        "dateOfBirth": "2000-07-07",
+        "usesTobacco": false,
+        "hiredOn": "2017-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-034-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2012-04-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": false,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55027",
+              "zipCode": "53916"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5522000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2425"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "2522000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-035",
+        "name": "Employee 035 (Synthetic)",
+        "email": "employee-035@example.test",
+        "dateOfBirth": "2000-08-25",
+        "usesTobacco": false,
+        "hiredOn": "2025-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": false,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5184000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2100"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "2184000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "UNDECIDED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-036",
+        "name": "Employee 036 (Synthetic)",
+        "email": "employee-036@example.test",
+        "dateOfBirth": "1963-06-13",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-036-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1991-08-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-036-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2010-02-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": false,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5392000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2300"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "2392000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-037",
+        "name": "Employee 037 (Synthetic)",
+        "email": "employee-037@example.test",
+        "dateOfBirth": "1978-03-25",
+        "usesTobacco": false,
+        "hiredOn": "2018-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": []
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": false,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": null
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "2106000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2025"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "2106000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-038",
+        "name": "Employee 038 (Synthetic)",
+        "email": "employee-038@example.test",
+        "dateOfBirth": "1979-09-16",
+        "usesTobacco": true,
+        "hiredOn": "2023-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-038-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1979-02-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-038-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2011-06-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-038-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2010-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": "Unit 1 (Synthetic)"
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5564000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2675"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5564000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-039",
+        "name": "Employee 039 (Synthetic)",
+        "email": "employee-039@example.test",
+        "dateOfBirth": "1996-01-28",
+        "usesTobacco": false,
+        "hiredOn": "2022-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-039-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2019-06-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-039-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2014-05-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-039-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2010-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": "Unit 1 (Synthetic)"
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55105",
+              "zipCode": "53545"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-janesville"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "6812000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3275"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6812000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "58326WI0090022-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-040",
+        "name": "Employee 040 (Synthetic)",
+        "email": "employee-040@example.test",
+        "dateOfBirth": "2004-03-02",
+        "usesTobacco": true,
+        "hiredOn": "2020-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-040-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2013-08-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-040-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2020-06-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": "Unit 1 (Synthetic)"
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "5460000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "2625"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "5460000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-041",
+        "name": "Employee 041 (Synthetic)",
+        "email": "employee-041@example.test",
+        "dateOfBirth": "1975-02-26",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-041-dependent-1",
+                "relationship": "SPOUSE",
+                "dateOfBirth": "1985-09-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-041-dependent-2",
+                "relationship": "CHILD",
+                "dateOfBirth": "2014-03-15",
+                "usesTobacco": false
+              },
+              {
+                "id": "employee-041-dependent-3",
+                "relationship": "CHILD",
+                "dateOfBirth": "2022-05-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": "Unit 1 (Synthetic)"
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "10332000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3525"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "7332000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "OPTED_OUT"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "employee-042",
+        "name": "Employee 042 (Synthetic)",
+        "email": "employee-042@example.test",
+        "dateOfBirth": "1994-02-18",
+        "usesTobacco": false,
+        "hiredOn": "2016-03-01",
+        "ichraEffectiveOn": "2027-01-01",
+        "dependents": [
+          {
+            "from": "2027-01-01",
+            "value": [
+              {
+                "id": "employee-042-dependent-1",
+                "relationship": "CHILD",
+                "dateOfBirth": "2018-08-15",
+                "usesTobacco": false
+              }
+            ]
+          }
+        ],
+        "employment": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "fullTime": true,
+              "salaried": false,
+              "seasonal": false,
+              "inWaitingPeriod": false,
+              "nonResidentAlien": false,
+              "temporaryPlacement": false,
+              "bargainingUnit": "Unit 1 (Synthetic)"
+            }
+          }
+        ],
+        "residence": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "countyFips": "55047",
+              "zipCode": "54923"
+            }
+          }
+        ],
+        "worksite": [
+          {
+            "from": "2027-01-01",
+            "value": "site-madison"
+          }
+        ],
+        "householdIncome": [
+          {
+            "from": "2027-01-01",
+            "value": "9500000"
+          }
+        ],
+        "pay": {
+          "kind": "HOURLY",
+          "rate": [
+            {
+              "from": "2027-01-01",
+              "value": "3125"
+            }
+          ]
+        },
+        "w2": {
+          "annualWages": "6500000",
+          "monthsEmployed": 12,
+          "wages": "PROJECTED"
+        },
+        "decision": [
+          {
+            "from": "2027-01-01",
+            "value": "ACCEPTED"
+          }
+        ],
+        "namedPlan": [
+          {
+            "from": "2027-01-01",
+            "value": {
+              "variantId": "38345WI0010163-01",
+              "variation": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "policies": [
+    {
+      "id": "valid",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "full-time-salaried",
+          "name": "Full-time salaried employees",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    },
+    {
+      "id": "group-plan-and-ichra",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "full-time-salaried",
+          "name": "Full-time salaried employees",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    },
+    {
+      "id": "age-ratio",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "full-time-salaried",
+          "name": "Full-time salaried employees",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "78001"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "98001"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "113001"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    },
+    {
+      "id": "class-too-small",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "salaried-madison",
+          "name": "Full-time salaried employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "salaried-elsewhere",
+          "name": "Full-time salaried employees, all other places",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false,
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    },
+    {
+      "id": "dependent-increase",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "full-time-salaried",
+          "name": "Full-time salaried employees",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "115000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    },
+    {
+      "id": "individual-amount",
+      "definitions": {
+        "fullTime": "SECTION_4980H",
+        "partTime": "SECTION_4980H",
+        "seasonal": "SECTION_4980H"
+      },
+      "classes": [
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [
+            {
+              "employeeId": "employee-006",
+              "monthly": "90000"
+            }
+          ],
+          "id": "full-time-salaried",
+          "name": "Full-time salaried employees",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "SALARIED"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "26000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "46000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "61000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 1,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 30,
+              "dependents": 2,
+              "monthly": "65000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "36000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "56000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "71000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 0,
+              "monthly": "50000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 1,
+              "monthly": "70000"
+            },
+            {
+              "fromAge": 50,
+              "dependents": 2,
+              "monthly": "85000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 0,
+              "monthly": "75000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 60,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-madison",
+          "name": "Full-time hourly employees, Madison rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-2"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55677"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70677"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "hourly-janesville",
+          "name": "Full-time hourly employees, Janesville rating area",
+          "criteria": [
+            {
+              "kind": "FULL_TIME"
+            },
+            {
+              "kind": "NON_SALARIED"
+            },
+            {
+              "kind": "RATING_AREA",
+              "areas": ["WI-14"],
+              "entireStates": false
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "30000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "45000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "60000"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 0,
+              "monthly": "40714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 1,
+              "monthly": "55714"
+            },
+            {
+              "fromAge": 40,
+              "dependents": 2,
+              "monthly": "70714"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 0,
+              "monthly": "80000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 1,
+              "monthly": "95000"
+            },
+            {
+              "fromAge": 55,
+              "dependents": 2,
+              "monthly": "110000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": false,
+          "ichraOffered": true,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "part-time",
+          "name": "Part-time employees",
+          "criteria": [
+            {
+              "kind": "PART_TIME"
+            },
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)",
+              "excluded": true
+            }
+          ],
+          "allowances": [
+            {
+              "fromAge": 0,
+              "dependents": 0,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 1,
+              "monthly": "20000"
+            },
+            {
+              "fromAge": 0,
+              "dependents": 2,
+              "monthly": "20000"
+            }
+          ]
+        },
+        {
+          "groupPlanOffered": true,
+          "ichraOffered": false,
+          "ichraForHiresFrom": null,
+          "individualAmounts": [],
+          "id": "bargaining-unit",
+          "name": "Employees covered by the collective bargaining agreement",
+          "criteria": [
+            {
+              "kind": "COLLECTIVE_BARGAINING",
+              "unit": "Unit 1 (Synthetic)"
+            }
+          ],
+          "allowances": []
+        }
+      ]
+    }
+  ]
+}

@@ -90,6 +90,34 @@ export const assumptions = {
     statement: 'Scaled allowed amounts are rounded to the nearest cent, half up.',
     basis: 'The sensitivity check is a BenefitIQ method.',
   },
+  PTC_AGE_DATE: {
+    statement:
+      'The premium tax credit test uses the age on January 1 of the calendar year, or on the first day that the ICHRA covers the employee if later.',
+    basis:
+      '26 CFR 1.36B-2(c)(5)(ii) names no date. Exchange premiums use the age on issuance or renewal under 45 CFR 147.102(a)(1)(iii).',
+  },
+  PTC_LCSP_IN_COUNTY: {
+    statement:
+      'The lowest-cost silver plan for the premium tax credit test is the lowest one sold in the county of residence.',
+    basis:
+      '26 CFR 1.36B-2(c)(5)(ii) refers to the rating area. A plan of the area that is not sold where the employee lives is not one the employee can buy.',
+  },
+  RESIDENCE_ON_FIRST_OF_MONTH: {
+    statement: 'A move during a month counts from the next month.',
+    basis: 'The affordability rules are monthly and do not address a move within a month.',
+  },
+  WORKSITE_CHANGE_DATE: {
+    statement:
+      'A new primary worksite counts from the first day of the second calendar month after work there begins.',
+    basis:
+      'Proposed 26 CFR 54.4980H-5(f)(6) treats a permanent change as occurring no later than that day, so an earlier day would also be allowed.',
+  },
+  AGE_RATIO_OF_EMPLOYEES_OFFERED: {
+    statement:
+      'The three-to-one age limit compares the self-only amounts of the oldest and youngest employees who are offered the ICHRA in the class.',
+    basis:
+      '26 CFR 54.9802-4(c)(3)(iii)(B) compares participants, who are not known before employees enroll.',
+  },
 } as const satisfies Record<string, Assumption>;
 
 export type AssumptionId = keyof typeof assumptions;

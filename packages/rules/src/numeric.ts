@@ -50,6 +50,10 @@ export function round(value: Rational, mode: RoundingMode, unitSize: bigint): bi
   return (up ? quotient + 1n : quotient) * unitSize;
 }
 
+/** Exact cents that need not be whole, such as a twelfth of an income times a percentage. */
+export const reaches = (limit: Rational, amount: Cents): boolean =>
+  amount * limit.denominator <= limit.numerator;
+
 /** Multiplies an amount by a rate and rounds as the rule declares. */
 export const share = (amount: Cents, rate: Rational, rule: RoundingRule): Cents =>
   cents(round(rational(amount * rate.numerator, rate.denominator), rule.mode, rule.unit));

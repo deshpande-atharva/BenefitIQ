@@ -1,3 +1,4 @@
+export * from './affordability/index.ts';
 export { assumptions, type Assumption, type AssumptionId } from './assumptions.ts';
 export { canonicalize } from './canonical.ts';
 export * from './compare.ts';
@@ -22,6 +23,7 @@ export {
   type RoundingRule,
 } from './numeric.ts';
 export * from './parameters.ts';
+export { ageBandFor, ageBands } from './premium.ts';
 export type { CountedReason, MemberPremium, Premium, RateReason } from './premium.ts';
 export * from './scenarios/index.ts';
 export {

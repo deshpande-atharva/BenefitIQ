@@ -22,3 +22,22 @@ export function ageOn(birth: CalendarDate, on: CalendarDate): number {
   const hadBirthday = on.month > birth.month || (on.month === birth.month && on.day >= birth.day);
   return on.year - birth.year - (hadBirthday ? 0 : 1);
 }
+
+export const formatDate = ({ year, month, day }: CalendarDate): string =>
+  [
+    String(year).padStart(4, '0'),
+    ...[month, day].map((part) => String(part).padStart(2, '0')),
+  ].join('-');
+
+/** The first day of the month that lies `count` months away. */
+export function monthsAfter({ year, month }: CalendarDate, count: number): CalendarDate {
+  const index = year * 12 + month - 1 + count;
+  const place = index % 12;
+  return { year: (index - place) / 12, month: place + 1, day: 1 };
+}
+
+export const lastDayOfMonth = ({ year, month }: CalendarDate): CalendarDate => ({
+  year,
+  month,
+  day: daysIn(year, month),
+});

@@ -2,7 +2,7 @@ import { rational, type Rational } from '@benefitiq/domain';
 import { cents, type Cents } from './numeric.ts';
 
 /** Raise this when any entry changes. Results record it. */
-export const parameterVersion = '2027.1';
+export const parameterVersion = '2027.2';
 
 /** How often an input may change once a plan year has started. */
 export type Cadence = 'PLAN_YEAR_LOCKED' | 'MONTHLY' | 'EVENT_DRIVEN';
@@ -22,6 +22,8 @@ export interface Parameter {
   readonly source: string;
   readonly retrievedOn: string;
   readonly cadence: Cadence;
+  /** Given when the value holds from a date rather than for a plan year. */
+  readonly effectiveOn?: string;
   /** The id of the entry that replaced this one. */
   readonly supersededBy: string | null;
 }
@@ -41,6 +43,26 @@ const dollars = (amount: bigint): ParameterValue => ({
   amount: cents(amount * 100n),
 });
 const locked = { cadence: 'PLAN_YEAR_LOCKED', supersededBy: null } as const;
+
+/** The areas that have poverty guidelines of their own. */
+export type PovertyRegion = 'CONTIGUOUS' | 'ALASKA' | 'HAWAII';
+
+const povertyGuidelines = (
+  year: number,
+  effectiveOn: string,
+  notice: { source: string; sourceUrl: string },
+  annual: Readonly<Record<PovertyRegion, bigint>>,
+): Parameter[] =>
+  (['CONTIGUOUS', 'ALASKA', 'HAWAII'] as const).map((region) => ({
+    id: `poverty-guideline-${region.toLowerCase()}-${String(year)}`,
+    name: `Annual poverty guideline for one person, ${region.toLowerCase()}, ${String(year)}`,
+    planYear: null,
+    value: dollars(annual[region]),
+    ...notice,
+    retrievedOn: '2026-12-28',
+    ...locked,
+    effectiveOn,
+  }));
 
 export const parameters: readonly Parameter[] = [
   {
@@ -93,7 +115,6 @@ export const parameters: readonly Parameter[] = [
     ...guidance2027,
     ...locked,
   },
-  // Recorded for the affordability tests. No calculation uses these two yet.
   {
     id: 'required-contribution-2026',
     name: 'Required contribution percentage',
@@ -114,6 +135,24 @@ export const parameters: readonly Parameter[] = [
     retrievedOn: '2026-12-27',
     ...locked,
   },
+  ...povertyGuidelines(
+    2025,
+    '2025-01-15',
+    {
+      source: 'HHS, Annual Update of the HHS Poverty Guidelines, document 2025-01377',
+      sourceUrl: 'https://www.federalregister.gov/d/2025-01377',
+    },
+    { CONTIGUOUS: 15_650n, ALASKA: 19_550n, HAWAII: 17_990n },
+  ),
+  ...povertyGuidelines(
+    2026,
+    '2026-01-13',
+    {
+      source: 'HHS, Annual Update of the HHS Poverty Guidelines, document 2026-00755',
+      sourceUrl: 'https://www.federalregister.gov/d/2026-00755',
+    },
+    { CONTIGUOUS: 15_960n, ALASKA: 19_950n, HAWAII: 18_360n },
+  ),
   {
     id: 'tobacco-minimum-age',
     name: 'Federal minimum age of sale for tobacco products',

@@ -2,8 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   compare,
   evaluate,
+  illustrateNetCost,
+  minimumClassSize,
+  testEmployeePtcAffordability,
+  testEmployerSafeHarbor,
+  validatePolicy,
   type CareEvent,
+  type ClassMember,
+  type EmployeePtcInput,
+  type EmployerSafeHarborInput,
   type Household,
+  type IchraPolicy,
+  type IllustrativeNetCostInput,
   type Line,
   type PlanVariant,
   type VariantEligibility,
@@ -11,6 +21,19 @@ import {
 import { computePremium } from '../src/premium.ts';
 import { simulate } from '../src/simulate.ts';
 import { worstCase } from '../src/worst-case.ts';
+import {
+  amounts,
+  classMember,
+  classMembers,
+  dates,
+  employeeClass,
+  groupPlanOnly,
+  harborInput,
+  policyOf,
+  povertyLine,
+  ptcInput,
+  salary,
+} from './support/affordability.ts';
 import {
   adult,
   benefit,
@@ -657,14 +680,398 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.2.0',
+      engineVersion: '1.3.0',
       datasetVersionId: '7',
       planYear: 2027,
-      parameterVersion: '2027.1',
+      parameterVersion: '2027.2',
       mappingVersion: '2027.1',
       scenarioId: 'mixed',
       scenarioVersion: 1,
       allowedAmountMultiplier: '1/1',
     });
+  });
+});
+
+describe('employee premium tax credit test', () => {
+  const run = (extra: Partial<EmployeePtcInput>) => {
+    const result = testEmployeePtcAffordability(ptcInput(extra));
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result.problems));
+    return result;
+  };
+
+  golden('G42', 'contribution equal to the limit', () => {
+    const equal = run({ selfOnlyMonthlyAllowance: usd('0.20') });
+    expect(equal.outcome).toEqual({
+      state: 'KNOWN',
+      affordableForEmployee: true,
+      lcspMonthly: usd('511.20'),
+      allowanceMonthly: usd('0.20'),
+      requiredContributionMonthly: usd('511.00'),
+      limitMonthlyExact: '51100/1',
+      highestPassingContributionMonthly: usd('511.00'),
+    });
+    expect(equal.consequence.id).toBe('BARRED_BY_AFFORDABILITY');
+    expect(run({ selfOnlyMonthlyAllowance: usd('0.19') }).outcome).toMatchObject({
+      affordableForEmployee: false,
+      requiredContributionMonthly: usd('511.01'),
+    });
+  });
+
+  golden('G43', 'unaffordable offer, by decision', () => {
+    const offer = { annualHouseholdIncome: usd('24000.00') };
+    expect(run(offer).outcome).toMatchObject({
+      affordableForEmployee: false,
+      requiredContributionMonthly: usd('211.20'),
+      limitMonthlyExact: '20440/1',
+    });
+    expect(run({ ...offer, decision: 'OPTED_OUT' }).consequence.id).toBe('POSSIBLE_AFTER_OPT_OUT');
+    expect(run({ ...offer, decision: 'UNDECIDED' }).consequence.id).toBe(
+      'POSSIBLE_ONLY_WITH_OPT_OUT',
+    );
+    expect(run({ ...offer, decision: 'ACCEPTED' }).consequence.id).toBe('BARRED_BY_ACCEPTANCE');
+    expect(run({ ...offer, decision: 'OPTED_OUT' }).premiumTaxCredit).toMatchObject({
+      state: 'UNSUPPORTED',
+      gaps: [{ reason: 'PTC_ESTIMATE_NOT_MODELED' }],
+    });
+  });
+
+  golden('G44', 'which plan is the lowest-cost silver plan', () => {
+    const silver = (id: string, amount: string, extra: Partial<PlanVariant> = {}) =>
+      plan([], { planId: id, variantId: `${id}-01`, rates: [rate('40', amount)], ...extra });
+    const { outcome, stamp } = run({
+      snapshot: snapshot(
+        silver('A', '520.00'),
+        silver('B', '505.00'),
+        silver('C', '300.00', { metalLevel: 'Bronze' }),
+        silver('D', '400.00', { csrVariation: 'Standard Silver Off Exchange Plan' }),
+        silver('E', '410.00', { csrVariation: '94% AV Level Silver Plan' }),
+      ),
+    });
+    expect(outcome).toMatchObject({
+      lcspMonthly: usd('505.00'),
+      requiredContributionMonthly: usd('205.00'),
+    });
+    expect(stamp.lcsp).toMatchObject({ label: 'derived from Exchange PUFs', planId: 'B' });
+  });
+});
+
+describe('employer safe harbors', () => {
+  const run = (extra: Partial<EmployerSafeHarborInput>) => {
+    const result = testEmployerSafeHarbor(harborInput(extra));
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result.problems));
+    return result;
+  };
+  const answer = (extra: Partial<EmployerSafeHarborInput>) => {
+    const { outcome } = run(extra);
+    return outcome.state === 'KNOWN'
+      ? [outcome.requiredContributionMonthly, outcome.safeHarborMet]
+      : outcome.state;
+  };
+
+  golden('G45', 'contribution equal to the salaried limit', () => {
+    const { outcome } = run({ selfOnlyMonthlyAllowance: usd('89.00') });
+    expect(outcome).toEqual({
+      state: 'KNOWN',
+      safeHarborMet: true,
+      lcspMonthly: usd('600.00'),
+      allowanceMonthly: usd('89.00'),
+      requiredContributionMonthly: usd('511.00'),
+      limitMonthlyExact: '51100/1',
+      highestPassingContributionMonthly: usd('511.00'),
+    });
+    expect(answer({ selfOnlyMonthlyAllowance: usd('88.99') })).toEqual([usd('511.01'), false]);
+  });
+
+  golden('G46', 'poverty line for 2027 on the mainland', () => {
+    const proxy = povertyLine;
+    const met = run({ proxy, selfOnlyMonthlyAllowance: usd('464.08') });
+    expect(met.outcome).toMatchObject({
+      safeHarborMet: true,
+      requiredContributionMonthly: usd('135.92'),
+      limitMonthlyExact: '67963/5',
+      highestPassingContributionMonthly: usd('135.92'),
+    });
+    expect(met.stamp.safeHarbor.parameterId).toBe('poverty-guideline-contiguous-2026');
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('464.07') })).toEqual([
+      usd('135.93'),
+      false,
+    ]);
+  });
+
+  golden('G47', 'Form W-2 wages for a full year', () => {
+    const proxy = {
+      kind: 'FORM_W2_WAGES',
+      annualWages: usd('45000.00'),
+      monthsEmployed: 12,
+      wages: 'FINAL',
+      contributionConsistent: true,
+    } as const;
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('216.75') })).toEqual([
+      usd('383.25'),
+      true,
+    ]);
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('216.74') })).toEqual([
+      usd('383.26'),
+      false,
+    ]);
+  });
+
+  golden('G48', 'Form W-2 wages for part of a year', () => {
+    const proxy = {
+      kind: 'FORM_W2_WAGES',
+      annualWages: usd('30000.00'),
+      monthsEmployed: 8,
+      wages: 'FINAL',
+      contributionConsistent: true,
+    } as const;
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('216.75') })).toEqual([
+      usd('383.25'),
+      true,
+    ]);
+    expect(answer({ proxy: { ...proxy, monthsEmployed: 12 } })).toEqual([usd('400.00'), false]);
+  });
+
+  golden('G49', 'hourly rate that fell', () => {
+    const proxy = {
+      kind: 'RATE_OF_PAY_HOURLY',
+      rateOnFirstDayOfPlanYear: usd('20.00'),
+      lowestRateInMonth: usd('18.00'),
+    } as const;
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('360.86') })).toEqual([
+      usd('239.14'),
+      true,
+    ]);
+    expect(answer({ proxy, selfOnlyMonthlyAllowance: usd('360.85') })).toEqual([
+      usd('239.15'),
+      false,
+    ]);
+    const raised = { ...proxy, lowestRateInMonth: usd('25.00') };
+    expect(run({ proxy: raised }).outcome).toMatchObject({ limitMonthlyExact: '26572/1' });
+  });
+
+  golden('G50', 'salary that was reduced', () => {
+    const proxy = { ...salary('5000.00'), salaryReduced: true };
+    expect(run({ proxy }).outcome).toMatchObject({
+      state: 'UNSUPPORTED',
+      gaps: [{ reason: 'SALARY_REDUCED' }],
+    });
+  });
+
+  golden('G51', 'residence and worksite in different rating areas', () => {
+    const proxy = salary('4000.00');
+    expect(answer({ proxy, locationBasis: 'RESIDENCE' })).toEqual([usd('400.00'), true]);
+    expect(answer({ proxy, locationBasis: 'PRIMARY_WORKSITE' })).toEqual([usd('450.00'), false]);
+  });
+
+  golden('G52', 'remote work with no site to report to', () => {
+    const { outcome, stamp } = run({ locationBasis: 'PRIMARY_WORKSITE', worksite: null });
+    expect(outcome).toMatchObject({ requiredContributionMonthly: usd('400.00') });
+    expect(stamp.location).toMatchObject({
+      basis: 'RESIDENCE_FOR_REMOTE_WORK',
+      countyFips: '99001',
+    });
+  });
+
+  golden('G53', 'look-back month of a calendar-year plan', () => {
+    const lookBack = run({ monthStartsOn: '2027-09-01' });
+    expect(lookBack.outcome).toMatchObject({ lcspMonthly: usd('600.00') });
+    expect(lookBack.stamp.lookBack).toEqual({
+      basis: 'LOOK_BACK_MONTH',
+      premiumMonth: '2026-01-01',
+    });
+    expect(run({ lookBack: 'CURRENT_MONTH' }).outcome).toMatchObject({
+      lcspMonthly: usd('700.00'),
+    });
+  });
+
+  golden('G54', 'look-back month of a plan year from July', () => {
+    const later = run({
+      planYearStartsOn: '2027-07-01',
+      monthStartsOn: '2028-02-01',
+      ichraEffectiveOn: '2027-07-01',
+    });
+    expect(later.outcome).toMatchObject({
+      lcspMonthly: usd('700.00'),
+      requiredContributionMonthly: usd('500.00'),
+      safeHarborMet: true,
+    });
+    expect(later.stamp.lookBack.premiumMonth).toBe('2027-01-01');
+    expect(later.stamp.percentage?.parameterId).toBe('required-contribution-2027');
+  });
+
+  golden('G55', 'birthday during the plan year', () => {
+    const birthday = { dateOfBirth: '1987-07-01', monthStartsOn: '2027-08-01' };
+    const fixed = run(birthday);
+    expect(fixed.outcome).toMatchObject({ lcspMonthly: usd('590.00') });
+    expect(fixed.stamp.age).toEqual({
+      basis: 'FIRST_DAY_OF_PLAN_YEAR',
+      on: '2027-01-01',
+      age: 39,
+    });
+    const joined = run({ ...birthday, ichraEffectiveOn: '2027-08-01' });
+    expect(joined.outcome).toMatchObject({ lcspMonthly: usd('600.00') });
+    expect(joined.stamp.age).toEqual({
+      basis: 'FIRST_DAY_ICHRA_CAN_TAKE_EFFECT',
+      on: '2027-08-01',
+      age: 40,
+    });
+  });
+
+  golden('G56', 'the employee test and a safe harbor disagree', () => {
+    const allowance = { selfOnlyMonthlyAllowance: usd('300.00') };
+    const employee = testEmployeePtcAffordability(
+      ptcInput({ ...allowance, annualHouseholdIncome: usd('90000.00') }),
+    );
+    const employer = run({
+      ...allowance,
+      proxy: {
+        kind: 'RATE_OF_PAY_HOURLY',
+        rateOnFirstDayOfPlanYear: usd('15.00'),
+        lowestRateInMonth: usd('15.00'),
+      },
+    });
+    expect(employee).toMatchObject({
+      outcome: {
+        affordableForEmployee: true,
+        requiredContributionMonthly: usd('211.20'),
+        highestPassingContributionMonthly: usd('766.50'),
+      },
+    });
+    expect(employer.outcome).toMatchObject({
+      safeHarborMet: false,
+      requiredContributionMonthly: usd('300.00'),
+      highestPassingContributionMonthly: usd('199.29'),
+    });
+  });
+});
+
+describe('class rules', () => {
+  const broken = (policy: IchraPolicy, members: readonly ClassMember[], expected = 60) => {
+    const result = validatePolicy(policy, members, expected);
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result.problems));
+    expect(result.publishable).toBe(result.violations.length === 0);
+    return result.violations.map(({ ruleId, employeeIds }) => [ruleId, employeeIds]);
+  };
+  const everyone = [classMember('young', { age: 25 }), classMember('old', { age: 60 })];
+
+  golden('G57', 'amount for the oldest is exactly three times the youngest', () => {
+    const allowances = amounts([0, 0, 200], [50, 0, 600]);
+    expect(
+      broken(policyOf([employeeClass('all', [{ kind: 'FULL_TIME' }], { allowances })]), everyone),
+    ).toEqual([]);
+  });
+
+  golden('G58', 'amount for the oldest is more than three times the youngest', () => {
+    const allowances = amounts([0, 0, 200], [50, 0, 601]);
+    const policy = policyOf([employeeClass('all', [{ kind: 'FULL_TIME' }], { allowances })]);
+    expect(broken(policy, everyone)).toEqual([['AGE_RATIO_ABOVE_THREE', ['old']]]);
+    expect(broken(policy, [classMember('a', { age: 55 }), classMember('b', { age: 60 })])).toEqual(
+      [],
+    );
+  });
+
+  const bySalary = policyOf([
+    employeeClass('salaried', [{ kind: 'SALARIED' }]),
+    employeeClass('hourly', [{ kind: 'NON_SALARIED' }], groupPlanOnly),
+  ]);
+
+  golden('G59', 'class size for an employer with fewer than 100 employees', () => {
+    expect(minimumClassSize(99)).toBe(10);
+    expect(broken(bySalary, classMembers(10), 99)).toEqual([]);
+    expect(broken(bySalary, classMembers(9), 99)).toEqual([
+      ['CLASS_TOO_SMALL', classMembers(9).map((item) => item.id)],
+    ]);
+  });
+
+  golden('G60', 'class size for an employer with 100 to 200 employees', () => {
+    expect([100, 159, 200].map(minimumClassSize)).toEqual([10, 15, 20]);
+    expect(broken(bySalary, classMembers(15), 159)).toEqual([]);
+    expect(broken(bySalary, classMembers(14), 159)).toHaveLength(1);
+  });
+
+  golden('G61', 'class size for an employer with more than 200 employees', () => {
+    expect(minimumClassSize(201)).toBe(20);
+    expect(broken(bySalary, classMembers(20), 5_000)).toEqual([]);
+    expect(broken(bySalary, classMembers(19), 5_000)).toHaveLength(1);
+  });
+
+  golden('G62', 'group plan and ICHRA for one class', () => {
+    const both = employeeClass('all', [{ kind: 'FULL_TIME' }], { groupPlanOffered: true });
+    const members = [
+      classMember('before', { hiredOn: '2026-12-31' }),
+      classMember('after', { hiredOn: '2027-01-01' }),
+    ];
+    expect(broken(policyOf([both]), members)).toEqual([
+      ['GROUP_PLAN_AND_ICHRA', ['before', 'after']],
+    ]);
+    expect(broken(policyOf([{ ...both, ichraForHiresFrom: '2027-01-01' }]), members)).toEqual([]);
+    expect(broken(policyOf([{ ...both, ichraForHiresFrom: '2019-12-31' }]), members)).toEqual([
+      ['HIRE_DATE_BEFORE_2020', ['before', 'after']],
+    ]);
+  });
+
+  golden('G63', 'amounts that vary with dependents', () => {
+    const withRows = (...rows: (readonly [number, number, number])[]) =>
+      policyOf([employeeClass('all', [{ kind: 'FULL_TIME' }], { allowances: amounts(...rows) })]);
+    const members = [...everyone, classMember('parent', { dependents: 2 })];
+    expect(broken(withRows([0, 0, 300], [0, 1, 400], [50, 0, 500], [50, 1, 600]), members)).toEqual(
+      [],
+    );
+    expect(broken(withRows([0, 0, 300], [0, 1, 400], [50, 0, 500], [50, 1, 650]), members)).toEqual(
+      [['DEPENDENT_INCREASE_VARIES', ['parent']]],
+    );
+    expect(broken(withRows([0, 0, 300], [0, 1, 250]), members)).toEqual([
+      ['AMOUNT_FALLS_WITH_DEPENDENTS', ['young', 'old', 'parent']],
+    ]);
+  });
+});
+
+describe('illustrative net cost', () => {
+  const run = (extra: Partial<IllustrativeNetCostInput>) => {
+    const result = illustrateNetCost({
+      ...dates,
+      employeeId: 'ana',
+      variantId: '90001ZZ0010001-01',
+      members: [adult],
+      coverageEffectiveOn: '2027-01-01',
+      monthlyAllowance: usd('300.00'),
+      decision: 'ACCEPTED',
+      variation: null,
+      snapshot: snapshot(plan([])),
+      ...extra,
+    });
+    if (result.status === 'INVALID') throw new Error(JSON.stringify(result.problems));
+    return [
+      result.grossMonthly,
+      result.allowanceUsedMonthly,
+      result.netMonthly,
+      result.netAnnual,
+    ].map(knownCents);
+  };
+
+  golden('G64', 'named plan after the allowance', () => {
+    expect(run({})).toEqual([usd('511.20'), usd('300.00'), usd('211.20'), usd('2534.40')]);
+    expect(run({ coverageEffectiveOn: '2027-03-01', monthStartsOn: '2027-03-01' })).toEqual([
+      usd('511.20'),
+      usd('300.00'),
+      usd('211.20'),
+      usd('2112.00'),
+    ]);
+  });
+
+  golden('G65', 'allowance at and above the premium', () => {
+    const covered = [usd('511.20'), usd('511.20'), 0n, 0n];
+    expect(run({ monthlyAllowance: usd('511.20') })).toEqual(covered);
+    expect(run({ monthlyAllowance: usd('600.00') })).toEqual(covered);
+    expect(run({ monthlyAllowance: usd('511.19') })[2]).toBe(usd('0.01'));
+  });
+
+  golden('G66', 'employee who opted out', () => {
+    expect(run({ decision: 'OPTED_OUT' })).toEqual([
+      usd('511.20'),
+      'UNSUPPORTED',
+      'UNSUPPORTED',
+      'UNSUPPORTED',
+    ]);
   });
 });

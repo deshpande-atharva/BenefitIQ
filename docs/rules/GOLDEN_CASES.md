@@ -239,3 +239,129 @@ Plan L with a $250 monthly contribution, a $10,000 stay and an over-the-counter 
 - Over the counter: not covered (Calculator), $11.48.
 
 Total **$6,611.48**.
+
+## Employee premium tax credit test
+
+The rules are in 26 CFR 1.36B-2(c)(5). The ICHRA is affordable for a month when the required contribution does not exceed one twelfth of household income times the required contribution percentage. The contribution is the lowest-cost silver premium for the employee alone, less the self-only monthly allowance, and is never below zero. The percentage for plan years that begin in 2027 is 10.22% (Rev. Proc. 2026-26). In these cases the employee is 40 and the lowest silver premium is $511.20.
+
+### G42 Contribution equal to the limit
+
+Income $60,000: $60,000 × 10.22% ÷ 12 = $511.00 exactly. Allowance $0.20: $511.20 − $0.20 = **$511.00**. The rule says "does not exceed", so equality is **affordable**, and no premium tax credit is possible for the month. Allowance $0.19 gives $511.01, which is **unaffordable**.
+
+### G43 Unaffordable offer, by decision
+
+Income $24,000: $24,000 × 10.22% ÷ 12 = $204.40. Contribution $511.20 − $300.00 = **$211.20**, so the offer is **unaffordable**. Under 26 CFR 1.36B-2(c)(3)(i)(B) the consequence depends on the decision. An employee who opted out may be eligible. One who has not decided may be eligible only after opting out. One who accepted is not (26 CFR 54.9802-4(c)(6)(ii)(D)). The credit amount is **Unsupported** in each case.
+
+### G44 Which plan is the lowest-cost silver plan
+
+Five plans at age 40: A silver $520, B silver $505, C bronze $300, D silver sold only off the Exchange $400, E a 94% silver variation $410. Paragraph (c)(5)(ii) asks for the lowest-cost silver plan offered in the Exchange. C is not silver, D is not offered in the Exchange, and E is a variation, not a plan. B remains: **$505.00**, less $300.00 = **$205.00**.
+
+## Employer safe harbors
+
+The location, look-back and age rules are in proposed 26 CFR 54.4980H-5(f) (84 FR 51471). The income proxies are in 26 CFR 54.4980H-5(e)(2), to which paragraph (f)(5) applies the required HRA contribution. Paragraph (f)(7)(vi) uses the same percentage, 10.22%. The invented official premiums at age 40 are:
+
+| Table | Residence county        | Worksite county |
+| ----- | ----------------------- | --------------- |
+| 2026  | $600.00 ($590.00 at 39) | $650.00         |
+| 2027  | $700.00                 | $750.00         |
+
+### G45 Contribution equal to the salaried limit
+
+Monthly salary $5,000 × 10.22% = $511.00 exactly. $600.00 − $89.00 = **$511.00**, which does not exceed it: **met**. With $88.99 the contribution is $511.01: **not met**.
+
+### G46 Poverty line for 2027 on the mainland
+
+The 2026 guideline for one person in the 48 contiguous states is $15,960 (document 2026-00755). It took effect on January 13, 2026 and so was in effect within the six months before January 1, 2027 (26 CFR 54.4980H-1(a)(19)). $15,960 ÷ 12 = $1,330.00, and × 10.22% = **$135.926**. $600.00 − $464.08 = **$135.92** is met. $135.93 is **not met**. No primary source that was opened states $135.92. It follows from the values above.
+
+### G47 Form W-2 wages for a full year
+
+$45,000 ÷ 12 = $3,750.00, and × 10.22% = $383.25 exactly. $600.00 − $216.75 = **$383.25**: **met**. $383.26 is **not met**.
+
+### G48 Form W-2 wages for part of a year
+
+Employed and offered the ICHRA for 8 months, with $30,000 of wages. Paragraph (e)(2)(ii)(B) adjusts the wages by months offered over months employed: $30,000 × 8 ÷ 8 = $30,000, compared with 8 contributions. Per month: $30,000 ÷ 8 = $3,750.00, and × 10.22% = $383.25. **$383.25 is met**. Over 12 months the same wages give $2,500.00 a month and a limit of $255.50, so a $400.00 contribution is **not met**.
+
+### G49 Hourly rate that fell
+
+$20.00 on the first day of the plan year and $18.00 at the lowest in the month. Paragraph (e)(2)(iii) takes the lower: 130 × $18.00 = $2,340.00, and × 10.22% = $239.148. $600.00 − $360.86 = **$239.14** is **met** and $239.15 is **not met**. If the rate rises to $25.00, the first-day rate is the lower one: 130 × $20.00 × 10.22% = **$265.72**.
+
+### G50 Salary that was reduced
+
+Paragraph (e)(2)(iii) makes the safe harbor unavailable when a monthly salary is reduced, including by a cut in hours: **Unsupported**, `SALARY_REDUCED`.
+
+### G51 Residence and worksite in different rating areas
+
+Paragraph (f)(6) lets the employer use the primary site of employment. Salary $4,000 × 10.22% = $408.80. By residence: $600.00 − $200.00 = **$400.00**, **met**. By worksite: $650.00 − $200.00 = **$450.00**, **not met**. The results stay separate.
+
+### G52 Remote work with no site to report to
+
+Paragraph (f)(6) uses the residence for such an employee, even though the employer applies the worksite rule: $600.00 − $200.00 = **$400.00**.
+
+### G53 Look-back month of a calendar-year plan
+
+Paragraph (f)(4) lets a calendar-year plan use the premium of January of the year before, for every month. September 2027 therefore uses January 2026: **$600.00**. Without the look-back rule the month's own premium counts: **$700.00**.
+
+### G54 Look-back month of a plan year from July
+
+A plan year that starts on July 1, 2027 uses January 2027, for February 2028 as well: **$700.00**, less $200.00 = $500.00. The percentage goes by the year in which the plan year begins, 2027. Salary $5,000 gives $511.00: **met**.
+
+### G55 Birthday during the plan year
+
+Born July 1, 1987. Paragraph (f)(7)(i) fixes the age on the first day of the plan year, so August uses **39**: **$590.00**. An employee for whom the ICHRA can first take effect on August 1 uses the age on that day, **40**: **$600.00**.
+
+### G56 The employee test and a safe harbor disagree
+
+Allowance $300.00, aged 40, paid $15.00 an hour, in a household with $90,000 of income.
+
+- Employee test: 2027 premium $511.20 − $300.00 = $211.20. Limit $90,000 × 10.22% ÷ 12 = $766.50. **Affordable.**
+- Rate-of-pay safe harbor: 2026 premium $600.00 − $300.00 = $300.00. Limit 130 × $15.00 × 10.22% = $199.29. **Not met.**
+
+The tests use different premiums and different incomes, so both results are correct. Neither replaces the other.
+
+## Class rules
+
+The rules are in 26 CFR 54.9802-4.
+
+### G57 Amount for the oldest is exactly three times the youngest
+
+$200 at 25 and $600 at 60. Paragraph (c)(3)(iii)(B)(2) allows "not more than three times": 3 × $200 = $600. **No violation.**
+
+### G58 Amount for the oldest is more than three times the youngest
+
+$200 and $601: 3 × $200 = $600 < $601. **AGE_RATIO_ABOVE_THREE.** The same schedule offered only to employees aged 55 and 60 gives both $601, so there is **no violation**.
+
+### G59 Class size for an employer with fewer than 100 employees
+
+Salaried employees are offered an ICHRA and hourly employees a group plan, so the minimum applies (paragraph (d)(3)(ii)). With 99 employees it is **10**. Ten is enough and nine is **CLASS_TOO_SMALL**.
+
+### G60 Class size for an employer with 100 to 200 employees
+
+10%, rounded down (paragraph (d)(3)(iii)(A)(2)): 100 gives **10**, 159 gives 15.9 and so **15**, and 200 gives **20**. With 159 employees, 15 is enough and 14 is too small.
+
+### G61 Class size for an employer with more than 200 employees
+
+**20** from 201 employees up. Twenty is enough and nineteen is too small.
+
+### G62 Group plan and ICHRA for one class
+
+Paragraph (c)(2) forbids offering both to a class: **GROUP_PLAN_AND_ICHRA**, for everyone in it. Paragraph (d)(5) permits an ICHRA for employees hired from a date on, while the others keep the group plan: **no violation** with January 1, 2027. That date may not be before January 1, 2020: **HIRE_DATE_BEFORE_2020** with December 31, 2019.
+
+### G63 Amounts that vary with dependents
+
+Paragraph (c)(3)(iii)(A) allows an increase for dependents if it is the same amount for everyone with that number. $300 to $400 and $500 to $600 are both $100: **no violation**. $300 to $400 and $500 to $650 differ: **DEPENDENT_INCREASE_VARIES**, which affects the employee with dependents. $300 to $250 is not an increase: **AMOUNT_FALLS_WITH_DEPENDENTS**.
+
+## Illustrative net cost
+
+The premium rules are those of the first section. These results are not affordability determinations.
+
+### G64 Named plan after the allowance
+
+$511.20 − $300.00 = **$211.20** a month, and × 12 = **$2,534.40**. From March: 10 months × $211.20 = **$2,112.00**.
+
+### G65 Allowance at and above the premium
+
+With $511.20 the net premium is **$0**. With $600.00 only $511.20 is used and the net premium is still **$0** (INV-04). With $511.19 it is **$0.01**.
+
+### G66 Employee who opted out
+
+The premium is $511.20. The allowance is not paid, and a premium tax credit may or may not apply. Its amount is not modelled, so the net cost is **Unsupported**, `PTC_ESTIMATE_NOT_MODELED`.

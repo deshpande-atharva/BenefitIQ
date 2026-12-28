@@ -42,7 +42,14 @@ export type Premium =
 
 export const childLimit = 3;
 
-const ageBandFor = (age: number): string =>
+/** The age bands of the plan files, youngest first. */
+export const ageBands: readonly string[] = [
+  '0-14',
+  ...Array.from({ length: 49 }, (_, index) => String(index + 15)),
+  '64 and over',
+];
+
+export const ageBandFor = (age: number): string =>
   age <= 14 ? '0-14' : age >= 64 ? '64 and over' : String(age);
 
 interface Rated {
