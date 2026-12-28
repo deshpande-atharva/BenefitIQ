@@ -96,7 +96,9 @@ export async function loadSlice(options: LoadOptions): Promise<LoadResult> {
       [],
     );
     try {
-      return await run(client, runId);
+      const result = await run(client, runId);
+      if (result.status === 'PUBLISHED') await refreshStatistics(client, log);
+      return result;
     } catch (error) {
       if (!connection.lost) {
         await client.query('ROLLBACK');
@@ -151,6 +153,16 @@ export async function loadSlice(options: LoadOptions): Promise<LoadResult> {
     await finish(client, runId, status, { datasetVersionId: versionId, ...outcome });
     await client.query('COMMIT');
     return { status, runId, versionId, ...outcome };
+  }
+}
+
+/** Without statistics the first reads of a new version can take many times longer. */
+async function refreshStatistics(client: ClientBase, log: (line: string) => void): Promise<void> {
+  try {
+    await client.query('SELECT plan.analyze_dataset_tables()');
+  } catch (error) {
+    // The version is already published, so this must not report the load as failed.
+    log(`statistics were not refreshed: ${(error as Error).message}`);
   }
 }
 

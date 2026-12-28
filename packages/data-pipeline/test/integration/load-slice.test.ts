@@ -103,6 +103,35 @@ describe('a published load', () => {
     ]);
   });
 
+  it('refreshes planner statistics, which only the importer may ask for', async () => {
+    const analyzed = await rows(
+      owner,
+      `SELECT relname FROM pg_stat_user_tables
+        WHERE schemaname = 'plan' AND analyze_count > 0 ORDER BY relname`,
+    );
+    expect(analyzed).toEqual(
+      [
+        'benefit_cost_sharing',
+        'county_rating_area',
+        'county_service_area',
+        'dataset_version',
+        'issuer',
+        'plan',
+        'plan_benefit',
+        'plan_rate',
+        'plan_variant',
+        'plan_variant_limit',
+        'plan_variant_modifier',
+      ].map((relname) => ({ relname })),
+    );
+    await expect(app.query('SELECT plan.analyze_dataset_tables()')).rejects.toMatchObject({
+      code: '42501',
+    });
+    await expect(importer.query('REINDEX TABLE plan.plan')).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+
   it('quarantines rejected rows with their line number, reason and content', async () => {
     const quarantined = await rows(
       owner,

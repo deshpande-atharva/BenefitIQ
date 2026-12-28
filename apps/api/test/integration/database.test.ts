@@ -48,7 +48,12 @@ describe('PostgreSQL environment', () => {
   });
 
   it('records every migration in order and is idempotent', async () => {
-    const names = ['0001_baseline', '0002_plan_dataset', '0003_plan_modifiers'];
+    const names = [
+      '0001_baseline',
+      '0002_plan_dataset',
+      '0003_plan_modifiers',
+      '0004_analyze_dataset',
+    ];
     expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');
     expect(rows).toEqual(names.map((name) => ({ name })));
