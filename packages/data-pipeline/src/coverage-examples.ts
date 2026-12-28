@@ -1,102 +1,112 @@
 import {
+  add,
   cents,
   evaluate,
   findScenario,
   round,
+  serviceMappings,
   type Amount,
+  type BenefitScope,
   type Cents,
   type Household,
+  type LimitType,
   type PlanSnapshot,
+  type PlanVariant,
   type ReasonCode,
   type Scenario,
   type ServiceCategory,
 } from '@benefitiq/rules';
 import type { Row } from './csv.ts';
 
-/** Another way an issuer could have treated some services. CMS does not settle these choices. */
-interface Treatment {
+/** Raise this when a convention changes. The report records it. */
+export const conventionVersion = '1.0.0';
+
+/**
+ * An alternative service mapping an issuer could have used. CMS does not settle these choices.
+ * Only this comparison applies conventions. Evaluations always use the engine's own mapping.
+ */
+interface Convention {
   readonly id: string;
   readonly statement: string;
-  readonly from: ServiceCategory;
-  readonly to: ServiceCategory;
+  readonly change:
+    | { readonly from: ServiceCategory; readonly to: ServiceCategory }
+    /** Prices each visit's services of one benefit as a single service. */
+    | 'COMBINE_VISIT';
 }
 
 interface Example {
   readonly scenarioId: string;
   readonly prefix: string;
-  readonly treatments: readonly Treatment[];
+  readonly conventions: readonly Convention[];
 }
 
 export const examples: readonly Example[] = [
   {
     scenarioId: 'cms-having-a-baby',
     prefix: 'SBCHavingaBaby',
-    treatments: [
+    conventions: [
       {
         id: 'PRENATAL_TESTS_PREVENTIVE',
         statement: 'Prenatal laboratory tests are priced as preventive care',
-        from: 'LABORATORY',
-        to: 'PREVENTIVE_CARE',
+        change: { from: 'LABORATORY', to: 'PREVENTIVE_CARE' },
       },
       {
         id: 'ULTRASOUNDS_PREVENTIVE',
         statement: 'Prenatal ultrasounds are priced as preventive care',
-        from: 'XRAY',
-        to: 'PREVENTIVE_CARE',
+        change: { from: 'XRAY', to: 'PREVENTIVE_CARE' },
       },
       {
         id: 'OBSTETRIC_FEE_INPATIENT',
         statement: 'The obstetric fee is priced as an inpatient physician service',
-        from: 'MATERNITY_PROFESSIONAL',
-        to: 'INPATIENT_PHYSICIAN',
+        change: { from: 'MATERNITY_PROFESSIONAL', to: 'INPATIENT_PHYSICIAN' },
       },
     ],
   },
   {
     scenarioId: 'cms-managing-diabetes',
     prefix: 'SBCHavingDiabetes',
-    treatments: [
+    conventions: [
       {
         id: 'SUPPLIES_AS_DRUGS',
         statement: 'Diabetes supplies are priced as generic drugs',
-        from: 'DIABETES_SUPPLIES',
-        to: 'GENERIC_DRUG',
+        change: { from: 'DIABETES_SUPPLIES', to: 'GENERIC_DRUG' },
       },
       {
         id: 'EDUCATION_AS_VISIT',
         statement: 'Diabetes education is priced as a primary care visit',
-        from: 'DIABETES_EDUCATION',
-        to: 'PRIMARY_CARE_VISIT',
+        change: { from: 'DIABETES_EDUCATION', to: 'PRIMARY_CARE_VISIT' },
       },
       {
         id: 'GENERICS_PREVENTIVE',
         statement: 'Generic maintenance drugs are priced as preventive care',
-        from: 'GENERIC_DRUG',
-        to: 'PREVENTIVE_CARE',
+        change: { from: 'GENERIC_DRUG', to: 'PREVENTIVE_CARE' },
       },
       {
         id: 'INSULIN_AS_BRAND',
         statement: 'Insulin is priced as a preferred brand drug',
-        from: 'INSULIN',
-        to: 'PREFERRED_BRAND_DRUG',
+        change: { from: 'INSULIN', to: 'PREFERRED_BRAND_DRUG' },
       },
       {
         id: 'TESTS_PREVENTIVE',
         statement: 'Laboratory tests are priced as preventive care',
-        from: 'LABORATORY',
-        to: 'PREVENTIVE_CARE',
+        change: { from: 'LABORATORY', to: 'PREVENTIVE_CARE' },
       },
     ],
   },
   {
     scenarioId: 'cms-simple-fracture',
     prefix: 'SBCHavingSimplefracture',
-    treatments: [
+    conventions: [
       {
         id: 'THERAPY_AS_FACILITY',
         statement: 'Physical therapy is priced as outpatient facility care',
-        from: 'PHYSICAL_THERAPY',
-        to: 'OUTPATIENT_FACILITY',
+        change: { from: 'PHYSICAL_THERAPY', to: 'OUTPATIENT_FACILITY' },
+      },
+      {
+        id: 'ONE_COPAY_PER_VISIT',
+        statement:
+          'The emergency services of one visit share one copay, and so do the ambulance services of one trip',
+        change: 'COMBINE_VISIT',
       },
     ],
   },
@@ -107,6 +117,19 @@ export type Classification =
 
 export type Components = readonly [deductible: Cents, copay: Cents, coinsurance: Cents];
 
+/** Ways a filed example conflicts with the terms the issuer filed for the same plan. */
+export const contradictions = {
+  DEDUCTIBLE_ABOVE_PLAN_DEDUCTIBLE: 'The example files a larger deductible than the plan has.',
+  COPAY_WITHOUT_COPAY_TERMS: 'The example files a copay, and no benefit of the plan has one.',
+  COINSURANCE_WITHOUT_COINSURANCE_TERMS:
+    'The example files coinsurance, and no benefit of the plan has any.',
+  TOTAL_ABOVE_PLAN_MOOP: 'The example files more cost sharing than the plan maximum allows.',
+  EMERGENCY_CARE_LEFT_OUT_OF_DEDUCTIBLE:
+    'The filed deductible is reproduced only when emergency care skips it, and the plan files emergency care as due after the deductible.',
+} as const;
+
+export type ContradictionId = keyof typeof contradictions;
+
 export interface ExampleResult {
   readonly scenarioId: string;
   readonly issuerId: string;
@@ -114,6 +137,9 @@ export interface ExampleResult {
   readonly classification: Classification;
   /** Why the result was explained or could not be compared. */
   readonly reasons: readonly string[];
+  /** Conventions that reproduce the filed amounts when each is applied alone. */
+  readonly reproducedAloneBy: readonly string[];
+  readonly contradictions: readonly ContradictionId[];
   readonly filed: Components;
   /** Rounded as CMS instructs. Null when the engine has no known amount. */
   readonly calculated: Components | null;
@@ -126,25 +152,43 @@ export const roundForExample = (amount: Cents): Cents =>
   );
 
 /** Within one rounding step, because issuers round before or after applying a plan's limits. */
+function amountsAgree(a: Cents, b: Cents): boolean {
+  const difference = a > b ? a - b : b - a;
+  return difference <= (a >= 10_000n || b >= 10_000n ? 10_000n : 1_000n);
+}
+
 export const withinTolerance = (filed: Components, calculated: Components): boolean =>
-  filed.every((amount, index) => {
-    const other = calculated[index] ?? amount;
-    const difference = amount > other ? amount - other : other - amount;
-    return difference <= (amount >= 10_000n || other >= 10_000n ? 10_000n : 1_000n);
-  });
+  amountsAgree(filed[0], calculated[0]) &&
+  amountsAgree(filed[1], calculated[1]) &&
+  amountsAgree(filed[2], calculated[2]);
 
 const person: Household = {
   members: [{ id: 'person', relationship: 'SELF', dateOfBirth: '1986-06-15', usesTobacco: false }],
   coverageEffectiveOn: '2027-01-01',
 };
 
-const treat = (scenario: Scenario, treatments: readonly Treatment[]): Scenario => ({
-  ...scenario,
-  events: scenario.events.map((event) => {
-    const treatment = treatments.find((item) => item.from === event.service);
-    return treatment ? { ...event, service: treatment.to } : event;
-  }),
-});
+function applyConventions(scenario: Scenario, conventions: readonly Convention[]): Scenario {
+  const services = new Map(
+    conventions.flatMap(({ change }) =>
+      change === 'COMBINE_VISIT' ? [] : [[change.from, change.to] as const],
+    ),
+  );
+  const events = scenario.events.map((event) => ({
+    ...event,
+    service: services.get(event.service) ?? event.service,
+  }));
+  if (!conventions.some(({ change }) => change === 'COMBINE_VISIT')) return { ...scenario, events };
+  const combined = new Map<string, (typeof events)[number]>();
+  for (const event of events) {
+    const key = event.encounterId ? `${event.encounterId} ${event.service}` : event.id;
+    const first = combined.get(key);
+    combined.set(
+      key,
+      first ? { ...first, allowedAmount: add(first.allowedAmount, event.allowedAmount) } : event,
+    );
+  }
+  return { ...scenario, events: [...combined.values()] };
+}
 
 const subsets = <T>(items: readonly T[]): T[][] =>
   items.reduce<T[][]>((sets, item) => [...sets, ...sets.map((set) => [...set, item])], [[]]);
@@ -160,17 +204,17 @@ export interface FiledVariant {
   readonly snapshot: PlanSnapshot;
 }
 
-function calculate({ row, snapshot }: FiledVariant, scenario: Scenario) {
+function calculate({ row, snapshot }: FiledVariant, scenario: Scenario, variantId?: string) {
+  const id = variantId ?? row.get('PlanId');
   const result = evaluate({
     snapshot,
     countyFips: snapshot.countyFips,
-    variantId: row.get('PlanId'),
+    variantId: id,
     household: person,
     scenario,
   });
-  if (result.status !== 'EVALUATED' || !result.care)
-    throw new Error(`${row.get('PlanId')} was not evaluated`);
-  const { deductible, copay, coinsurance, allowedAmount } = result.care;
+  if (result.status !== 'EVALUATED' || !result.care) throw new Error(`${id} was not evaluated`);
+  const { deductible, copay, coinsurance } = result.care;
   const amounts: Amount[] = [deductible, copay, coinsurance];
   const reasons = new Set<ReasonCode>(
     amounts.flatMap((amount) =>
@@ -184,79 +228,134 @@ function calculate({ row, snapshot }: FiledVariant, scenario: Scenario) {
     components:
       first != null && second != null && third != null ? ([first, second, third] as const) : null,
     reasons: [...reasons].sort(),
-    /** The member pays for every covered service in full before the deductible is met. */
-    paysEverything:
-      copay.state === 'KNOWN' &&
-      copay.cents === 0n &&
-      coinsurance.state === 'KNOWN' &&
-      coinsurance.cents === 0n &&
-      deductible.state === 'KNOWN' &&
-      deductible.cents > 0n &&
-      snapshot.variants
-        .find((item) => item.variantId === row.get('PlanId'))
-        ?.limits.some(
-          (limit) =>
-            limit.limitType === 'DEDUCTIBLE' &&
-            limit.coverage === 'INDIVIDUAL' &&
-            limit.scope !== 'DRUG' &&
-            limit.cents !== null &&
-            limit.cents > deductible.cents,
-        ) === true,
-    allowedAmount,
   };
+}
+
+const variantOf = ({ row, snapshot }: FiledVariant): PlanVariant => {
+  const variant = snapshot.variants.find((item) => item.variantId === row.get('PlanId'));
+  if (!variant) throw new Error(`${row.get('PlanId')} is not in the snapshot`);
+  return variant;
+};
+
+/** The same plan with emergency care exempt from the deductible, if it is filed as due after it. */
+function withExemptEmergencyCare(filed: FiledVariant): FiledVariant | null {
+  const variant = variantOf(filed);
+  const name = serviceMappings.EMERGENCY_ROOM.benefit ?? '';
+  const benefit = variant.benefits[name];
+  if (benefit?.terms?.status !== 'supported') return null;
+  const { value } = benefit.terms;
+  if (!('deductible' in value) || value.deductible !== 'after') return null;
+  const terms = { status: 'supported', value: { ...value, deductible: 'exempt' } } as const;
+  return {
+    row: filed.row,
+    snapshot: {
+      ...filed.snapshot,
+      variants: [{ ...variant, benefits: { ...variant.benefits, [name]: { ...benefit, terms } } }],
+    },
+  };
+}
+
+/** Each filed component is rounded, so each can overstate its amount by half a rounding step. */
+const roundingSlack = 5_000n;
+
+function findContradictions(
+  filedVariant: FiledVariant,
+  filed: Components,
+  /** The scenarios to try with emergency care exempt. Empty when the result is already reproduced. */
+  scenarios: readonly Scenario[],
+): ContradictionId[] {
+  const variant = variantOf(filedVariant);
+  const [deductible, copay, coinsurance] = filed;
+  /** Null when a limit that applies has no amount. */
+  const limit = (limitType: LimitType, integrated: boolean): bigint | null => {
+    const scopes: BenefitScope[] = integrated ? ['COMBINED'] : ['MEDICAL', 'DRUG'];
+    const amounts = scopes.map(
+      (scope) =>
+        variant.limits.find(
+          (item) =>
+            item.limitType === limitType && item.coverage === 'INDIVIDUAL' && item.scope === scope,
+        )?.cents ?? null,
+    );
+    return amounts.reduce<bigint | null>(
+      (sum, amount) => (sum === null || amount === null ? null : sum + amount),
+      0n,
+    );
+  };
+  const terms = Object.values(variant.benefits).flatMap(({ terms }) => terms ?? []);
+  // Terms the grammar cannot read may hold a copay or coinsurance, so they rule a finding out.
+  const mayHave = (kinds: readonly string[]) =>
+    terms.some((item) => item.status === 'unsupported' || kinds.includes(item.value.kind));
+  const planDeductible = limit('DEDUCTIBLE', variant.deductiblesIntegrated);
+  const planMoop = limit('MOOP', variant.moopIntegrated);
+  const exempt = withExemptEmergencyCare(filedVariant);
+  const deductibleAgrees = (plan: FiledVariant, scenario: Scenario) => {
+    const { components } = calculate(plan, scenario);
+    return components !== null && amountsAgree(deductible, components[0]);
+  };
+  const leftOutOfDeductible =
+    exempt !== null &&
+    scenarios.some(({ events }) => events.some(({ service }) => service === 'EMERGENCY_ROOM')) &&
+    !scenarios.some((scenario) => deductibleAgrees(filedVariant, scenario)) &&
+    scenarios.some((scenario) => deductibleAgrees(exempt, scenario));
+
+  const found: ContradictionId[] = [];
+  if (planDeductible !== null && deductible > planDeductible + roundingSlack)
+    found.push('DEDUCTIBLE_ABOVE_PLAN_DEDUCTIBLE');
+  if (copay > 0n && !mayHave(['copay', 'copayUntilDeductibleMet']))
+    found.push('COPAY_WITHOUT_COPAY_TERMS');
+  if (coinsurance > 0n && !mayHave(['coinsurance']))
+    found.push('COINSURANCE_WITHOUT_COINSURANCE_TERMS');
+  if (planMoop !== null && deductible + copay + coinsurance > planMoop + 3n * roundingSlack)
+    found.push('TOTAL_ABOVE_PLAN_MOOP');
+  if (leftOutOfDeductible) found.push('EMERGENCY_CARE_LEFT_OUT_OF_DEDUCTIBLE');
+  return found;
 }
 
 /**
  * Compares calculated coverage examples with the ones issuers filed. A mismatch is explained only
- * by a listed cause, and one treatment has to serve all of an issuer's plans for an example.
+ * when recalculating that result under a named convention reproduces the filed amounts. One set of
+ * conventions has to serve all of an issuer's plans for an example.
  */
 export function compareExamples(variants: readonly FiledVariant[]): ExampleResult[] {
   const issuers = [...new Set(variants.map(({ row }) => row.get('IssuerId')))].sort();
-  return examples.flatMap(({ scenarioId, prefix, treatments }) => {
+  return examples.flatMap(({ scenarioId, prefix, conventions }) => {
     const scenario = findScenario(scenarioId);
     if (!scenario) throw new Error(`No scenario ${scenarioId}`);
-    const filedFor = (row: Row): Components => [
-      filedAmount(row, `${prefix}Deductible`),
-      filedAmount(row, `${prefix}Copayment`),
-      filedAmount(row, `${prefix}Coinsurance`),
-    ];
+    const candidates = subsets(conventions)
+      .filter((set) => set.length > 0)
+      .sort((a, b) => a.length - b.length)
+      .map((set) => ({
+        ids: set.map((item) => item.id),
+        scenario: applyConventions(scenario, set),
+      }));
     return issuers.flatMap((issuerId) => {
       const entries = variants
         .filter(({ row }) => row.get('IssuerId') === issuerId)
-        .map((variant) => ({
-          variant,
-          filed: filedFor(variant.row),
-          base: calculate(variant, scenario),
-        }));
-      const total = (filed: Components) => filed.reduce((sum, amount) => sum + amount, 0n);
-      // Where the member pays for everything, the filed total shows the allowed amounts used.
-      const otherAmounts = entries.some(
-        ({ filed, base }) =>
-          base.paysEverything &&
-          base.components !== null &&
-          total(filed) > 0n &&
-          !withinTolerance([total(filed) as Cents, 0n as Cents, 0n as Cents], base.components),
+        .map((variant) => {
+          const filed: Components = [
+            filedAmount(variant.row, `${prefix}Deductible`),
+            filedAmount(variant.row, `${prefix}Copayment`),
+            filedAmount(variant.row, `${prefix}Coinsurance`),
+          ];
+          const base = calculate(variant, scenario);
+          const matches = base.components !== null && withinTolerance(filed, base.components);
+          const reproducing =
+            base.components === null || matches
+              ? []
+              : candidates.filter((candidate) => {
+                  const { components } = calculate(variant, candidate.scenario);
+                  return components !== null && withinTolerance(filed, components);
+                });
+          return { variant, filed, base, matches, reproducing };
+        });
+      const reproducedBy = (candidate: (typeof candidates)[number]) =>
+        entries.filter(({ reproducing }) => reproducing.includes(candidate)).length;
+      const chosen = candidates.reduce<(typeof candidates)[number] | null>(
+        (best, candidate) =>
+          reproducedBy(candidate) > (best ? reproducedBy(best) : 0) ? candidate : best,
+        null,
       );
-      const open = entries.filter(
-        ({ filed, base }) => base.components && !withinTolerance(filed, base.components),
-      );
-      let best: { treatments: readonly Treatment[]; matched: ReadonlySet<string> } = {
-        treatments: [],
-        matched: new Set(),
-      };
-      for (const candidate of subsets(treatments).sort((a, b) => a.length - b.length)) {
-        const treated = treat(scenario, candidate);
-        const matched = new Set(
-          open
-            .filter(({ variant, filed }) => {
-              const { components } = calculate(variant, treated);
-              return components !== null && withinTolerance(filed, components);
-            })
-            .map(({ variant }) => variant.row.get('PlanId')),
-        );
-        if (matched.size > best.matched.size) best = { treatments: candidate, matched };
-      }
-      return entries.map(({ variant, filed, base }): ExampleResult => {
+      return entries.map(({ variant, filed, base, matches, reproducing }): ExampleResult => {
         const variantId = variant.row.get('PlanId');
         const result = (classification: Classification, reasons: readonly string[] = []) => ({
           scenarioId,
@@ -264,19 +363,33 @@ export function compareExamples(variants: readonly FiledVariant[]): ExampleResul
           variantId,
           classification,
           reasons,
+          reproducedAloneBy: reproducing.flatMap(({ ids }) => (ids.length === 1 ? ids : [])),
+          contradictions: findContradictions(
+            variant,
+            filed,
+            matches || reproducing.length > 0
+              ? []
+              : [scenario, ...candidates.map((candidate) => candidate.scenario)],
+          ),
           filed,
           calculated: base.components,
         });
         if (!base.components) return result('NOT_COMPARED', base.reasons);
-        if (withinTolerance(filed, base.components)) return result('MATCH_WITHIN_TOLERANCE');
-        if (variantId.endsWith('-03') && total(filed) === 0n)
-          return result('MISMATCH_EXPLAINED', ['LIMITED_COST_SHARING_FILED_AS_ZERO']);
-        if (best.matched.has(variantId))
-          return result(
-            'MISMATCH_EXPLAINED',
-            best.treatments.map((item) => item.id),
-          );
-        if (otherAmounts) return result('MISMATCH_EXPLAINED', ['OTHER_ALLOWED_AMOUNTS']);
+        if (matches) return result('MATCH_WITHIN_TOLERANCE');
+        const zeroCostSharing = variantId.replace(/-03$/, '-02');
+        if (
+          zeroCostSharing !== variantId &&
+          variant.snapshot.variants.some((item) => item.variantId === zeroCostSharing)
+        ) {
+          const { components } = calculate(variant, scenario, zeroCostSharing);
+          if (components && withinTolerance(filed, components))
+            return result('MISMATCH_EXPLAINED', ['LIMITED_COST_SHARING_FILED_AS_ZERO']);
+        }
+        if (chosen && reproducing.includes(chosen)) {
+          // Name only the conventions this result needs.
+          const needed = reproducing.find(({ ids }) => ids.every((id) => chosen.ids.includes(id)));
+          return result('MISMATCH_EXPLAINED', needed?.ids ?? chosen.ids);
+        }
         return result('MISMATCH_UNEXPLAINED');
       });
     });
