@@ -146,6 +146,7 @@ Alaska and Hawaii have separate guidelines. Which year's guideline applies to wh
 - Premiums may vary by age by no more than 3:1 for adults aged 21 and older (45 CFR 147.102(a)(1)(iii)) [S14].
 - Age is taken on the date the policy is issued or renewed (same paragraph) [S14].
 - Tobacco use may raise a premium by no more than 1.5:1, and only for people who may legally use tobacco under federal and state law (45 CFR 147.102(a)(1)(iv)) [S14]. Federal law sets 21 as the minimum age of sale [S24]; it does not set an age of use, so applying tobacco rates from 21 is an assumption.
+- The PY2027 Rate PUF was checked for a conflict with that assumption. It has 290,360 rows for ages under 21, and 149,464 of them, from 139 issuers, carry a tobacco rate. All of those equal the rate without tobacco. From age 21, 919,254 tobacco rates are higher and 20,234 are equal. In the four slice counties, 959 of 1,155 under-21 rates carry a tobacco rate, from four of the six issuers, and all are equal. The filings therefore agree with the rule: tobacco use never raises a premium before 21, and the assumption stands unchanged.
 - A family's premium is the sum of its members' premiums. For members under 21, only the three oldest covered children are counted (45 CFR 147.102(c)(1)) [S14].
 - The rating area comes from the primary policyholder's address (45 CFR 147.102(a)(1)(ii)) [S14].
 - Catastrophic plans are open to people under 30 before the plan year begins, or with a qualifying exemption (45 CFR 156.155(a)(5)) [S15].

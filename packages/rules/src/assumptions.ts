@@ -24,7 +24,7 @@ export const assumptions = {
   TOBACCO_LEGAL_AGE: {
     statement: 'Tobacco rates apply from age 21.',
     basis:
-      '45 CFR 147.102(a)(1)(iv) limits them to people who may legally use tobacco. Federal law sets a minimum age of sale, not of use.',
+      '45 CFR 147.102(a)(1)(iv) limits them to people who may legally use tobacco. Federal law sets a minimum age of sale, not of use. Issuers do file tobacco rates below 21, but in the PY2027 files each one equals the rate without tobacco, so the choice of age changes no premium.',
   },
   PREMIUM_MONTHS: {
     statement: 'Premiums are paid for each month from the effective date to December.',
