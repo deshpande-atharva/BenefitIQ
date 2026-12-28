@@ -61,15 +61,15 @@ const named = (id: ExclusionId, statement: string, benefits: readonly string[]):
 export function worstCase(variant: PlanVariant, household: Household, premium: Premium): WorstCase {
   const limitBasis = household.members.length === 1 ? 'INDIVIDUAL' : 'FAMILY_PER_GROUP';
   const scopes = variant.moopIntegrated ? (['COMBINED'] as const) : (['MEDICAL', 'DRUG'] as const);
-  const limits = scopes.map((scope) => {
-    const limit = variant.limits.find(
-      (item) => item.limitType === 'MOOP' && item.scope === scope && item.coverage === limitBasis,
-    );
-    return limit && limit.cents !== null ? limit.cents : null;
-  });
-  const maximum: Amount = limits.includes(null)
-    ? missing('UNKNOWN', 'outOfPocketMaximum', 'LIMIT_NOT_FILED')
-    : total(limits.flatMap((limit) => (limit === null ? [] : [known(limit)])));
+  const limits = scopes.map(
+    (scope) =>
+      variant.limits.find(
+        (item) => item.limitType === 'MOOP' && item.scope === scope && item.coverage === limitBasis,
+      )?.cents ?? null,
+  );
+  const maximum: Amount = limits.every((limit) => limit !== null)
+    ? total(limits.map(known))
+    : missing('UNKNOWN', 'outOfPocketMaximum', 'LIMIT_NOT_FILED');
   const netPremium: Amount =
     premium.state === 'KNOWN'
       ? known(premium.netAnnual)

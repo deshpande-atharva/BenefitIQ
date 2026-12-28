@@ -92,7 +92,7 @@ const family = 'FAMILY';
 
 /** The limits that apply to a plan's in-network services, by member, and what has accrued. */
 class Accumulators {
-  readonly #levels = new Map<string, Level[] | null>();
+  readonly #levels = new Map<string, Levels | null>();
   readonly #shared = new Map<string, Level>();
   readonly #variant: PlanVariant;
   readonly #single: boolean;
@@ -103,7 +103,7 @@ class Accumulators {
   }
 
   /** Null when the plan files do not give a limit the calculation needs. */
-  levels(limitType: LimitType, scope: BenefitScope, memberId: string): Level[] | null {
+  levels(limitType: LimitType, scope: BenefitScope, memberId: string): Levels | null {
     const integrated =
       limitType === 'DEDUCTIBLE'
         ? this.#variant.deductiblesIntegrated
@@ -117,7 +117,7 @@ class Accumulators {
     return built;
   }
 
-  #build(limitType: LimitType, scope: BenefitScope, memberId: string): Level[] | null {
+  #build(limitType: LimitType, scope: BenefitScope, memberId: string): Levels | null {
     const filed = (coverage: Coverage) =>
       this.#variant.limits.find(
         (limit) =>
@@ -151,18 +151,19 @@ class Accumulators {
 
 type End = 'low' | 'high';
 
+/** The limits on one kind of spending. There is always at least one. */
+type Levels = readonly [Level, ...Level[]];
+
 /** What is left under every limit when accruals are at one end, except one level at its other end. */
-const leftAt = (levels: readonly Level[], end: End, except?: Level): Cents => {
+const leftAt = ([first, ...rest]: Levels, end: End, except?: Level): Cents => {
   const other = end === 'low' ? 'high' : 'low';
-  const [first, ...rest] = levels.map((level) =>
-    subtract(level.limit, level[level === except ? other : end]),
-  );
-  return first === undefined ? zero : least(first, ...rest);
+  const left = (level: Level) => subtract(level.limit, level[level === except ? other : end]);
+  return least(left(first), ...rest.map(left));
 };
 
 /** A service of unknown cost may have added anything up to its allowed amount. */
-function widen(levels: readonly Level[] | null, allowed: Cents): void {
-  for (const level of levels ?? []) level.high = least(level.limit, add(level.high, allowed));
+function widen(levels: Iterable<Level>, allowed: Cents): void {
+  for (const level of levels) level.high = least(level.limit, add(level.high, allowed));
 }
 
 const sameCharge = (a: Charge, b: Charge) =>
@@ -253,7 +254,7 @@ export function simulate(
       BigInt(event.units - coveredUnits),
     ]);
     const coverage = coveredUnits === event.units ? 'COVERED' : 'QUANTITY_LIMIT_EXCEEDED';
-    const settle = (paid: Charge, qualifies: boolean): Outcome => {
+    const settle = (paid: Charge, qualifying: Cents): Outcome => {
       const costSharing = add(paid.deductible, paid.copay, paid.coinsurance);
       return {
         coverage,
@@ -263,14 +264,14 @@ export function simulate(
           copay: paid.copay,
           coinsurance: paid.coinsurance,
           planPayment: subtract(allowed, costSharing),
-          qualifying: qualifies ? costSharing : zero,
-          nonQualifying: qualifies ? zero : costSharing,
+          qualifying,
+          nonQualifying: subtract(costSharing, qualifying),
           nonCovered,
         },
       };
     };
     const free = { deductible: zero, copay: zero, coinsurance: zero };
-    if (coveredUnits === 0) return settle(free, true);
+    if (coveredUnits === 0) return settle(free, zero);
 
     const { modifiers } = variant;
     if (benefit.name === primaryCareBenefit) {
@@ -278,7 +279,7 @@ export function simulate(
       if (modifiers.primaryCareCopayVisits > 0)
         return unpriced('UNSUPPORTED', 'PRIMARY_CARE_COPAY_VISITS_NOT_MODELED');
       if (modifiers.freePrimaryCareVisits > 0) assume('FREE_VISITS_PER_MEMBER');
-      if (used < modifiers.freePrimaryCareVisits) return settle(free, true);
+      if (used < modifiers.freePrimaryCareVisits) return settle(free, zero);
     }
     if (benefit.name === specialtyDrugBenefit && terms.kind === 'coinsurance') {
       if (!modifiers) return unpriced('UNKNOWN', 'MODIFIERS_NOT_LOADED');
@@ -314,19 +315,20 @@ export function simulate(
     if (benefit.excludedFromMoop === null) return unpriced('UNKNOWN', 'MOOP_TREATMENT_NOT_FILED');
     const qualifies = !benefit.excludedFromMoop;
     const usesDeductible = 'deductible' in terms ? terms.deductible !== 'exempt' : true;
+    // Undefined when the limit does not apply, and null when the plan did not file it.
     const deductibles = usesDeductible
       ? accumulators.levels('DEDUCTIBLE', mapping.scope, memberId)
-      : [];
-    const maximums = qualifies ? accumulators.levels('MOOP', mapping.scope, memberId) : [];
-    if (!deductibles || !maximums) return unpriced('UNKNOWN', 'LIMIT_NOT_FILED');
+      : undefined;
+    const maximums = qualifies ? accumulators.levels('MOOP', mapping.scope, memberId) : undefined;
+    if (deductibles === null || maximums === null) return unpriced('UNKNOWN', 'LIMIT_NOT_FILED');
     if (!qualifies && usesDeductible) assume('EXCLUDED_BENEFIT_DEDUCTIBLE');
 
     // An uncertain accumulator is tried at both ends. The charge is known only if they agree.
     const chargeAt = (deductibleEnd: End, moopEnd: End, except?: Level) =>
       charge(terms, {
         allowed,
-        deductibleLeft: usesDeductible ? leftAt(deductibles, deductibleEnd, except) : zero,
-        moopLeft: qualifies ? leftAt(maximums, moopEnd, except) : null,
+        deductibleLeft: deductibles ? leftAt(deductibles, deductibleEnd, except) : zero,
+        moopLeft: maximums ? leftAt(maximums, moopEnd, except) : null,
         copayDue,
       });
     const first = chargeAt('low', 'low');
@@ -338,8 +340,8 @@ export function simulate(
     ];
 
     // A level ends lowest when it starts lowest and every other level leaves the least room.
-    const advance = (levels: readonly Level[], amount: (paid: Charge) => Cents) =>
-      levels.map((level) => {
+    const advance = (levels: Levels | undefined, amount: (paid: Charge) => Cents) =>
+      (levels ?? []).map((level) => {
         const low = add(level.low, amount(chargeAt('high', 'high', level)));
         const high = add(level.high, amount(chargeAt('low', 'low', level)));
         return () => {
@@ -361,9 +363,9 @@ export function simulate(
     }
     if (!agreed) return { coverage, result: { state: 'UNKNOWN', reason: 'ACCUMULATOR_UNCERTAIN' } };
     const paid = add(first.deductible, first.copay, first.coinsurance);
-    if (qualifies && paid > 0n && leftAt(maximums, 'low') === 0n)
+    if (maximums && paid > 0n && leftAt(maximums, 'low') === 0n)
       assume('LIMIT_REACHED_MID_SERVICE');
-    return settle(first, qualifies);
+    return settle(first, qualifies ? paid : zero);
   }
 
   const unpriced = (
@@ -425,7 +427,7 @@ export function simulate(
           ),
         );
         if (result.state !== 'KNOWN' && result.reason !== 'ACCUMULATOR_UNCERTAIN')
-          widen([...touched], unit.allowedAmount);
+          widen(touched, unit.allowedAmount);
         return {
           id: unit.id,
           eventId: event.id,

@@ -9,7 +9,8 @@ export function canonicalize(value: unknown): string {
   if (typeof value === 'bigint') return `"${value.toString()}"`;
   if (typeof value === 'number') {
     if (!Number.isSafeInteger(value)) throw new TypeError('Only integers can be serialized');
-    return String(value === 0 ? 0 : value);
+    // Negative zero prints as 0, so it cannot produce different bytes.
+    return String(value);
   }
   if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;
   if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
