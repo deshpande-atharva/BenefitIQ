@@ -4,19 +4,19 @@ BenefitIQ is a decision and reconciliation platform for ICHRA (now branded by CM
 
 These tasks combine premiums, allowances, affordability rules and cost-sharing rules that are published separately and are easy to get wrong together. BenefitIQ aims to make each calculation explicit: which rule produced a number, which assumptions it depends on, and what is unknown. It compares plans one scenario at a time and never names a best plan.
 
-**Status: plan data for one small area, and a rules engine in progress.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. The API and web page do not use that data yet.
+**Status: plan data for one small area, and a rules engine without a user interface.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data, and runs from the command line. Affordability is not calculated yet. The API and web page do not use the data or the engine.
 
 ## Data and ethics
 
 - Plan data comes from public CMS files. The repository contains download code, checksums and aggregate statistics, not the files.
 - All household and employee data is synthetic. Do not enter real medical information.
 - BenefitIQ does not enroll anyone or send anything to an Exchange or insurer.
-- Affordability and cost results will be labelled estimates. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate will depend on stated price assumptions.
+- Affordability and cost results are estimates and are labelled as such. Public plan data describes cost-sharing rules, not procedure prices, so every cost estimate depends on stated price assumptions.
 - BenefitIQ does not give medical, legal, tax or insurance advice.
 
 ## AI features
 
-AI features are planned, not implemented. They will be an optional narrator that explains results, with a verifier that checks each claim. A deterministic rules engine will own every amount and decision, and the core product will work with AI disabled. See [AI architecture](docs/AI_ARCHITECTURE.md).
+AI features are planned, not implemented. They will be an optional narrator that explains results, with a verifier that checks each claim. A deterministic rules engine owns every amount, and the core product will work with AI disabled. See [AI architecture](docs/AI_ARCHITECTURE.md).
 
 ## Prerequisites
 
@@ -78,6 +78,15 @@ A database volume created before the import role existed needs `pnpm db:roles` o
 
 To repeat the analysis behind the slice, run `pnpm data:reference`, `pnpm data:select-slice`, `pnpm data:profile` and `pnpm data:report`. `pnpm test:data` then checks the parser against every value in the files.
 
+### Calculate from the command line
+
+```sh
+pnpm rules:evaluate --dataset 1 --county 55025 --plan 37833WI0380194-01 --scenario cms-simple-fracture --household docs/rules/example-household.json
+pnpm rules:compare --dataset 1 --county 55025 --household docs/rules/example-household.json
+```
+
+`--dataset` is the version that the load reported, and paths are relative to the repository root. The first command prints one plan's breakdown, worst case and assumptions. The second orders plans within each scenario and shows where the order changes. The household file must describe invented people.
+
 ## Test
 
 ```sh
@@ -96,7 +105,8 @@ pnpm check
 - [Numeric policy](docs/NUMERIC_POLICY.md)
 - [AI architecture](docs/AI_ARCHITECTURE.md)
 - [Cost-sharing grammar](docs/COST_SHARING_GRAMMAR.md)
-- [2027 plan data profile](docs/data/PY2027_PROFILE.md)
+- [Cost-sharing semantics](docs/rules/COST_SHARING_SEMANTICS.md), [supported rules](docs/rules/SUPPORTED_RULES.md) and [golden cases](docs/rules/GOLDEN_CASES.md)
+- [2027 plan data profile](docs/data/PY2027_PROFILE.md) and [coverage-example comparison](docs/data/PY2027_COVERAGE_EXAMPLES.md)
 - [Data sources](docs/DATA_SOURCES.md)
 - [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)

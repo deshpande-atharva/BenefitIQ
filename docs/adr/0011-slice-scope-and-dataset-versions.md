@@ -32,6 +32,12 @@ The rules engine needs real plan data to be designed against, but importing ever
 - A superuser, or the owner after disabling triggers, can still change published data.
 - Draft versions from failed imports accumulate until a cleanup process exists.
 
+## Version 2
+
+Version 1 lacks four plan-level fields that change the cost of a single service, such as free primary care visits. A later migration adds a table for them, and importing the same files with a new loader version published version 2. Version 1 was not changed: the insert guard rejects adding the fields to it, and both versions stay readable. A calculation on version 1 reports `MODIFIERS_NOT_LOADED` where a field matters, and does not assume that it is zero.
+
+Everything the two versions share is identical, which was checked by comparing digests of rates, limits and cost sharing.
+
 ## Rate rows and source rows
 
 One Rate PUF row becomes one or two `plan_rate` rows: always the base rate, and also the tobacco rate when the source row files one. This query proves the rule for a version:

@@ -1,0 +1,63 @@
+# Supported-rule boundary, engine 1.0.0
+
+The engine calculates only what is listed as supported. Anything else gives an Unknown or Unsupported result with a reason code, never a zero and never a guess. "Unknown" means a value is missing. "Unsupported" means the value exists but the engine does not model it.
+
+## Premiums
+
+| Supported                                                                              | Rule                     |
+| -------------------------------------------------------------------------------------- | ------------------------ |
+| Rate by age band and rating area                                                       | 45 CFR 147.102(a)(1)     |
+| Tobacco rate from age 21, when the plan files one                                      | 45 CFR 147.102(a)(1)(iv) |
+| Household sum, counting at most the three oldest children under 21                     | 45 CFR 147.102(c)(1)     |
+| A monthly contribution, never more than the premium, split between members to the cent | BenefitIQ method         |
+
+| Not supported                                                     | Reason code                                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------ |
+| Family-tier rates                                                 | `FAMILY_TIER_RATING`                                   |
+| A plan that serves only part of the county                        | `PARTIAL_COUNTY`                                       |
+| A plan not offered in the county, or a county outside the dataset | `PLAN_NOT_OFFERED_IN_COUNTY`, `COUNTY_NOT_IN_SNAPSHOT` |
+| No rate for the age, or none in effect on the date                | `RATE_NOT_FILED`, `RATE_NOT_IN_EFFECT`                 |
+
+Premium tax credits, affordability tests and mid-year changes are outside the engine.
+
+## Cost sharing
+
+Supported: in-network tier 1 services, the forms in [Cost-sharing semantics](COST_SHARING_SEMANTICS.md), individual and embedded family limits, integrated and separate medical and drug limits, quantity limits per year, per number of years or per stay, free primary care visits, and the maximum number of inpatient copay days.
+
+| Not supported or not known                                             | Reason code                                                                 | In the 366 slice variants           |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------- |
+| In-network tier 2, out-of-network care and balance billing             | `NETWORK_NOT_MODELED`                                                       | Any such service                    |
+| A copay together with coinsurance above zero                           | `COMBINATION_UNDEFINED`                                                     | 9 variants of one issuer            |
+| Contradictory values                                                   | `DEDUCTIBLE_CONFLICT`, `NO_CHARGE_CONFLICT`                                 | See the grammar                     |
+| Quantity limits per benefit period or episode, on items, or in dollars | `QUANTITY_LIMIT_NOT_MODELED`                                                | Several, once the limit is passed   |
+| Copays that end after a number of primary care visits                  | `PRIMARY_CARE_COPAY_VISITS_NOT_MODELED`                                     | None                                |
+| A maximum on specialty drug coinsurance                                | `SPECIALTY_DRUG_MAXIMUM_NOT_MODELED`                                        | None                                |
+| Plan-level fields missing from the dataset version                     | `MODIFIERS_NOT_LOADED`                                                      | All of version 1, none of version 2 |
+| A service with no benefit mapping, or a benefit the plan does not list | `SERVICE_NOT_MAPPED`, `BENEFIT_NOT_FILED`                                   |                                     |
+| A limit, or treatment under the maximum, that is not filed             | `LIMIT_NOT_FILED`, `MOOP_TREATMENT_NOT_FILED`                               |                                     |
+| A cost that depends on an earlier unknown one                          | `ACCUMULATOR_UNCERTAIN`, `ENCOUNTER_COPAY_UNCERTAIN`, `PRIOR_USE_UNCERTAIN` |                                     |
+
+Exclusions and explanations filed as free text are not read. A line whose benefit has explanation text says so with `hasUnreadExplanation`.
+
+## Plan-level fields
+
+The Plan Attributes file has four fields that change the cost of a single service. Counts are of plan variants with a value other than none.
+
+| Field                                                      | Meaning                                           | National, of 18,512 | Slice, of 366 | Treatment   |
+| ---------------------------------------------------------- | ------------------------------------------------- | ------------------- | ------------- | ----------- |
+| `BeginPrimaryCareCostSharingAfterNumberOfVisits`           | Free primary care visits                          | 935                 | 42            | Modelled    |
+| `InpatientCopaymentMaximumDays`                            | Days that a per-day copay is charged              | 878                 | 6             | Modelled    |
+| `BeginPrimaryCareDeductibleCoinsuranceAfterNumberOfCopays` | Copay visits before the deductible or coinsurance | 230                 | 0             | Unsupported |
+| `SpecialtyDrugMaximumCoinsurance`                          | Most that specialty coinsurance can cost          | 135                 | 0             | Unsupported |
+
+## Metal levels
+
+Expanded Bronze is a separate level from Bronze and is kept as filed. The engine does not use the metal level in any calculation.
+
+## Eligibility for variants
+
+The engine evaluates any variant in the dataset, including cost-sharing reduction variants. It does not decide who may enroll in one. A comparison of all variants therefore contains plans that a given household could not choose.
+
+## Comparison
+
+Plans are ordered within one scenario, and only when their total is Known. No output combines scenarios, scores a plan or recommends one.

@@ -7,7 +7,7 @@ A pair that the instructions contradict or leave open is **Unsupported** with a 
 ## Sources
 
 - Values: the PY2027 file identified in [the manifest](data/manifest-2027.json). Counts by pattern are in [the profile](data/PY2027_PROFILE.md).
-- Meaning: CMS, [PY2025 QHP Issuer Application Instructions, Plans & Benefits](https://www.qhpcertification.cms.gov/s/PY2025QHPIssuerInstructions_02E_PlansandBenefits.pdf), pages 2E-30 to 2E-33. A PY2027 edition was not found, so definitions are assumed to be unchanged.
+- Meaning: CMS, [PY2025 QHP Issuer Application Instructions, Plans & Benefits](https://www.qhpcertification.cms.gov/s/PY2025QHPIssuerInstructions_02E_PlansandBenefits.pdf), pages 2E-30 to 2E-33. A second search found no PY2026 or PY2027 edition, so definitions are assumed to be unchanged.
 
 The file has no separate column that says whether the deductible applies. The data dictionary documents `IsSubjToDedTier1` and `IsSubjToDedTier2`, but the published file omits them. The text is the only source.
 
@@ -101,6 +101,14 @@ type CostSharing =
 
 Amounts are integer cents and rates are reduced fractions. Neither passes through floating point. In JSON, integers are decimal strings.
 
-## Next step for unsupported pairs
+## Why a copay with coinsurance stays unsupported
 
-A sample of issuers' Summary of Benefits and Coverage documents should show how plans apply a copay together with a coinsurance. Until then these benefits have no calculated cost.
+In the slice, every such pair belongs to nine variants of one issuer. All nine Summary of Benefits and Coverage documents were read on December 27, 2026. They describe a copay per visit or admission, then coinsurance, after the deductible. That did not settle the meaning:
+
+- The documents do not say whether the coinsurance applies to the whole allowed amount or to what the copay leaves.
+- The same plans' filed childbirth examples show copays of only $0 or $10, which does not fit a copay for the admission.
+- One issuer's wording is not evidence for the 9,774 pairs filed nationally.
+
+The pairs therefore remain `COMBINATION_UNDEFINED`, and these benefits have no calculated cost.
+
+How the engine applies the supported forms is in [Cost-sharing semantics](rules/COST_SHARING_SEMANTICS.md).

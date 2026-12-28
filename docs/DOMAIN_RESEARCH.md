@@ -145,7 +145,7 @@ Alaska and Hawaii have separate guidelines. Which year's guideline applies to wh
 
 - Premiums may vary by age by no more than 3:1 for adults aged 21 and older (45 CFR 147.102(a)(1)(iii)) [S14].
 - Age is taken on the date the policy is issued or renewed (same paragraph) [S14].
-- Tobacco use may raise a premium by no more than 1.5:1, and only for people who may legally use tobacco under federal and state law (45 CFR 147.102(a)(1)(iv)) [S14].
+- Tobacco use may raise a premium by no more than 1.5:1, and only for people who may legally use tobacco under federal and state law (45 CFR 147.102(a)(1)(iv)) [S14]. Federal law sets 21 as the minimum age of sale [S24]; it does not set an age of use, so applying tobacco rates from 21 is an assumption.
 - A family's premium is the sum of its members' premiums. For members under 21, only the three oldest covered children are counted (45 CFR 147.102(c)(1)) [S14].
 - The rating area comes from the primary policyholder's address (45 CFR 147.102(a)(1)(ii)) [S14].
 - Catastrophic plans are open to people under 30 before the plan year begins, or with a qualifying exemption (45 CFR 156.155(a)(5)) [S15].
@@ -178,6 +178,7 @@ eCFR refused automated access. Sources marked govinfo are the official 2025 annu
 - [S21] 26 CFR 1.36B-2 (govinfo): <https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/pdf/CFR-2025-title26-vol1-sec1-36B-2.pdf>
 - [S22] CMS, Health Reimbursement Arrangements: <https://www.cms.gov/marketplace/private-health-insurance/health-reimbursement-arrangements>
 - [S23] CMS, disclaimer for the machine-readable URL file: <https://www.cms.gov/CCIIO/Resources/Data-Resources/Downloads/Data-Disclaimer-Machine-readable-URL-PUF.pdf>
+- [S24] FDA, Tobacco 21, on 21 U.S.C. 387f(d)(5): <https://www.fda.gov/tobacco-products/retail-sales-tobacco-products/tobacco-21>
 
 ## To verify
 
@@ -188,7 +189,7 @@ eCFR refused automated access. Sources marked govinfo are the official 2025 annu
 - The reuse terms and update schedule of the LCSP look-up tables, and the contents of the 2026 table, which was not opened.
 - The actuarial value range that defines Expanded Bronze.
 - State licensing rules on recommending insurance.
-- The minimum legal age for tobacco use, which limits who may be charged a tobacco rate.
+- Whether any state sets a minimum age for tobacco use above 21.
 - Rules for combining class types in 26 CFR 54.9802-4(d), which were read only in part.
 - The effective date of the bronze and catastrophic HDHP rule.
 - Which poverty guideline year applies to each coverage year.

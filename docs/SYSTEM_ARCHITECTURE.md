@@ -1,6 +1,6 @@
 # System architecture
 
-BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record. [ADR-0012](adr/0012-product-direction.md) sets the product direction. What exists today is the foundation, a plan dataset for one area, and a rules engine in progress. No user-facing feature exists yet.
+BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record. [ADR-0012](adr/0012-product-direction.md) sets the product direction. What exists today is the foundation, a plan dataset for one area, and a rules engine that runs from the command line. No user-facing feature exists yet.
 
 ## Context
 
@@ -12,6 +12,8 @@ flowchart LR
   api --> db[(PostgreSQL)]
   pufs[CMS Exchange PUFs] --> pipeline[packages/data-pipeline]
   pipeline --> db
+  api -.-> rules[packages/rules<br/>pure]
+  web -.-> rules
   api -.-> marketplace[CMS Marketplace API]
   api -.-> idp[OIDC provider]
   api -.-> agents[packages/agents<br/>optional]
@@ -20,7 +22,7 @@ flowchart LR
   worker -.-> db
 ```
 
-Solid lines to and from `apps/api` and PostgreSQL describe the intended runtime path. Today the web page is static and does not call the API. Dotted parts do not exist yet.
+Solid lines to and from `apps/api` and PostgreSQL describe the intended runtime path. Today the web page is static and does not call the API. Dotted connections and the parts they lead to do not exist yet, except `packages/rules`, which only the command line uses today.
 
 ## Deployables
 
@@ -34,10 +36,10 @@ Solid lines to and from `apps/api` and PostgreSQL describe the intended runtime 
 
 | Package                  | Responsibility                                                            | State              |
 | ------------------------ | ------------------------------------------------------------------------- | ------------------ |
-| `packages/rules`         | Pure, isomorphic calculation engine; the single source of truth for money | In progress        |
+| `packages/rules`         | Pure, isomorphic calculation engine; the single source of truth for money | In use             |
 | `packages/domain`        | Exact amounts and the cost-sharing grammar; shared types                  | In use             |
 | `packages/data-pipeline` | Download, profile, validation and loading of CMS files                    | One state and year |
-| `packages/database`      | Migrations, connection configuration and pools                            | In use             |
+| `packages/database`      | Migrations, connections, plan snapshots and the rules command line        | In use             |
 | `packages/agents`        | Optional AI layer                                                         | Not created        |
 
 ## Module rules
@@ -49,12 +51,12 @@ Active now:
 - `apps/web` must not import `apps/api`, `packages/database` or `packages/data-pipeline`, and `apps/api` must not import `apps/web`.
 - Packages must not import apps.
 - `packages/domain` imports nothing outside itself.
+- `packages/rules` imports only `packages/domain`: no I/O, clock, randomness, environment or framework access. Lint rules and a test back this up.
 - Test support code is imported only by tests.
 - No circular or unresolvable imports.
 
 Planned with their packages:
 
-- `packages/rules` imports only `packages/domain`: no I/O, clock, randomness, environment or framework access.
 - `packages/rules`, `packages/domain` and reconciliation modules must not import `packages/agents`.
 - `packages/agents` reads through typed tools and never imports modules that write to the database.
 
@@ -107,6 +109,7 @@ erDiagram
   plan ||--|{ plan_variant : "has CSR variants"
   plan ||--o{ plan_rate : "priced by"
   plan_variant ||--o{ plan_variant_limit : "deductibles and MOOP"
+  plan_variant ||--o| plan_variant_modifier : "plan-level fields"
   plan_variant ||--o{ plan_benefit : describes
   plan_benefit ||--o{ benefit_cost_sharing : "per network"
 ```
@@ -114,8 +117,23 @@ erDiagram
 - Every table below `dataset_version` includes the version in its key, so rows cannot refer to another version.
 - Loaded rows record their source file and line. `plan_variant_limit` rows take theirs from the variant.
 - `plan.service_area_id` matches `county_service_area` by issuer and area. A validation checks this, because one area covers several counties.
+- `plan_variant_modifier` is empty for version 1, which was published before the table existed. Readers treat a missing row as unknown.
 - `benefit_cost_sharing` keeps the source text beside the parsed value, status and reason code.
 - The runtime role reads `plan.published_*` views only. Quarantine, reconciliation and import records have no view.
+
+## Calculation
+
+```mermaid
+flowchart LR
+  views[(plan.published_* views)] -->|runtime role| snapshot[readPlanSnapshot<br/>packages/database]
+  snapshot -->|one version, one county| engine[evaluate and compare<br/>packages/rules]
+  household[Synthetic household] --> engine
+  scenarios[Versioned scenarios] --> engine
+  parameters[Sourced parameters] --> engine
+  engine --> result[Result with states,<br/>versions and SHA-256]
+```
+
+[ADR-0013](adr/0013-rules-engine-interface.md) describes the interface, [Cost-sharing semantics](rules/COST_SHARING_SEMANTICS.md) the calculation, and [Supported rules](rules/SUPPORTED_RULES.md) its limits.
 
 ## Tenancy design (proposed)
 

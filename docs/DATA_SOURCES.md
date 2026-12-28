@@ -46,6 +46,8 @@ The repository contains no CMS plan data. It holds a [file manifest](data/manife
 - **Use:** structure of the Summary of Benefits and Coverage, the uniform glossary and the coverage-example calculator.
 - **Source:** <https://www.cms.gov/cciio/resources/forms-reports-and-other-resources>
 - **Terms read:** none stated on that page. USA.gov cautions that "Not everything that appears on a federal government website is a government work" (<https://www.usa.gov/government-copyright>).
+- **Edition used:** the three coverage-example guides dated June 7, 2023 (OMB control number 0938-1146), the calculator instructions, and the individual-market SBC instructions. The approval printed on the guides expired on May 31, 2026. No newer edition was found on December 27, 2026.
+- **Copied:** the service dates' order, service types and allowed amounts of the three examples, as facts with page references. The guides' wording is not reproduced.
 - **Handling:** link to the originals and do not redistribute them until reuse terms are confirmed.
 
 ## Issuer SBC documents

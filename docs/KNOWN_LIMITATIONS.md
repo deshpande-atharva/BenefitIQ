@@ -2,10 +2,10 @@
 
 ## Product
 
-- There is no user-facing calculation, sign-in, affordability, reimbursement or AI feature yet.
+- The rules engine runs only from the command line. There is no user-facing calculation, sign-in, affordability, reimbursement or AI feature yet.
 - The web page is static and does not call the API, and the API does not serve plan data yet.
 - Exchange PUFs leave out State-based Exchanges that do not use the federal platform, so coverage will not be nationwide.
-- Public plan data does not include procedure prices. Cost estimates will depend on assumed allowed amounts.
+- Public plan data does not include procedure prices. Cost estimates depend on assumed allowed amounts.
 
 ## Plan data
 
@@ -17,6 +17,19 @@
 - For counties served only in part, ZIP codes are stored as text. The slice has none.
 - Alaska's rating areas use ZIP prefixes, and some entries for Indiana, Kansas, Louisiana, Nebraska, North Dakota and Ohio could not be matched to a county by name. Other states need this resolved before they are imported.
 - A quote that never closes in a source file stops the whole import, because later row boundaries cannot be trusted.
+
+## Rules engine
+
+- Out-of-network care, a second in-network tier, balance billing, family-tier rates, premium tax credits and affordability tests are not calculated. The full list is in [Supported rules](rules/SUPPORTED_RULES.md).
+- The engine relies on 18 assumptions that no source settles. Each result lists the ones it used.
+- Five of the eight scenarios are BenefitIQ's own synthetic profiles. They do not predict anyone's care. Their prices come from the CMS guides or are round figures chosen without a price source.
+- A scenario belongs to the policyholder only. Care for several family members can be calculated from a custom scenario through the library, but the published scenarios do not include any.
+- Each lab test, image and visit is priced as its own service. An insurer may bill several as one.
+- Prices are the same for every plan. In reality each insurer negotiates its own.
+- Filed coverage examples differ from calculated ones in 565 of 1,007 compared results, and 272 of those differences have no identified cause. See [the comparison](data/PY2027_COVERAGE_EXAMPLES.md).
+- The comparison includes cost-sharing reduction variants, and does not check who may enroll in them.
+- Determinism has been tested on Node.js only, not in a browser.
+- The CMS coverage-example guides used were the newest found, but their approval expired on May 31, 2026.
 
 ## Security and operations
 
