@@ -87,7 +87,29 @@ const limitCoverages = [
   ['FamilyPerGroup', 'FAMILY_PER_GROUP', /^(?:per group not applicable|(\$\S+) per group)$/],
 ] as const;
 
-export function variantRows(row: Row): { variant: InsertRow; limits: InsertRow[] } {
+const visitsOrDays = (row: Row, column: string): number =>
+  Number(matching(row, column, /^(?:0|[1-9]\d?)$/));
+
+function modifierRow(row: Row, variantId: string): InsertRow {
+  const maximum = row.get('SpecialtyDrugMaximumCoinsurance');
+  return {
+    variant_id: variantId,
+    free_primary_care_visits: visitsOrDays(row, 'BeginPrimaryCareCostSharingAfterNumberOfVisits'),
+    primary_care_copay_visits: visitsOrDays(
+      row,
+      'BeginPrimaryCareDeductibleCoinsuranceAfterNumberOfCopays',
+    ),
+    inpatient_copay_maximum_days: visitsOrDays(row, 'InpatientCopaymentMaximumDays'),
+    specialty_drug_maximum_cents:
+      maximum === '' ? null : String(cents(maximum, 'SpecialtyDrugMaximumCoinsurance')),
+  };
+}
+
+export function variantRows(row: Row): {
+  variant: InsertRow;
+  limits: InsertRow[];
+  modifier: InsertRow;
+} {
   const variantId = matching(row, 'PlanId', /^\d{5}[A-Z]{2}\d{7}-\d{2}$/);
   if (!variantId.startsWith(`${row.get('StandardComponentId')}-`)) {
     throw new RowRejected('INVALID_VALUE', `PlanId: "${variantId}" is not a variant of the plan`);
@@ -140,6 +162,7 @@ export function variantRows(row: Row): { variant: InsertRow; limits: InsertRow[]
       default_coinsurance: coinsurance,
     },
     limits,
+    modifier: modifierRow(row, variantId),
   };
 }
 

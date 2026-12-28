@@ -219,6 +219,21 @@ describe('a published load', () => {
     ).toEqual([{ parsed: { kind: 'copay', cents: '6000', unit: 'service', deductible: 'after' } }]);
   });
 
+  it('stores plan-level cost-sharing fields, with no specialty maximum when none is filed', async () => {
+    expect(
+      await rows(
+        app,
+        `SELECT variant_id, free_primary_care_visits AS free, primary_care_copay_visits AS copays,
+                inpatient_copay_maximum_days AS days, specialty_drug_maximum_cents AS specialty
+           FROM plan.published_plan_variant_modifier ORDER BY variant_id`,
+      ),
+    ).toEqual([
+      { variant_id: '90001ZZ0010001-01', free: 3, copays: 0, days: 0, specialty: null },
+      { variant_id: '90001ZZ0010001-04', free: 0, copays: 0, days: 0, specialty: null },
+      { variant_id: '90002ZZ0010001-01', free: 0, copays: 0, days: 2, specialty: '15000' },
+    ]);
+  });
+
   it('expands statewide areas to the slice counties and keeps partial-county ZIP codes', async () => {
     expect(
       await rows(
@@ -330,7 +345,13 @@ describe('a load that must not publish', () => {
         ]),
       ).toEqual([{ status: 'DRAFT' }]);
       expect(await count('plan.plan WHERE dataset_version_id = $1', [result.versionId])).toBe(2);
-      for (const view of ['dataset_version', 'plan', 'plan_rate', 'benefit_cost_sharing']) {
+      for (const view of [
+        'dataset_version',
+        'plan',
+        'plan_rate',
+        'benefit_cost_sharing',
+        'plan_variant_modifier',
+      ]) {
         expect(
           await rows(app, `SELECT 1 FROM plan.published_${view} WHERE dataset_version_id = $1`, [
             result.versionId,
@@ -339,6 +360,20 @@ describe('a load that must not publish', () => {
       }
     },
   );
+
+  it('quarantines a variant whose plan-level fields cannot be read', async () => {
+    const result = await load({
+      planAttributes: (text) => text.replace(',$150,2,0,0,', ',$150,,0,0,'),
+    });
+    expect(
+      await rows(
+        owner,
+        `SELECT reason, detail FROM plan.quarantine_row
+          WHERE dataset_version_id = $1 AND reason = 'INVALID_VALUE'`,
+        [result.versionId],
+      ),
+    ).toEqual([{ reason: 'INVALID_VALUE', detail: 'InpatientCopaymentMaximumDays: ""' }]);
+  });
 
   it('leaves nothing behind when the connection is lost, and recovers on the next run', async () => {
     const edits: Edits = { benefits: (text) => text.replace('$30.00', '$31.00') };
@@ -399,6 +434,7 @@ describe('immutability', () => {
     `UPDATE plan.plan_rate SET cents = cents + 1 WHERE dataset_version_id = $1`,
     `DELETE FROM plan.plan_rate WHERE dataset_version_id = $1`,
     `DELETE FROM plan.quarantine_row WHERE dataset_version_id = $1`,
+    `UPDATE plan.plan_variant_modifier SET free_primary_care_visits = 9 WHERE dataset_version_id = $1`,
     `INSERT INTO plan.issuer SELECT dataset_version_id, '99999', name, source_file_id, source_row
        FROM plan.issuer WHERE dataset_version_id = $1 LIMIT 1`,
   ];
@@ -469,6 +505,7 @@ describe('role privileges', () => {
     'plan',
     'plan_variant',
     'plan_variant_limit',
+    'plan_variant_modifier',
     'plan_rate',
     'plan_benefit',
     'benefit_cost_sharing',

@@ -18,7 +18,7 @@ import type { Slice } from './slice.ts';
 import { validate, type Reconciliation, type Validation } from './validate.ts';
 
 /** Part of the content key. Raise it when a change alters what gets loaded. */
-const loaderVersion = 2;
+const loaderVersion = 3;
 const advisoryLock = 7_202_701;
 
 const tables = [
@@ -27,6 +27,7 @@ const tables = [
   'plan',
   'plan_variant',
   'plan_variant_limit',
+  'plan_variant_modifier',
   'county_service_area',
   'plan_rate',
   'plan_benefit',
@@ -426,7 +427,7 @@ async function loadRows(
     try {
       const issuer = issuerRow(row);
       const plan = planRow(row);
-      const { variant, limits } = variantRows(row);
+      const { variant, limits, modifier } = variantRows(row);
       claim(variantKey(row));
       const fields = JSON.stringify(plan);
       const known = planFields.get(planId);
@@ -448,6 +449,7 @@ async function loadRows(
       variants.set(variantId, { tiered: variant.multiple_in_network_tiers === true });
       inserter.add('plan_variant', { ...variant, ...lineage });
       for (const limit of limits) inserter.add('plan_variant_limit', limit);
+      inserter.add('plan_variant_modifier', modifier);
     } catch (error) {
       if (error instanceof RowRejected) {
         if (!plans.has(planId)) plans.set(planId, 'quarantined');
