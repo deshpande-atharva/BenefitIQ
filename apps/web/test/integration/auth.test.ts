@@ -10,6 +10,7 @@ import {
 } from '@benefitiq/database';
 import { startDatabase } from '@benefitiq/database/testing';
 import {
+  endProviderSession,
   startIdentityProvider,
   submitSignIn,
   testClient,
@@ -409,7 +410,7 @@ describe('sessions', () => {
     const { id } = await signedIn();
     const tokens = await sessions.replace(id, expire);
     if (!tokens) throw new Error('No session');
-    await fetch(await provider.signOutUrl(tokens), { redirect: 'manual' });
+    await endProviderSession(identity.url, tokens.accessToken);
     expect(await auth.accessToken(id)).toBeNull();
     expect(await countSessions()).toBe(0);
   });
@@ -426,13 +427,21 @@ describe('sessions', () => {
 describe('sign-out', () => {
   it('deletes the session, records it and ends the session at the provider', async () => {
     const { cookie, id } = await signedIn();
+    const tokens = await sessions.find(id);
+    if (!tokens) throw new Error('No session');
     const response = await auth.signOut(post('/auth/sign-out', { cookie }));
     expect(setCookies(response)).toEqual([
       'benefitiq_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax',
     ]);
     const target = new URL(response.headers.get('location') ?? '');
     expect(target.href).toMatch(`${identity.issuer}/protocol/openid-connect/logout`);
-    expect(target.searchParams.get('post_logout_redirect_uri')).toBe(`${testWebUrl}/`);
+    // No token passes through the browser, in the address or in a cookie.
+    expect(Object.fromEntries(target.searchParams)).toEqual({
+      client_id: testClient.id,
+      post_logout_redirect_uri: `${testWebUrl}/`,
+    });
+    expect(JSON.stringify([...response.headers])).not.toMatch(jwt);
+    await expect(provider.refresh(tokens)).rejects.toThrow('The provider refused');
     expect(await auth.accessToken(id)).toBeNull();
     expect(api.calls.at(-1)?.query).toBe('mutation { recordSignOut }');
     const landed = await fetch(target, { redirect: 'manual' });
@@ -446,6 +455,15 @@ describe('sign-out', () => {
     expect(problemOf(response)).toBeNull();
     expect(await countSessions()).toBe(0);
     expect(logged).toEqual(['a sign-out was not recorded']);
+  });
+
+  it('still signs out when the provider is down', async () => {
+    const { cookie } = await signedIn();
+    const down = createProvider({ ...config, OIDC_ISSUER: 'http://127.0.0.1:1/realms/benefitiq' });
+    const response = await build({ provider: down }).signOut(post('/auth/sign-out', { cookie }));
+    expect(response.headers.get('location')).toBe(`${testWebUrl}/`);
+    expect(await countSessions()).toBe(0);
+    expect(logged).toEqual(['the provider session was left open']);
   });
 
   it('tells the person when the session could not be deleted', async () => {

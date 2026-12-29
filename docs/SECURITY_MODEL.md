@@ -99,7 +99,7 @@ No role has `SUPERUSER` or `BYPASSRLS`, and only `benefitiq_owner` can create ob
 - The browser holds a random 256-bit session id and never an access or refresh token. The database stores a SHA-256 hash of the id, and the tokens encrypted with AES-256-GCM under `SESSION_KEY`. The encryption is tied to the row, so tokens copied to another session do not open.
 - The cookie is `HttpOnly`, `SameSite=Lax`, `Path=/` and lasts 8 hours. Over HTTPS it is also `Secure` and carries the `__Host-` prefix. Plain HTTP is accepted only for `127.0.0.1` and `localhost`; the web app refuses to start otherwise.
 - Each sign-in creates a new id and deletes the session it replaces. Sign-out deletes the row, then ends the provider's session.
-- The ID token is sent through the browser once, in the sign-out address, because that is how OpenID Connect ends a session. The API does not accept ID tokens.
+- No token passes through the browser at sign-out. The web app revokes the refresh token itself, which ends Keycloak's session, and then sends the browser to the provider's sign-out address with only the client id and the return address. A provider that keeps its session after a revocation asks the person to confirm there. The ID token is checked at sign-in and not stored.
 - A `POST` whose `Origin` is not `WEB_BASE_URL` is refused, including one without an `Origin`.
 - After sign-in, only a path on this site is followed.
 
@@ -117,6 +117,7 @@ Signing keys are cached for 10 minutes. An unknown key id causes a new request a
 | Identity provider, while signed in   | Work continues until the access token expires, at most 5 minutes. Then pages say they are unavailable. The session stays. |
 | Identity provider, seen from the API | Tokens are verified with cached keys for up to 10 minutes. After that the API answers 503 and accepts nothing.            |
 | Database or API, at sign-in          | No session is given to the browser, and none is left behind.                                                              |
+| Identity provider, at sign-out       | The session here ends. The provider's own session may stay open until it expires, which is logged.                        |
 | API, at sign-out                     | The session ends anyway. The missing audit record is logged.                                                              |
 | Database, at sign-out                | The page says that the person is still signed in.                                                                         |
 

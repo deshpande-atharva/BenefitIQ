@@ -76,8 +76,12 @@ for (const { tenant, role, user } of people)
     expect(visible).toBe('["",[],[]]');
     expect(await page.content()).not.toMatch(/eyJ[\w-]+\./);
 
+    const addresses: string[] = [];
+    page.on('request', (request) => void addresses.push(request.url()));
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.waitForURL(`${testWebUrl}/`);
+    expect(addresses.some((address) => address.includes('/logout?'))).toBe(true);
+    expect(addresses.join(' ')).not.toMatch(/eyJ|id_token/);
     expect(await context.cookies(testWebUrl)).toEqual([]);
     await page.goBack();
     await expect(page.getByText(user.displayName)).toHaveCount(0);

@@ -28,6 +28,7 @@
 
 ### Changed
 
+- Signing out sends no token through the browser. The web app revokes the tokens at the provider itself.
 - An employee who opts out of an affordable ICHRA gets a net cost, because no tax credit is possible.
 - CMS workbooks are read with yauzl and sax. An oversized part is refused before it is read.
 - The product direction is now a decision and reconciliation platform for individual coverage HRAs. It never enrolls anyone.

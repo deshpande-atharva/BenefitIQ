@@ -171,7 +171,9 @@ export function createAuth({ config, provider, sessions, api, log }: AuthDepende
         return redirect(signInPage('sign-out', safeDestination(null, base)));
       }
       try {
-        return redirect(tokens ? await provider.signOutUrl(tokens) : '/', [clear]);
+        if (!tokens) return redirect('/', [clear]);
+        await provider.revoke(tokens);
+        return redirect(await provider.signOutUrl(), [clear]);
       } catch (error) {
         log('the provider session was left open', error);
         return redirect('/', [clear]);

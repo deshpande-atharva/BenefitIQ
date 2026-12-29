@@ -6,7 +6,6 @@ import { RefusedError, UnavailableError } from './errors';
 export const tokensSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
-  idToken: z.string().min(1),
   /** Milliseconds since the epoch. */
   accessExpiresAt: z.number(),
 });
@@ -20,14 +19,13 @@ export interface SignInChecks {
 
 type TokenResponse = oidc.TokenEndpointResponse & oidc.TokenEndpointResponseHelpers;
 
-function readTokens(response: TokenResponse, idToken = response.id_token): Tokens {
+function readTokens(response: TokenResponse): Tokens {
   const lifetime = response.expiresIn();
-  if (!response.refresh_token || !idToken || lifetime === undefined)
+  if (!response.refresh_token || lifetime === undefined)
     throw new RefusedError('The provider left out a token');
   return {
     accessToken: response.access_token,
     refreshToken: response.refresh_token,
-    idToken,
     accessExpiresAt: Date.now() + lifetime * 1000,
   };
 }
@@ -118,16 +116,27 @@ export function createProvider(config: WebConfig) {
     async refresh(tokens: Tokens): Promise<Tokens> {
       const provider = await configuration();
       try {
-        const response = await oidc.refreshTokenGrant(provider, tokens.refreshToken);
-        return readTokens(response, response.id_token ?? tokens.idToken);
+        return readTokens(await oidc.refreshTokenGrant(provider, tokens.refreshToken));
       } catch (error) {
         throw explain(error);
       }
     },
 
-    async signOutUrl(tokens: Tokens): Promise<URL> {
+    /** Ends the tokens without the browser. A provider may end its own session with them. */
+    async revoke(tokens: Tokens): Promise<void> {
+      const provider = await configuration();
+      try {
+        await oidc.tokenRevocation(provider, tokens.refreshToken, {
+          token_type_hint: 'refresh_token',
+        });
+      } catch (error) {
+        throw explain(error);
+      }
+    },
+
+    /** Names the client and no token. A provider that still has a session asks to confirm. */
+    async signOutUrl(): Promise<URL> {
       return oidc.buildEndSessionUrl(await configuration(), {
-        id_token_hint: tokens.idToken,
         post_logout_redirect_uri: `${config.WEB_BASE_URL}/`,
       });
     },
