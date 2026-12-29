@@ -1,6 +1,6 @@
 # System architecture
 
-BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record. [ADR-0012](adr/0012-product-direction.md) sets the product direction. What exists today is a plan dataset for one area, a rules engine that runs from the command line, and sign-in with tenant isolation. The only page behind the sign-in shows the person's own account.
+BenefitIQ is a TypeScript modular monolith in a pnpm workspace. PostgreSQL is the system of record. [ADR-0012](adr/0012-product-direction.md) sets the product direction. What exists today is a plan dataset for one area, a rules engine, sign-in with tenant isolation, and workspaces for employees and employers.
 
 ## Context
 
@@ -14,8 +14,8 @@ flowchart LR
   api --> db[(PostgreSQL)]
   pufs[CMS Exchange PUFs] --> pipeline[packages/data-pipeline]
   pipeline --> db
-  api -.-> rules[packages/rules<br/>pure]
-  web -.-> rules
+  api --> rules[packages/rules<br/>pure]
+  web -->|worker in the browser| rules
   api -.-> marketplace[CMS Marketplace API]
   api -->|signing keys| idp
   api -.-> agents[packages/agents<br/>optional]
@@ -24,15 +24,15 @@ flowchart LR
   worker -.-> db
 ```
 
-Solid lines exist today. Dotted connections and the parts they lead to do not exist yet, except `packages/rules`, which only the command line uses today.
+Solid lines exist today. Dotted connections and the parts they lead to do not exist yet.
 
 ## Deployables
 
-| Deployable    | Responsibility                        | State                    |
-| ------------- | ------------------------------------- | ------------------------ |
-| `apps/web`    | Decision workspace and employer views | Sign-in and account page |
-| `apps/api`    | System-of-record GraphQL API          | Identity and employees   |
-| `apps/worker` | Asynchronous consumers                | Not created              |
+| Deployable    | Responsibility                        | State                                       |
+| ------------- | ------------------------------------- | ------------------------------------------- |
+| `apps/web`    | Decision workspace and employer views | Both workspaces                             |
+| `apps/api`    | System-of-record GraphQL API          | Identity, offers, comparisons, safe harbors |
+| `apps/worker` | Asynchronous consumers                | Not created                                 |
 
 ## Packages
 
@@ -80,7 +80,7 @@ Three interfaces keep AI work and cloud work independent. They are designed here
 
 ## API
 
-The schema is written in SDL at `apps/api/schema/schema.graphql`. Introspection and GraphiQL are enabled only when `NODE_ENV=development`. Unexpected resolver errors are masked. CORS is disabled because the browser does not call the API directly.
+The schema is written in SDL under `apps/api/schema`. [GraphQL API](GRAPHQL_API.md) describes the operations, and [Workspaces](WORKSPACES.md) the pages that use them. Introspection and GraphiQL are enabled only when `NODE_ENV=development`. Unexpected resolver errors are masked. CORS is disabled because the browser does not call the API directly.
 
 [ADR-0017](adr/0017-graphql-authorization.md) describes how each operation declares who may use it.
 

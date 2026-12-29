@@ -6,7 +6,7 @@
 | Boundaries  | dependency-cruiser           | Imports between apps, cycles                                                                                                                                                                                                                                                                | `pnpm lint:boundaries`        |
 | Unit        | Vitest and fast-check        | Configuration, HTTP behavior, log redaction, token checks, access rules, query limits, encryption, redirect targets, exact amounts, cost-sharing grammar, rules engine, affordability and class rules, downloads, workbook reading, CSV reading, slice selection                            | `pnpm test:unit`              |
 | Integration | Vitest and Testcontainers    | Migrations, role privileges, readiness, plan data and premium table loading, quarantine, reconciliation, immutability, lost connections, plan snapshots, differences between versions, tokens from the identity provider, tenant isolation, employee privacy, sessions and sign-in failures | `pnpm test:integration`       |
-| Browser     | Playwright and axe           | Sign-in and sign-out for both employers, cookies, keyboard use, page content and automated accessibility rules                                                                                                                                                                              | `pnpm test:e2e`               |
+| Browser     | Playwright and axe           | Sign-in and sign-out, cookies, the employee and employer journeys with a mouse and with the keyboard alone, equal results in browser and API, neutral wording, employer pages without plan data, outages, ended sessions, narrow windows and automated accessibility rules                  | `pnpm test:e2e`               |
 
 `pnpm check` runs all of them. Static checks and unit tests run together first, then integration and browser tests run together.
 
@@ -18,7 +18,9 @@
 - Security properties are tested by attempting the forbidden operation and checking for SQLSTATE `42501`.
 - Isolation is tested twice: through every GraphQL operation, and directly as the runtime role with another tenant's context. The API tests use one database connection, so context left behind would show.
 - Sign-in tests use the real identity provider with the realm from `docker/keycloak`. The suites of one run share one instance, which `packages/test-support` starts. A suite that runs alone starts its own.
-- Browser tests start the whole system: database, identity provider, API and a production build of the web app.
+- Browser tests start the whole system: database, identity provider, API and a production build of the web app, with invented plans. A second web app knows the same sessions but reaches neither the API nor the provider, so outages are tested without disturbing other tests.
+- The parity test changes choices in the browser, notes the hash of the result, and loads the same address again, which the API answers. Another test alters the data on its way to the browser and checks that the difference is shown.
+- The operations that the web app sends are generated with the types. The lint step fails when a generated file is out of date.
 - Fixture files use the real CMS column names with invented rows.
 - Tests are not retried automatically. A flaky test is investigated to its cause.
 - Integration tests need a running Docker daemon. Without one they fail with `Could not find a working container runtime strategy`; they are not silently skipped as passing.
@@ -41,6 +43,5 @@ The affordability and class-rule modules were run file by file on December 28, 2
 
 ## Planned
 
-- Parity tests across server and browser.
 - Concurrency tests for coverage and reimbursement records.
 - An evaluation harness for AI features.

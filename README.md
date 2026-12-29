@@ -4,7 +4,7 @@ BenefitIQ is a decision and reconciliation platform for ICHRA (now branded by CM
 
 These tasks combine premiums, allowances, affordability rules and cost-sharing rules that are published separately and are easy to get wrong together. BenefitIQ aims to make each calculation explicit: which rule produced a number, which assumptions it depends on, and what is unknown. It compares plans one scenario at a time and never names a best plan.
 
-**Status: plan data for one small area, a rules engine without a user interface, and sign-in.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data. It also checks an employer's ICHRA policy against the class rules and runs three separate affordability and net-cost tests for a synthetic workforce, using CMS's employer premium tables. All of that runs from the command line. The API and web app do not use the data or the engine yet. They let invented employers and employees sign in, keep each employer's data apart, and keep employees' household data from their employer.
+**Status: two working views over plan data for one small area.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, a worst case, and three separate affordability and net-cost tests. Invented employees sign in to see their offer, compare plans one scenario at a time, open the calculation of a plan and edit their household. Invented employers see their published ICHRA terms, the check against the class rules, and the affordability safe harbors of their workforce. Employers never see an employee's household or any plan. Writing ICHRA terms, reimbursements and the AI features do not exist yet.
 
 ## Data and ethics
 
@@ -79,6 +79,8 @@ pnpm data:load-slice    # validate and publish the plan data
 
 A database volume created before the import or web role existed needs `pnpm db:roles` once, before `pnpm db:migrate`.
 
+The employee and employer pages also need CMS's employer premium tables: `pnpm data:fetch-lcsp`, then `pnpm data:load-lcsp`. Until the data is loaded, the pages say what is missing.
+
 To repeat the analysis behind the slice, run `pnpm data:reference`, `pnpm data:select-slice`, `pnpm data:profile` and `pnpm data:report`. `pnpm test:data` then checks the parser against every value in the files.
 
 ### Calculate from the command line
@@ -113,6 +115,7 @@ pnpm check
 
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [GraphQL API](docs/GRAPHQL_API.md) and [workspaces](docs/WORKSPACES.md)
 - [Security model](docs/SECURITY_MODEL.md)
 - [Engineering invariants](docs/ENGINEERING_INVARIANTS.md)
 - [Domain research](docs/DOMAIN_RESEARCH.md)

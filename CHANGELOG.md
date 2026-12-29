@@ -27,6 +27,8 @@
 - An account page that shows the signed-in person's employer, role and, for employees, their own private record.
 - Versioned ICHRA terms for each employer. A version is published only when the class rules allow it, and never changes afterwards.
 - GraphQL operations for the employee's offer, affordability, plan comparison, plan detail and household, and for the employer's terms and safe harbors, with generated types, a fixed list of accepted operations and bounded queries.
+- Employee pages for the offer, plan comparison, plan detail and household, and employer pages for the terms, safe harbors and class summary.
+- What-if changes calculated in the browser with the same engine, and checked against the server by hash. A difference is shown and logged, and the server's result is used.
 
 ### Changed
 
