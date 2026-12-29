@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { overflowOn, saidOn, signIn, tabTo, violations } from './people';
+import { expectToFit, saidOn, signIn, tabTo, violations } from './people';
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 
@@ -128,7 +128,7 @@ test('employer pages fit a narrow window', async ({ page }) => {
   for (const path of ['/employer/policy', '/employer/safe-harbors', '/employer/classes']) {
     await page.goto(path);
     await expect(page.getByRole('table').first()).toBeVisible();
-    expect(await overflowOn(page)).toBeLessThanOrEqual(0);
+    await expectToFit(page);
     expect(await violations(page)).toEqual([]);
   }
 });

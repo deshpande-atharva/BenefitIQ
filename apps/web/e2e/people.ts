@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { testPassword } from '@benefitiq/test-support';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** A second web app that knows the sessions and can reach neither the API nor the provider. */
 export const cutOffUrl = 'http://127.0.0.1:3101';
@@ -62,6 +62,64 @@ const advice =
 /** Words that would turn a comparison into advice. */
 export const adviceOn = async (page: Page) => advice.exec(await saidOn(page))?.[0] ?? null;
 
-/** How far the page is wider than the window. Only a table may scroll sideways, inside its frame. */
-export const overflowOn = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/**
+ * How far the page is wider than the window, and what reaches farthest to the right. Only a table
+ * may scroll sideways, inside its frame.
+ */
+const overflowOn = (page: Page) =>
+  page.evaluate(() => {
+    const px = document.documentElement.scrollWidth - window.innerWidth;
+    /** A frame that scrolls hides what is inside, except a part that is positioned outside it. */
+    const isFramed = (element: Element): boolean => {
+      for (let at: Element | null = element; at && at !== document.body;) {
+        const { position } = getComputedStyle(at);
+        at =
+          position === 'absolute' && at instanceof HTMLElement ? at.offsetParent : at.parentElement;
+        if (at && at !== document.body && getComputedStyle(at).overflowX !== 'visible') return true;
+      }
+      return false;
+    };
+    let widest = { right: window.innerWidth, name: 'nothing found' };
+    const consider = (element: Element, right: number, what: string) => {
+      if (right <= widest.right || isFramed(element)) return;
+      const id = element.id ? `#${element.id}` : '';
+      const classes = [...element.classList].map((name) => `.${name}`).join('');
+      const text = element.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+      widest = { right, name: `${what}${element.tagName.toLowerCase()}${id}${classes} "${text}"` };
+    };
+    for (const element of document.body.querySelectorAll('*')) {
+      consider(element, element.getBoundingClientRect().right, '');
+      // Text can reach beyond the box of its element.
+      for (const node of element.childNodes) {
+        if (!(node instanceof Text)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        consider(element, range.getBoundingClientRect().right, 'text in ');
+      }
+    }
+    return {
+      px,
+      widest: `${widest.name} ends at ${widest.right.toFixed(1)} of ${String(window.innerWidth)} px`,
+    };
+  });
+
+/** The text spacing that WCAG 1.4.12 requires pages to allow. It also stands in for wider fonts. */
+const setWideText = (page: Page, isWide: boolean) =>
+  page.evaluate((wide) => {
+    const sheet = new CSSStyleSheet();
+    if (wide) sheet.replaceSync('* { letter-spacing: 0.12em; word-spacing: 0.16em; }');
+    document.adoptedStyleSheets = [sheet];
+  }, isWide);
+
+export async function expectToFit(page: Page): Promise<void> {
+  const path = new URL(page.url()).pathname;
+  for (const text of ['normal', 'wide']) {
+    await setWideText(page, text === 'wide');
+    const { px, widest } = await overflowOn(page);
+    expect(
+      px,
+      `${path} with ${text} text is ${String(px)} px wider than the window. ${widest}`,
+    ).toBeLessThanOrEqual(0);
+  }
+  await setWideText(page, false);
+}

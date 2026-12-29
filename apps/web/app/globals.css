@@ -19,6 +19,8 @@ body {
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.6;
+  /* Identifiers have no spaces, and their width depends on the fonts installed. */
+  overflow-wrap: break-word;
 }
 
 header,
