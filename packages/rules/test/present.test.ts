@@ -149,12 +149,13 @@ describe('a comparison', () => {
 
   it('describes every pair of plans the same way from either side', () => {
     const result = compared();
+    const view = presentComparison(result, plans, 'hash');
     const ids = result.comparison.worstCases.map(({ variantId }) => variantId);
     let reversals = 0;
     for (const [index, first] of ids.entries())
       for (const second of ids.slice(index + 1)) {
-        const one = presentReversal(result, first, second);
-        const other = presentReversal(result, second, first);
+        const one = presentReversal(view, first, second);
+        const other = presentReversal(view, second, first);
         expect(one).toEqual({
           first,
           second,
@@ -172,7 +173,7 @@ describe('a comparison', () => {
         if (one.reverses) reversals += 1;
       }
     expect(reversals).toBe(result.comparison.reversals.length);
-    expect(presentReversal(result, 'lean-01', 'rich-01').reverses).toBe(true);
+    expect(presentReversal(view, 'lean-01', 'rich-01').reverses).toBe(true);
   });
 });
 

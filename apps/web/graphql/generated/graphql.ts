@@ -350,15 +350,6 @@ export type OfferQuery = {
   };
 };
 
-export type ComparisonOptionsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type ComparisonOptionsQuery = {
-  comparisonOptions: {
-    multipliers: Array<string>;
-    scenarios: Array<{ id: string; version: number; title: string; label: string; source: string }>;
-  };
-};
-
 export type ComparisonQueryVariables = Exact<{
   input: MyComparisonInput;
 }>;
@@ -461,23 +452,6 @@ export type ComparisonHashQueryVariables = Exact<{
 
 export type ComparisonHashQuery = {
   myComparison: { state: ResultState; resultHash: string | null };
-};
-
-export type ReversalOfTwoQueryVariables = Exact<{
-  input: MyComparisonInput;
-  first: string | number;
-  second: string | number;
-}>;
-
-export type ReversalOfTwoQuery = {
-  myReversal: {
-    first: string;
-    second: string;
-    reverses: boolean;
-    firstCostsLessIn: Array<string>;
-    secondCostsLessIn: Array<string>;
-    notOrderedIn: Array<string>;
-  } | null;
 };
 
 export type ComparisonDataQueryVariables = Exact<{
@@ -1486,25 +1460,6 @@ fragment AffordabilityFields on MyAffordability {
 }`,
   { hash: 'sha256:e186785fbbd08a4c6c0892a3c0bcd7f7a924c674413628339fe32edf25a6d294' },
 ) as unknown as TypedDocumentString<OfferQuery, OfferQueryVariables>;
-export const ComparisonOptionsDocument = new TypedDocumentString(
-  `
-    query ComparisonOptions {
-  comparisonOptions {
-    scenarios {
-      ...ScenarioFields
-    }
-    multipliers
-  }
-}
-    fragment ScenarioFields on Scenario {
-  id
-  version
-  title
-  label
-  source
-}`,
-  { hash: 'sha256:79e802ece400784f047471e89e69c2529dbfe471f3f3a87a6cac985be1b5c1f7' },
-) as unknown as TypedDocumentString<ComparisonOptionsQuery, ComparisonOptionsQueryVariables>;
 export const ComparisonDocument = new TypedDocumentString(
   `
     query Comparison($input: MyComparisonInput!) {
@@ -1638,21 +1593,6 @@ export const ComparisonHashDocument = new TypedDocumentString(
     `,
   { hash: 'sha256:0e061810d1f021e9b20d1b44535da77289441ace077cbf28b91b03e60399feae' },
 ) as unknown as TypedDocumentString<ComparisonHashQuery, ComparisonHashQueryVariables>;
-export const ReversalOfTwoDocument = new TypedDocumentString(
-  `
-    query ReversalOfTwo($input: MyComparisonInput!, $first: ID!, $second: ID!) {
-  myReversal(input: $input, first: $first, second: $second) {
-    first
-    second
-    reverses
-    firstCostsLessIn
-    secondCostsLessIn
-    notOrderedIn
-  }
-}
-    `,
-  { hash: 'sha256:25655385618e180e322940d5bc4a308f2cb46d933cffabef196cbc976fc1fc31' },
-) as unknown as TypedDocumentString<ReversalOfTwoQuery, ReversalOfTwoQueryVariables>;
 export const ComparisonDataDocument = new TypedDocumentString(
   `
     query ComparisonData($month: Date!) {

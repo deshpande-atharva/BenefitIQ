@@ -146,15 +146,6 @@ query Offer($planYear: Int!, $month: Date!) {
   }
 }
 
-query ComparisonOptions {
-  comparisonOptions {
-    scenarios {
-      ...ScenarioFields
-    }
-    multipliers
-  }
-}
-
 query Comparison($input: MyComparisonInput!) {
   myComparison(input: $input) {
     state
@@ -219,17 +210,6 @@ query ComparisonHash($input: MyComparisonInput!) {
   myComparison(input: $input) {
     state
     resultHash
-  }
-}
-
-query ReversalOfTwo($input: MyComparisonInput!, $first: ID!, $second: ID!) {
-  myReversal(input: $input, first: $first, second: $second) {
-    first
-    second
-    reverses
-    firstCostsLessIn
-    secondCostsLessIn
-    notOrderedIn
   }
 }
 

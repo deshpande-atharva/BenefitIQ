@@ -3,12 +3,8 @@ extend type Query {
   myOffer(planYear: Int!): MyOffer! @access(allow: SELF)
   "The premium tax credit test for one month. It uses household income, so only the employee sees it."
   myAffordability(month: Date!): MyAffordability! @access(allow: SELF)
-  "Scenarios and price multipliers that a comparison can use."
-  comparisonOptions: ComparisonOptions! @access(allow: SELF)
   "Plans in order of cost within each scenario. There is no order across scenarios."
   myComparison(input: MyComparisonInput!): MyComparison! @access(allow: SELF)
-  "Whether two plans change places between scenarios."
-  myReversal(input: MyComparisonInput!, first: ID!, second: ID!): Reversal @access(allow: SELF)
   "One plan in one scenario, service by service. Null when the county has no such plan."
   myPlanDetail(variantId: ID!, input: MyPlanDetailInput!): MyPlanDetail @access(allow: SELF)
   "What a plan the employee names would cost after the allowance. It determines nothing."
@@ -97,12 +93,6 @@ type DerivedPremiumStamp {
   planId: String!
 }
 
-type ComparisonOptions {
-  scenarios: [Scenario!]!
-  "Fractions such as 3/2. Each scales every price assumption."
-  multipliers: [String!]!
-}
-
 type Scenario {
   id: ID!
   version: Int!
@@ -168,7 +158,7 @@ type MyComparison {
   scenarios: [ScenarioRanking!]!
   "Plans the household may not be shown."
   excluded: [ExcludedPlan!]!
-  "How many pairs of plans change places between the scenarios."
+  "How many pairs of plans change places between the scenarios. The ranks show which."
   reversalCount: Int!
   policy: PolicyStamp
 }
@@ -264,16 +254,6 @@ type ResultStamp {
   scenarioId: String!
   scenarioVersion: Int!
   allowedAmountMultiplier: String!
-}
-
-type Reversal {
-  first: ID!
-  second: ID!
-  reverses: Boolean!
-  firstCostsLessIn: [ID!]!
-  secondCostsLessIn: [ID!]!
-  "The two cost the same, or one of them has no complete total."
-  notOrderedIn: [ID!]!
 }
 
 type MyPlanDetail {

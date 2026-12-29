@@ -13,25 +13,23 @@ The contract is the SDL in `apps/api/schema`: `schema.graphql` for identity, `em
 
 ## Operations
 
-| Operation                       | Who                 | Gives                                                                         |
-| ------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
-| `serviceInfo`                   | Anyone              | The running build                                                             |
-| `viewer`                        | Any registered user | Name, employer and role                                                       |
-| `recordSignIn`, `recordSignOut` | Any registered user | An audit record of the session                                                |
-| `me`                            | The employee        | Their own record, with the private part                                       |
-| `myOffer`                       | The employee        | What the published terms offer them                                           |
-| `myAffordability`               | The employee        | The premium tax credit test for one month                                     |
-| `comparisonOptions`             | The employee        | Published scenarios and declared price multipliers                            |
-| `myComparison`                  | The employee        | Plans in order within each scenario, unranked and excluded plans, worst cases |
-| `myReversal`                    | The employee        | Whether two named plans change places between scenarios                       |
-| `myPlanDetail`                  | The employee        | One plan in one scenario, service by service                                  |
-| `myNetCost`                     | The employee        | The illustrative net cost of a plan they name                                 |
-| `myComparisonData`              | The employee        | The plan data and own inputs with which the browser repeats the comparison    |
-| `updateMyHousehold`             | The employee        | Saves income and members from a month on, records it, and recalculates        |
-| `employees`, `employee`         | Employer roles      | Payroll records, without household data                                       |
-| `publishedPolicy`               | Employer roles      | The ICHRA terms in force and their check against the class rules              |
-| `workforceSafeHarbors`          | Employer roles      | Each safe harbor and location side by side for every employee                 |
-| `classSummary`                  | Employer roles      | How many employees of each class meet each safe harbor                        |
+| Operation                       | Who                 | Gives                                                                                                  |
+| ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `serviceInfo`                   | Anyone              | The running build                                                                                      |
+| `viewer`                        | Any registered user | Name, employer and role                                                                                |
+| `recordSignIn`, `recordSignOut` | Any registered user | An audit record of the session                                                                         |
+| `me`                            | The employee        | Their own record, with the private part                                                                |
+| `myOffer`                       | The employee        | What the published terms offer them                                                                    |
+| `myAffordability`               | The employee        | The premium tax credit test for one month                                                              |
+| `myComparison`                  | The employee        | Plans in order within each scenario, the number of reversals, unranked and excluded plans, worst cases |
+| `myPlanDetail`                  | The employee        | One plan in one scenario, service by service                                                           |
+| `myNetCost`                     | The employee        | The illustrative net cost of a plan they name                                                          |
+| `myComparisonData`              | The employee        | The plan data and own inputs with which the browser repeats the comparison                             |
+| `updateMyHousehold`             | The employee        | Saves income and members from a month on, records it, and recalculates                                 |
+| `employees`, `employee`         | Employer roles      | Payroll records, without household data                                                                |
+| `publishedPolicy`               | Employer roles      | The ICHRA terms in force and their check against the class rules                                       |
+| `workforceSafeHarbors`          | Employer roles      | Each safe harbor and location side by side for every employee                                          |
+| `classSummary`                  | Employer roles      | How many employees of each class meet each safe harbor                                                 |
 
 A test follows every type that an employer operation can reach. It fails if one leads to a plan, an issuer, a comparison, the premium tax credit test or household data.
 

@@ -24,7 +24,7 @@ import {
   type PlanSnapshot,
 } from '@benefitiq/rules';
 import { resultHash } from '@benefitiq/rules/hash';
-import { presentComparison } from '@benefitiq/rules/present';
+import { presentComparison, presentReversal } from '@benefitiq/rules/present';
 import {
   keysOf,
   signInForTokens,
@@ -45,7 +45,6 @@ import type {
   MyOffer,
   MyPlanDetail,
   PublishedPolicy,
-  Reversal,
   WorkforceSafeHarbors,
 } from '../../src/graphql/generated.ts';
 import { createApiSchema } from '../../src/graphql/handler.ts';
@@ -126,10 +125,8 @@ const operations = {
   employee: {
     OwnRecord: {},
     Offer: { planYear: 2027, month },
-    ComparisonOptions: {},
     Comparison: { input: input() },
     ComparisonHash: { input: input() },
-    ReversalOfTwo: { input: input(), first: 'a', second: 'b' },
     ComparisonData: { month },
     PlanDetail: {
       variantId: '90001WI0010002-01',
@@ -416,40 +413,16 @@ describe('the employee comparison', () => {
       expect(worstCase.exclusions.length).toBeGreaterThan(0);
   });
 
-  it('describes a reversal the same way for either order of the two plans', async () => {
-    const { plans, reversalCount } = await read<MyComparison>(
-      'prairie.employee1',
-      'Comparison',
-      'myComparison',
-      { input: input() },
-    );
-    expect(reversalCount).toBeGreaterThan(0);
-    const ids = plans.map(({ variantId }) => variantId);
-    let reversals = 0;
-    for (const [index, first] of ids.entries())
-      for (const second of ids.slice(index + 1)) {
-        const [one, other] = await Promise.all(
-          [
-            { first, second },
-            { first: second, second: first },
-          ].map((pair) =>
-            read<Reversal>('prairie.employee1', 'ReversalOfTwo', 'myReversal', {
-              input: input(),
-              ...pair,
-            }),
-          ),
-        );
-        expect(one?.firstCostsLessIn).toEqual(other?.secondCostsLessIn);
-        expect(one?.secondCostsLessIn).toEqual(other?.firstCostsLessIn);
-        if (one?.reverses) reversals += 1;
-      }
-    expect(reversals).toBe(reversalCount);
-    const same = await run('prairie.employee1', 'ReversalOfTwo', {
+  it('counts the pairs of plans that change places', async () => {
+    const comparison = await read<MyComparison>('prairie.employee1', 'Comparison', 'myComparison', {
       input: input(),
-      first: ids[0],
-      second: ids[0],
     });
-    expect(same.body.data).toEqual({ myReversal: null });
+    const ids = comparison.plans.map(({ variantId }) => variantId);
+    const pairs = ids.flatMap((first, index) =>
+      ids.slice(index + 1).map((second) => presentReversal(comparison, first, second)),
+    );
+    expect(comparison.reversalCount).toBeGreaterThan(0);
+    expect(pairs.filter(({ reverses }) => reverses)).toHaveLength(comparison.reversalCount);
   });
 
   it('refuses totals and results in a request, and ignores variables it does not declare', async () => {
@@ -796,10 +769,8 @@ describe('database queries', () => {
       {
         OwnRecord: 5,
         Offer: 22,
-        ComparisonOptions: 0,
         Comparison: 17,
         ComparisonHash: 17,
-        ReversalOfTwo: 17,
         ComparisonData: 17,
         PlanDetail: 22,
       },

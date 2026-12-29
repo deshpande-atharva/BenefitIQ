@@ -161,13 +161,6 @@ export type ComparedPlan = {
   readonly worstCase: WorstCase;
 };
 
-export type ComparisonOptions = {
-  readonly __typename?: 'ComparisonOptions';
-  /** Fractions such as 3/2. Each scales every price assumption. */
-  readonly multipliers: ReadonlyArray<Scalars['String']['output']>;
-  readonly scenarios: ReadonlyArray<Scenario>;
-};
-
 export type Consequence = {
   readonly __typename?: 'Consequence';
   readonly id: Scalars['String']['output'];
@@ -379,7 +372,7 @@ export type MyComparison = {
   readonly premiumBasis?: Maybe<PremiumBasis>;
   /** SHA-256 of the canonical engine result. The browser compares its own with it. */
   readonly resultHash?: Maybe<Scalars['String']['output']>;
-  /** How many pairs of plans change places between the scenarios. */
+  /** How many pairs of plans change places between the scenarios. The ranks show which. */
   readonly reversalCount: Scalars['Int']['output'];
   readonly scenarios: ReadonlyArray<ScenarioRanking>;
   /** Unknown when there is no offer or no plan data. The lists are then empty. */
@@ -635,8 +628,6 @@ export type Query = {
   readonly __typename?: 'Query';
   /** How many employees of each class meet each safe harbor. */
   readonly classSummary: ClassSummary;
-  /** Scenarios and price multipliers that a comparison can use. */
-  readonly comparisonOptions: ComparisonOptions;
   /** One employee of the employer. Null when the id does not name one. */
   readonly employee?: Maybe<Employee>;
   /** The employer's employees, with payroll data only. */
@@ -655,8 +646,6 @@ export type Query = {
   readonly myOffer: MyOffer;
   /** One plan in one scenario, service by service. Null when the county has no such plan. */
   readonly myPlanDetail?: Maybe<MyPlanDetail>;
-  /** Whether two plans change places between scenarios. */
-  readonly myReversal?: Maybe<Reversal>;
   /** The ICHRA terms in force for a plan year. Null when none are published. */
   readonly publishedPolicy?: Maybe<PublishedPolicy>;
   /** Identifies the running API build. */
@@ -701,12 +690,6 @@ export type QueryMyOfferArgs = {
 export type QueryMyPlanDetailArgs = {
   input: MyPlanDetailInput;
   variantId: Scalars['ID']['input'];
-};
-
-export type QueryMyReversalArgs = {
-  first: Scalars['ID']['input'];
-  input: MyComparisonInput;
-  second: Scalars['ID']['input'];
 };
 
 export type QueryPublishedPolicyArgs = {
@@ -758,17 +741,6 @@ export type ResultState =
   | 'UNKNOWN'
   /** BenefitIQ does not calculate this case. */
   | 'UNSUPPORTED';
-
-export type Reversal = {
-  readonly __typename?: 'Reversal';
-  readonly first: Scalars['ID']['output'];
-  readonly firstCostsLessIn: ReadonlyArray<Scalars['ID']['output']>;
-  /** The two cost the same, or one of them has no complete total. */
-  readonly notOrderedIn: ReadonlyArray<Scalars['ID']['output']>;
-  readonly reverses: Scalars['Boolean']['output'];
-  readonly second: Scalars['ID']['output'];
-  readonly secondCostsLessIn: ReadonlyArray<Scalars['ID']['output']>;
-};
 
 /** Counts of employees offered the ICHRA. Each one is in exactly one of them. */
 export type SafeHarborCounts = {
@@ -1082,7 +1054,6 @@ export type ResolversTypes = {
   >;
   ClassViolation: ResolverTypeWrapper<ViolationSource>;
   ComparedPlan: ResolverTypeWrapper<ComparedPlan>;
-  ComparisonOptions: ResolverTypeWrapper<ComparisonOptions>;
   Consequence: ResolverTypeWrapper<Consequence>;
   CountPeriod: ResolverTypeWrapper<CountPeriod>;
   CoverageStatus: CoverageStatus;
@@ -1147,7 +1118,6 @@ export type ResolversTypes = {
   ResidencePeriod: ResolverTypeWrapper<ResidencePeriod>;
   ResultStamp: ResolverTypeWrapper<ResultStamp>;
   ResultState: ResultState;
-  Reversal: ResolverTypeWrapper<Reversal>;
   SafeHarborCounts: ResolverTypeWrapper<SafeHarborCounts>;
   SafeHarborResult: ResolverTypeWrapper<SafeHarborResult>;
   SafeHarborRow: ResolverTypeWrapper<SafeHarborRowSource>;
@@ -1192,7 +1162,6 @@ export type ResolversParentTypes = {
   };
   ClassViolation: ViolationSource;
   ComparedPlan: ComparedPlan;
-  ComparisonOptions: ComparisonOptions;
   Consequence: Consequence;
   CountPeriod: CountPeriod;
   Date: Scalars['Date']['output'];
@@ -1240,7 +1209,6 @@ export type ResolversParentTypes = {
   RankedPlan: RankedPlan;
   ResidencePeriod: ResidencePeriod;
   ResultStamp: ResultStamp;
-  Reversal: Reversal;
   SafeHarborCounts: SafeHarborCounts;
   SafeHarborResult: SafeHarborResult;
   SafeHarborRow: SafeHarborRowSource;
@@ -1425,15 +1393,6 @@ export type ComparedPlanResolvers<
   variantId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   variation?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   worstCase?: Resolver<ResolversTypes['WorstCase'], ParentType, ContextType>;
-};
-
-export type ComparisonOptionsResolvers<
-  ContextType = RequestContext,
-  ParentType extends ResolversParentTypes['ComparisonOptions'] =
-    ResolversParentTypes['ComparisonOptions'],
-> = {
-  multipliers?: Resolver<ReadonlyArray<ResolversTypes['String']>, ParentType, ContextType>;
-  scenarios?: Resolver<ReadonlyArray<ResolversTypes['Scenario']>, ParentType, ContextType>;
 };
 
 export type ConsequenceResolvers<
@@ -1882,7 +1841,6 @@ export type QueryResolvers<
     ContextType,
     RequireFields<QueryClassSummaryArgs, 'month'>
   >;
-  comparisonOptions?: Resolver<ResolversTypes['ComparisonOptions'], ParentType, ContextType>;
   employee?: Resolver<
     Maybe<ResolversTypes['Employee']>,
     ParentType,
@@ -1926,12 +1884,6 @@ export type QueryResolvers<
     ParentType,
     ContextType,
     RequireFields<QueryMyPlanDetailArgs, 'input' | 'variantId'>
-  >;
-  myReversal?: Resolver<
-    Maybe<ResolversTypes['Reversal']>,
-    ParentType,
-    ContextType,
-    RequireFields<QueryMyReversalArgs, 'first' | 'input' | 'second'>
   >;
   publishedPolicy?: Resolver<
     Maybe<ResolversTypes['PublishedPolicy']>,
@@ -1980,18 +1932,6 @@ export type ResultStampResolvers<
   planYear?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   scenarioId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   scenarioVersion?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-};
-
-export type ReversalResolvers<
-  ContextType = RequestContext,
-  ParentType extends ResolversParentTypes['Reversal'] = ResolversParentTypes['Reversal'],
-> = {
-  first?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  firstCostsLessIn?: Resolver<ReadonlyArray<ResolversTypes['ID']>, ParentType, ContextType>;
-  notOrderedIn?: Resolver<ReadonlyArray<ResolversTypes['ID']>, ParentType, ContextType>;
-  reverses?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  second?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  secondCostsLessIn?: Resolver<ReadonlyArray<ResolversTypes['ID']>, ParentType, ContextType>;
 };
 
 export type SafeHarborCountsResolvers<
@@ -2210,7 +2150,6 @@ export type Resolvers<ContextType = RequestContext> = {
   ClassValidation?: ClassValidationResolvers<ContextType>;
   ClassViolation?: ClassViolationResolvers<ContextType>;
   ComparedPlan?: ComparedPlanResolvers<ContextType>;
-  ComparisonOptions?: ComparisonOptionsResolvers<ContextType>;
   Consequence?: ConsequenceResolvers<ContextType>;
   CountPeriod?: CountPeriodResolvers<ContextType>;
   Date?: GraphQLScalarType;
@@ -2249,7 +2188,6 @@ export type Resolvers<ContextType = RequestContext> = {
   RankedPlan?: RankedPlanResolvers<ContextType>;
   ResidencePeriod?: ResidencePeriodResolvers<ContextType>;
   ResultStamp?: ResultStampResolvers<ContextType>;
-  Reversal?: ReversalResolvers<ContextType>;
   SafeHarborCounts?: SafeHarborCountsResolvers<ContextType>;
   SafeHarborResult?: SafeHarborResultResolvers<ContextType>;
   SafeHarborRow?: SafeHarborRowResolvers<ContextType>;

@@ -1,5 +1,4 @@
 import { hasTenant, type ScopedDatabase } from '@benefitiq/database/runtime';
-import { comparisonOptions } from '@benefitiq/rules/present';
 import { principalOf, type RequestContext } from './context.ts';
 import {
   loadAffordability,
@@ -8,7 +7,6 @@ import {
   loadNetCost,
   loadOffer,
   loadPlanDetail,
-  loadReversal,
   readMe,
   updateHousehold,
 } from './employee-results.ts';
@@ -76,10 +74,7 @@ export const createResolvers = (service: ServiceInfo): Resolvers => ({
     me: (_source, _args, context) => readMe(context),
     myOffer: (_source, { planYear }, context) => loadOffer(context, planYear),
     myAffordability: (_source, { month }, context) => loadAffordability(context, month),
-    comparisonOptions: () => comparisonOptions(),
     myComparison: (_source, { input }, context) => loadComparison(context, input),
-    myReversal: (_source, { input, first, second }, context) =>
-      loadReversal(context, input, first, second),
     myPlanDetail: (_source, { variantId, input }, context) =>
       loadPlanDetail(context, variantId, input),
     myNetCost: (_source, { input }, context) => loadNetCost(context, input),

@@ -69,7 +69,9 @@ export const missingAmount = (...gaps: readonly GapView[]): AmountView => ({
   gaps,
 });
 
-export const presentAssumptions = (ids: AssumptionList) =>
+export const presentAssumptions = (
+  ids: AssumptionList,
+): { readonly id: string; readonly statement: string; readonly basis: string }[] =>
   ids.map((id) => ({ id: id, ...assumptions[id] }));
 
 export const presentStamp = ({ scenarioId, scenarioVersion, ...stamp }: Stamp) => ({
@@ -78,7 +80,19 @@ export const presentStamp = ({ scenarioId, scenarioVersion, ...stamp }: Stamp) =
   scenarioVersion: scenarioVersion ?? 0,
 });
 
-export const presentWorstCase = (worst: WorstCase) => ({
+export interface WorstCaseView {
+  readonly bound: AmountView;
+  readonly netPremium: AmountView;
+  readonly outOfPocketMaximum: AmountView;
+  readonly limitBasis: WorstCase['limitBasis'];
+  readonly exclusions: readonly {
+    readonly id: string;
+    readonly statement: string;
+    readonly benefits: readonly string[];
+  }[];
+}
+
+export const presentWorstCase = (worst: WorstCase): WorstCaseView => ({
   bound: presentAmount(worst.bound),
   netPremium: presentAmount(worst.netPremium),
   outOfPocketMaximum: presentAmount(worst.outOfPocketMaximum),
@@ -165,45 +179,46 @@ export function presentComparison(
 }
 export type ComparisonView = ReturnType<typeof presentComparison>;
 
-const presentExclusion = ({ reason, source }: ExcludedVariant) => ({
-  reason: reason as string,
-  statement: variantExclusions[reason].statement as string,
+interface ExclusionView {
+  readonly reason: string;
+  readonly statement: string;
+  readonly source: string;
+}
+
+const presentExclusion = ({ reason, source }: ExcludedVariant): ExclusionView => ({
+  reason: reason,
+  statement: variantExclusions[reason].statement,
   source,
 });
 
-/** How the order of two plans depends on the scenario. */
+/** How the order of two plans depends on the scenario, read from the rankings. */
 export function presentReversal(
-  { comparison }: OwnComparison,
+  {
+    scenarios,
+  }: {
+    readonly scenarios: readonly {
+      readonly scenario: { readonly id: string };
+      readonly ranked: readonly { readonly variantId: string; readonly rank: number }[];
+    }[];
+  },
   first: string,
   second: string,
 ): ReversalView {
-  const found = comparison.reversals.find(
-    ({ variants }) => variants.includes(first) && variants.includes(second),
-  );
-  const swapped = found?.variants[0] === second;
   const costs = { first: [] as string[], second: [] as string[], other: [] as string[] };
-  for (const { stamp, ranked } of comparison.scenarios) {
-    const at = (id: string) => ranked.find(({ variantId }) => variantId === id)?.totalCents;
+  for (const { scenario, ranked } of scenarios) {
+    const at = (id: string) => ranked.find(({ variantId }) => variantId === id)?.rank;
     const a = at(first);
     const b = at(second);
     const key =
       a === undefined || b === undefined || a === b ? 'other' : a < b ? 'first' : 'second';
-    costs[key].push(stamp.scenarioId ?? '');
+    costs[key].push(scenario.id);
   }
   return {
     first,
     second,
-    reverses: found !== undefined,
-    firstCostsLessIn: found
-      ? swapped
-        ? found.secondCostsLessIn
-        : found.firstCostsLessIn
-      : costs.first,
-    secondCostsLessIn: found
-      ? swapped
-        ? found.firstCostsLessIn
-        : found.secondCostsLessIn
-      : costs.second,
+    reverses: costs.first.length > 0 && costs.second.length > 0,
+    firstCostsLessIn: costs.first,
+    secondCostsLessIn: costs.second,
     notOrderedIn: costs.other,
   };
 }

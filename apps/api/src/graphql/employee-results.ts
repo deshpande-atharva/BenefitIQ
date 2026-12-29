@@ -30,7 +30,6 @@ import {
   presentComparison,
   presentEvaluation,
   presentGaps,
-  presentReversal,
   type GapView,
 } from '@benefitiq/rules/present';
 import { tenantPrincipalOf, type RequestContext } from './context.ts';
@@ -298,25 +297,6 @@ export async function loadComparison(
   const result = compareForEmployee(ready.snapshot, ready.own, choicesOf(input, input.scenarioIds));
   if (result.status === 'INVALID') return empty(gapsOrBadInput(result.problems));
   return { ...presentComparison(result, ready.snapshot, await resultHash(result)), policy };
-}
-
-export async function loadReversal(
-  context: RequestContext,
-  input: MyComparisonInput,
-  first: string,
-  second: string,
-) {
-  const ready = await readyFor(context, input.month);
-  if (ready.gaps) return null;
-  const result = compareForEmployee(ready.snapshot, ready.own, choicesOf(input, input.scenarioIds));
-  if (result.status === 'INVALID') {
-    gapsOrBadInput(result.problems);
-    return null;
-  }
-  const compared = new Set(result.comparison.worstCases.map(({ variantId }) => variantId));
-  return first !== second && compared.has(first) && compared.has(second)
-    ? presentReversal(result, first, second)
-    : null;
 }
 
 export async function loadPlanDetail(
