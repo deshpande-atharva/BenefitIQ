@@ -1,9 +1,168 @@
+"""
+Who may use an operation. Every field of Query and Mutation must declare it, and the API does not
+start if one does not.
+"""
+directive @access(
+  allow: Access!
+  roles: [TenantRole!]
+  platformRoles: [PlatformRole!]
+) on FIELD_DEFINITION
+
+enum Access {
+  "Anyone, without signing in."
+  PUBLIC
+  "Any registered user."
+  AUTHENTICATED
+  "Members of an employer who hold one of the listed roles."
+  TENANT
+  "An employee, for their own record only."
+  SELF
+  "Holders of one of the listed platform roles."
+  PLATFORM
+}
+
+enum TenantRole {
+  EMPLOYER_ADMIN
+  EMPLOYER_APPROVER
+  EMPLOYER_VIEWER
+  EMPLOYEE
+}
+
+enum PlatformRole {
+  PLATFORM_ADMIN
+  DATA_STEWARD
+}
+
+"An amount in integer cents, written as text."
+scalar Cents
+
+"A calendar date, such as 2027-01-31."
+scalar Date
+
 type Query {
   "Identifies the running API build."
-  serviceInfo: ServiceInfo!
+  serviceInfo: ServiceInfo! @access(allow: PUBLIC)
+  "The signed-in user, with their employer and role if they have one."
+  viewer: Viewer! @access(allow: AUTHENTICATED)
+  "The employer's employees, with payroll data only."
+  employees: [Employee!]!
+    @access(allow: TENANT, roles: [EMPLOYER_ADMIN, EMPLOYER_APPROVER, EMPLOYER_VIEWER])
+  "One employee of the employer. Null when the id does not name one."
+  employee(id: ID!): Employee
+    @access(allow: TENANT, roles: [EMPLOYER_ADMIN, EMPLOYER_APPROVER, EMPLOYER_VIEWER])
+  "The signed-in employee's own record."
+  me: Me! @access(allow: SELF)
+}
+
+type Mutation {
+  "Records that a session began. False when the user has no employer to record it for."
+  recordSignIn: Boolean! @access(allow: AUTHENTICATED)
+  "Records that a session ended. False when the user has no employer to record it for."
+  recordSignOut: Boolean! @access(allow: AUTHENTICATED)
 }
 
 type ServiceInfo {
   name: String!
   version: String!
+}
+
+type Viewer {
+  user: User!
+  tenant: Tenant
+  role: TenantRole
+}
+
+type User {
+  displayName: String!
+}
+
+type Tenant {
+  name: String!
+}
+
+"What the employer holds about an employee. It never includes household data."
+type Employee {
+  id: ID!
+  name: String!
+  classes: [String!]!
+  employment: [EmploymentPeriod!]!
+  worksites: [WorksitePeriod!]!
+  payKind: PayKind!
+  "Hourly rate or monthly salary, by the first day it applies."
+  pay: [AmountPeriod!]!
+  annualWages: AnnualWages!
+}
+
+enum PayKind {
+  HOURLY
+  SALARIED
+}
+
+type EmploymentPeriod {
+  from: Date!
+  fullTime: Boolean!
+  salaried: Boolean!
+  seasonal: Boolean!
+  inWaitingPeriod: Boolean!
+  nonResidentAlien: Boolean!
+  temporaryPlacement: Boolean!
+  bargainingUnit: String
+}
+
+type WorksitePeriod {
+  from: Date!
+  "Null for remote work with no site to report to."
+  name: String
+  countyFips: String
+}
+
+type AmountPeriod {
+  from: Date!
+  cents: Cents!
+}
+
+type AnnualWages {
+  cents: Cents!
+  monthsEmployed: Int!
+  status: WagesStatus!
+}
+
+enum WagesStatus {
+  FINAL
+  PROJECTED
+}
+
+type Me {
+  employee: Employee!
+  private: PrivateRecord!
+}
+
+"Visible to the employee alone. No employer role can read it."
+type PrivateRecord {
+  householdIncome: [AmountPeriod!]!
+  householdMembers: [HouseholdPeriod!]!
+  residence: [ResidencePeriod!]!
+}
+
+type HouseholdPeriod {
+  from: Date!
+  members: [HouseholdMember!]!
+}
+
+type HouseholdMember {
+  relationship: Relationship!
+  dateOfBirth: Date!
+  usesTobacco: Boolean!
+}
+
+enum Relationship {
+  SELF
+  SPOUSE
+  CHILD
+}
+
+type ResidencePeriod {
+  from: Date!
+  countyFips: String!
+  zipCode: String
 }

@@ -18,8 +18,16 @@ module.exports = {
     {
       name: 'web-must-not-import-server-packages',
       severity: 'error',
-      from: { path: '^apps/web/' },
+      from: { path: '^apps/web/', pathNot: '^apps/web/(test|e2e)/' },
       to: { path: '^packages/(database|data-pipeline)/' },
+    },
+    {
+      name: 'api-reaches-data-through-context',
+      comment:
+        'The runtime entry gives transactions with the context of a principal, never a pool or client.',
+      severity: 'error',
+      from: { path: '^apps/api/src/' },
+      to: { path: '(^packages/database/(?!src/runtime\\.ts$)|/node_modules/(pg|kysely)/)' },
     },
     {
       name: 'packages-must-not-import-apps',
@@ -44,8 +52,8 @@ module.exports = {
     {
       name: 'test-support-only-in-tests',
       severity: 'error',
-      from: { path: '/src/' },
-      to: { path: '/testing/' },
+      from: { path: '/src/', pathNot: '^packages/test-support/' },
+      to: { path: '(/testing/|^packages/test-support/)' },
     },
     {
       name: 'no-circular',

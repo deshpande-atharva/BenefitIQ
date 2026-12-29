@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { ConfigError } from '@benefitiq/database';
+import { ConfigError, openRuntimeDatabase } from '@benefitiq/database/runtime';
 import { createApp } from './app.ts';
+import { createTokenVerifier } from './authentication.ts';
 import { loadRuntimeConfig, type RuntimeConfig } from './config.ts';
-import { createRuntimePool } from './database.ts';
+import { createApiSchema } from './graphql/handler.ts';
 import { createLogger } from './logger.ts';
 
 function start(config: RuntimeConfig): void {
@@ -10,18 +11,23 @@ function start(config: RuntimeConfig): void {
     readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { version: string };
   const logger = createLogger(config.LOG_LEVEL);
-  const pool = createRuntimePool(config, logger);
+  const database = openRuntimeDatabase(config, {
+    onIdleError: (error) => {
+      logger.error({ err: error }, 'idle database connection failed');
+    },
+  });
   const server = createApp({
     config,
     logger,
-    pool,
-    service: { name: 'benefitiq-api', version: manifest.version },
+    database,
+    verifyToken: createTokenVerifier(config),
+    api: createApiSchema({ name: 'benefitiq-api', version: manifest.version }),
   });
 
   server.on('error', (error) => {
     logger.fatal({ err: error }, 'server failed');
     process.exitCode = 1;
-    void pool.end();
+    void database.close();
   });
   server.listen(config.API_PORT, config.API_HOST, () => {
     logger.info({ host: config.API_HOST, port: config.API_PORT }, 'listening');
@@ -30,7 +36,7 @@ function start(config: RuntimeConfig): void {
   const shutdown = (): void => {
     logger.info('shutting down');
     server.close(() => {
-      void pool.end();
+      void database.close();
     });
   };
   process.once('SIGINT', shutdown);

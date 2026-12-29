@@ -1,0 +1,209 @@
+import { createHash } from 'node:crypto';
+import { exampleWorkforce } from '@benefitiq/rules/fixtures';
+import { sql, type Kysely, type Transaction } from 'kysely';
+import type { TenantRole } from './identity-tables.ts';
+import type { Database } from './pools.ts';
+
+type Workforce = ReturnType<typeof exampleWorkforce>;
+type Employee = Workforce['employees'][number];
+
+/** A version 8 UUID made from a name, so seeding twice gives the same ids. */
+function idFor(name: string): string {
+  const hex = createHash('sha256').update(`benefitiq seed: ${name}`).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-9${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+/** Subjects are the user ids in docker/keycloak/benefitiq-realm.json. A test compares the two. */
+const subject = (number: number) => `3f1c7a52-6b0e-4d8a-9c41-${String(number).padStart(12, '0')}`;
+
+export interface SeedUser {
+  readonly id: string;
+  readonly subject: string;
+  readonly username: string;
+  readonly displayName: string;
+  readonly role: TenantRole | null;
+  readonly employeeId: string | null;
+}
+
+export interface SeedTenant {
+  readonly id: string;
+  readonly name: string;
+  readonly users: readonly SeedUser[];
+  readonly employees: readonly (Employee & { readonly recordId: string })[];
+  readonly worksites: Workforce['worksites'];
+}
+
+/** The part of each example workforce that is stored, with some records placed near a limit. */
+const chosen = [1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 34, 38];
+const linked = [12, 13, 14];
+
+function tenant(key: string, name: string, order: number, workforce: Workforce): SeedTenant {
+  const title = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+  const employees = chosen.flatMap((number) => {
+    const employee = workforce.employees[number - 1];
+    if (!employee) return [];
+    const label = `${title} employee ${String(number).padStart(3, '0')} (Synthetic)`;
+    return [{ ...employee, name: label, recordId: idFor(`${key} employee ${String(number)}`) }];
+  });
+  const user = (
+    place: number,
+    login: string,
+    label: string,
+    role: TenantRole,
+    employeeId: string | null = null,
+  ): SeedUser => ({
+    id: idFor(`user ${key}.${login}`),
+    subject: subject(order * 100 + place),
+    username: `${key}.${login}@example.test`,
+    displayName: `${title} ${label} (Synthetic)`,
+    role,
+    employeeId,
+  });
+  return {
+    id: idFor(`tenant ${key}`),
+    name,
+    employees,
+    worksites: workforce.worksites,
+    users: [
+      user(1, 'admin', 'administrator', 'EMPLOYER_ADMIN'),
+      user(2, 'approver', 'approver', 'EMPLOYER_APPROVER'),
+      user(3, 'viewer', 'viewer', 'EMPLOYER_VIEWER'),
+      ...linked.map((number, index) =>
+        user(
+          index + 4,
+          `employee${String(index + 1)}`,
+          `employee ${String(number).padStart(3, '0')}`,
+          'EMPLOYEE',
+          idFor(`${key} employee ${String(number)}`),
+        ),
+      ),
+    ],
+  };
+}
+
+export const seedTenants: readonly [SeedTenant, SeedTenant] = [
+  tenant('prairie', 'Prairie Lantern Works (Synthetic)', 1, exampleWorkforce()),
+  tenant('harbor', 'Harbor Thistle Goods (Synthetic)', 2, exampleWorkforce(20_270_202)),
+];
+
+/** Can sign in and belongs to no employer. */
+export const unassignedUser: SeedUser = {
+  id: idFor('user unassigned'),
+  subject: subject(301),
+  username: 'unassigned@example.test',
+  displayName: 'Unassigned user (Synthetic)',
+  role: null,
+  employeeId: null,
+};
+
+/** The class that the example policy gives the employee. */
+function classOf({ employment, worksite }: Employee): string {
+  const status = employment[0]?.value;
+  if (status?.bargainingUnit) return 'bargaining-unit';
+  if (!status?.fullTime) return 'part-time';
+  if (status.salaried) return 'full-time-salaried';
+  return worksite[0]?.value === 'site-janesville' ? 'hourly-janesville' : 'hourly-madison';
+}
+
+const json = (value: unknown) =>
+  JSON.stringify(value, (_key, item: unknown) => (typeof item === 'bigint' ? String(item) : item));
+
+async function insertUser(trx: Transaction<Database>, issuer: string, user: SeedUser) {
+  await sql`SELECT set_config('app.user_id', ${user.id}, true)`.execute(trx);
+  await trx
+    .insertInto('app.app_user')
+    .values({
+      id: user.id,
+      issuer,
+      subject: user.subject,
+      display_name: user.displayName,
+      email: user.username,
+    })
+    .execute();
+}
+
+async function insertTenant(trx: Transaction<Database>, issuer: string, item: SeedTenant) {
+  // Row policies bind the owner too, so each tenant is written in its own context.
+  await sql`SELECT set_config('app.tenant_id', ${item.id}, true)`.execute(trx);
+  const existing = await trx.selectFrom('app.tenant').select('id').executeTakeFirst();
+  if (existing) return false;
+  await trx.insertInto('app.tenant').values({ id: item.id, name: item.name }).execute();
+  for (const user of item.users) {
+    await insertUser(trx, issuer, user);
+    if (user.role)
+      await trx
+        .insertInto('app.membership')
+        .values({ tenant_id: item.id, user_id: user.id, role: user.role })
+        .execute();
+  }
+  for (const employee of item.employees) {
+    const user = item.users.find(({ employeeId }) => employeeId === employee.recordId);
+    const pay = employee.pay.kind === 'HOURLY' ? employee.pay.rate : employee.pay.monthly;
+    await trx
+      .insertInto('app.employee')
+      .values({
+        tenant_id: item.id,
+        id: employee.recordId,
+        user_id: user?.id ?? null,
+        name: employee.name,
+        classes: [classOf(employee)],
+        employment: json(employee.employment),
+        worksites: json(
+          employee.worksite.map(({ from, value }) => {
+            const site = item.worksites.find(({ id }) => id === value);
+            return { from, value: site ? { name: site.name, countyFips: site.countyFips } : null };
+          }),
+        ),
+        pay_kind: employee.pay.kind,
+        pay: json(pay),
+        annual_wages: json({
+          cents: employee.w2.annualWages,
+          monthsEmployed: employee.w2.monthsEmployed,
+          status: employee.w2.wages,
+        }),
+      })
+      .execute();
+    if (!user) continue;
+    // Only the linked user's context may write the private record.
+    await sql`SELECT set_config('app.user_id', ${user.id}, true)`.execute(trx);
+    const self = {
+      relationship: 'SELF',
+      dateOfBirth: employee.dateOfBirth,
+      usesTobacco: employee.usesTobacco,
+    };
+    await trx
+      .insertInto('app.employee_private')
+      .values({
+        tenant_id: item.id,
+        employee_id: employee.recordId,
+        household_income: json(employee.householdIncome),
+        household_members: json(
+          employee.dependents.map(({ from, value }) => ({
+            from,
+            value: [
+              self,
+              ...value.map(({ relationship, dateOfBirth, usesTobacco }) => ({
+                relationship,
+                dateOfBirth,
+                usesTobacco,
+              })),
+            ],
+          })),
+        ),
+        residence: json(employee.residence),
+      })
+      .execute();
+  }
+  return true;
+}
+
+/** Stores the synthetic tenants as the owner role. Tenants that exist are left as they are. */
+export async function seed(owner: Kysely<Database>, issuer: string): Promise<string[]> {
+  return owner.transaction().execute(async (trx) => {
+    const added: string[] = [];
+    for (const item of seedTenants)
+      if (await insertTenant(trx, issuer, item)) added.push(item.name);
+    if (added.length === seedTenants.length) await insertUser(trx, issuer, unassignedUser);
+    return added;
+  });
+}

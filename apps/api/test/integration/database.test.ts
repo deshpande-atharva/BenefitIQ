@@ -1,24 +1,26 @@
-import { once } from 'node:events';
-import type { AddressInfo } from 'node:net';
 import {
   createKysely,
   createOwnerPool,
+  createRuntimePool,
   loadMigrationConfig,
+  loadRuntimeConfig,
   migrateToLatest,
 } from '@benefitiq/database';
+import { openRuntimeDatabase } from '@benefitiq/database/runtime';
 import { startDatabase } from '@benefitiq/database/testing';
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.ts';
-import { loadRuntimeConfig } from '../../src/config.ts';
-import { createRuntimePool } from '../../src/database.ts';
+import { createApiSchema } from '../../src/graphql/handler.ts';
 import { createLogger } from '../../src/logger.ts';
+import { listen } from '../server.ts';
 
 const insufficientPrivilege = { code: '42501' };
 
 let ownerPool: Pool;
 let ownerDb: ReturnType<typeof createKysely>;
 let runtimePool: Pool;
+let env: Awaited<ReturnType<typeof startDatabase>>['env'];
 const cleanups: (() => Promise<unknown>)[] = [];
 let firstRun: string[];
 
@@ -26,10 +28,10 @@ beforeAll(async () => {
   const database = await startDatabase();
   cleanups.push(database.stop);
 
-  const env = { NODE_ENV: 'test', API_PORT: '4000', ...database.env };
+  env = database.env;
   ownerPool = createOwnerPool(loadMigrationConfig(env));
   ownerDb = createKysely(ownerPool);
-  runtimePool = createRuntimePool(loadRuntimeConfig(env), createLogger('fatal'));
+  runtimePool = createRuntimePool(loadRuntimeConfig(env));
   cleanups.push(
     () => ownerDb.destroy(),
     () => runtimePool.end(),
@@ -54,6 +56,8 @@ describe('PostgreSQL environment', () => {
       '0003_plan_modifiers',
       '0004_analyze_dataset',
       '0005_lcsp_tables',
+      '0006_identity_and_tenancy',
+      '0007_sessions',
     ];
     expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');
@@ -148,22 +152,23 @@ describe('runtime role', () => {
 
 describe('readiness', () => {
   it('reports ready against the running database', async () => {
-    const server = createApp({
-      config: { NODE_ENV: 'test' },
-      logger: createLogger('fatal'),
-      pool: runtimePool,
-      service: { name: 'benefitiq-api', version: '0.0.0' },
-    });
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
+    const database = openRuntimeDatabase(loadRuntimeConfig(env), { onIdleError: () => undefined });
+    const { url, close } = await listen(
+      createApp({
+        config: { NODE_ENV: 'test' },
+        logger: createLogger('fatal'),
+        database,
+        verifyToken: () => Promise.reject(new Error('not used')),
+        api: createApiSchema({ name: 'benefitiq-api', version: '0.0.0' }),
+      }),
+    );
     try {
-      const { port } = server.address() as AddressInfo;
-      const response = await fetch(`http://127.0.0.1:${String(port)}/readyz`);
+      const response = await fetch(`${url}/readyz`);
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ status: 'ready' });
     } finally {
-      server.closeAllConnections();
-      server.close();
+      await close();
+      await database.close();
     }
   });
 });

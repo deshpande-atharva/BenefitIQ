@@ -1,24 +1,42 @@
 import { randomUUID } from 'node:crypto';
-import { createServer, type Server, type ServerResponse } from 'node:http';
-import type { Pool } from 'pg';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { RuntimeDatabase } from '@benefitiq/database/runtime';
+import {
+  bearerToken,
+  InvalidTokenError,
+  VerificationUnavailableError,
+  type TokenVerifier,
+} from './authentication.ts';
 import type { RuntimeConfig } from './config.ts';
-import { createGraphqlHandler, type ServiceInfo } from './graphql.ts';
+import type { RequestContext } from './graphql/context.ts';
+import { createGraphqlHandler, type createApiSchema } from './graphql/handler.ts';
 import type { Logger } from './logger.ts';
 
 export interface AppDependencies {
   config: Pick<RuntimeConfig, 'NODE_ENV'>;
   logger: Logger;
-  pool: Pool;
-  service: ServiceInfo;
+  database: RuntimeDatabase;
+  verifyToken: TokenVerifier;
+  api: ReturnType<typeof createApiSchema>;
 }
+
+const maximumBodyBytes = 64 * 1024;
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(JSON.stringify(body));
 }
 
-export function createApp({ config, logger, pool, service }: AppDependencies): Server {
-  const graphql = createGraphqlHandler(config.NODE_ENV, service);
+export function createApp({ config, logger, database, verifyToken, api }: AppDependencies): Server {
+  const graphql = createGraphqlHandler(config.NODE_ENV, api);
+
+  /** Reads the caller from the bearer token and the database, and from nothing else. */
+  const identify = async (req: IncomingMessage): Promise<RequestContext['caller']> => {
+    const token = bearerToken(req.headers.authorization);
+    if (token === null) return { state: 'ANONYMOUS' };
+    const principal = await database.resolvePrincipal(await verifyToken(token));
+    return principal ? { state: 'REGISTERED', principal } : { state: 'UNREGISTERED' };
+  };
 
   return createServer((req, res) => {
     const startedAt = performance.now();
@@ -40,9 +58,38 @@ export function createApp({ config, logger, pool, service }: AppDependencies): S
       );
     });
 
+    const handleGraphql = async (): Promise<void> => {
+      // A body without a declared length could be of any size.
+      const length = Number(req.headers['content-length'] ?? (req.method === 'POST' ? NaN : 0));
+      if (!(length <= maximumBodyBytes)) {
+        res.setHeader('connection', 'close');
+        sendJson(res, 413, { error: 'request_too_large' });
+        return;
+      }
+      let caller: RequestContext['caller'];
+      try {
+        caller = await identify(req);
+      } catch (error) {
+        if (error instanceof InvalidTokenError) {
+          log.warn({ reason: error.message }, 'token refused');
+          res.setHeader('www-authenticate', 'Bearer error="invalid_token"');
+          sendJson(res, 401, { error: 'invalid_token' });
+          return;
+        }
+        if (error instanceof VerificationUnavailableError) {
+          log.error({ err: error }, 'token could not be verified');
+          sendJson(res, 503, { error: 'verification_unavailable' });
+          return;
+        }
+        throw error;
+      }
+      res.setHeader('cache-control', 'no-store');
+      await graphql(req, res, { requestId, database, caller });
+    };
+
     const handle = async (): Promise<void> => {
       if (path === '/graphql') {
-        await graphql(req, res);
+        await handleGraphql();
         return;
       }
       if (req.method !== 'GET' || (path !== '/healthz' && path !== '/readyz')) {
@@ -54,7 +101,7 @@ export function createApp({ config, logger, pool, service }: AppDependencies): S
         return;
       }
       try {
-        await pool.query('SELECT 1');
+        await database.ping();
         sendJson(res, 200, { status: 'ready' });
       } catch (error) {
         log.error({ err: error }, 'readiness check failed');

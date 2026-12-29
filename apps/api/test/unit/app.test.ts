@@ -1,10 +1,11 @@
-import { once } from 'node:events';
-import type { AddressInfo } from 'node:net';
-import { Pool } from 'pg';
+import { openRuntimeDatabase } from '@benefitiq/database/runtime';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.ts';
+import { InvalidTokenError, VerificationUnavailableError } from '../../src/authentication.ts';
 import type { RuntimeConfig } from '../../src/config.ts';
+import { createApiSchema } from '../../src/graphql/handler.ts';
 import { createLogger } from '../../src/logger.ts';
+import { listen, postGraphql } from '../server.ts';
 
 const cleanups: (() => Promise<void>)[] = [];
 
@@ -16,28 +17,25 @@ async function start(nodeEnv: RuntimeConfig['NODE_ENV']) {
   const lines: string[] = [];
   const logger = createLogger('info', { write: (line) => void lines.push(line) });
   // Port 1 is closed, so any query fails to connect.
-  const pool = new Pool({
-    host: '127.0.0.1',
-    port: 1,
-    user: 'nobody',
-    password: 'pool-secret-value',
-    connectionTimeoutMillis: 1_000,
-  });
-  const server = createApp({
-    config: { NODE_ENV: nodeEnv },
-    logger,
-    pool,
-    service: { name: 'benefitiq-api', version: '1.2.3' },
-  });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  cleanups.push(async () => {
-    server.closeAllConnections();
-    server.close();
-    await once(server, 'close');
-    await pool.end();
-  });
-  const url = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+  const database = openRuntimeDatabase(
+    { DB_HOST: '127.0.0.1', DB_PORT: 1, DB_NAME: 'none', DB_APP_PASSWORD: 'pool-secret-value' },
+    { onIdleError: () => undefined },
+  );
+  const { url, close } = await listen(
+    createApp({
+      config: { NODE_ENV: nodeEnv },
+      logger,
+      database,
+      verifyToken: (token) =>
+        Promise.reject(
+          token === 'unverifiable'
+            ? new VerificationUnavailableError('no keys')
+            : new InvalidTokenError('ERR_TEST'),
+        ),
+      api: createApiSchema({ name: 'benefitiq-api', version: '1.2.3' }),
+    }),
+  );
+  cleanups.push(close, () => database.close());
   const query = (text: string) =>
     fetch(`${url}/graphql`, {
       method: 'POST',
@@ -80,6 +78,54 @@ describe('HTTP application', () => {
       'errors.0.message',
       expect.stringContaining('introspection has been disabled'),
     );
+  });
+
+  it('asks for a sign-in before it touches the database', async () => {
+    const { url } = await start('production');
+    for (const query of [
+      '{ viewer { role } }',
+      '{ employees { id } }',
+      '{ me { employee { id } } }',
+      'mutation { recordSignIn }',
+    ]) {
+      const { body } = await postGraphql(url, { query });
+      expect(body.errors?.map(({ extensions }) => extensions?.code)).toEqual(['UNAUTHENTICATED']);
+    }
+  });
+
+  it('refuses a bad token even for a public operation, and keeps it out of the log', async () => {
+    const { url, lines } = await start('production');
+    const query = '{ serviceInfo { name } }';
+    const invalid = await postGraphql(
+      url,
+      { query },
+      { authorization: 'Bearer secret.token.value' },
+    );
+    expect(invalid).toMatchObject({ status: 401, body: { error: 'invalid_token' } });
+    expect(invalid.headers.get('www-authenticate')).toBe('Bearer error="invalid_token"');
+    const basic = await postGraphql(url, { query }, { authorization: 'Basic c2VjcmV0' });
+    expect(basic.status).toBe(401);
+    const unknown = await postGraphql(url, { query }, { authorization: 'Bearer unverifiable' });
+    expect(unknown).toMatchObject({ status: 503, body: { error: 'verification_unavailable' } });
+    expect(lines.join('')).not.toMatch(/secret\.token|c2VjcmV0/);
+  });
+
+  it('refuses large bodies, batches and mutations sent with GET', async () => {
+    const { url } = await start('production');
+    const large = await postGraphql(url, {
+      query: `{ serviceInfo { name } } #${'x'.repeat(65_536)}`,
+    });
+    expect(large).toMatchObject({ status: 413, body: { error: 'request_too_large' } });
+    const batch = await fetch(`${url}/graphql`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify([{ query: '{ serviceInfo { name } }' }]),
+    });
+    expect(batch.ok).toBe(false);
+    const get = await fetch(
+      `${url}/graphql?query=${encodeURIComponent('mutation { recordSignIn }')}`,
+    );
+    expect(get.status).toBe(405);
   });
 
   it('logs a request ID that matches the response header and omits the query string', async () => {

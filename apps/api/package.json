@@ -15,13 +15,15 @@
     "@benefitiq/database": "workspace:*",
     "graphql": "17.1.0",
     "graphql-yoga": "6.2.1",
-    "pg": "8.23.1",
+    "jose": "6.3.1",
     "pino": "10.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@benefitiq/test-support": "workspace:*",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
+    "pg": "8.23.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

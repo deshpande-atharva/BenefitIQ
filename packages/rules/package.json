@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./hash": "./hash/sha256.ts"
+    "./hash": "./hash/sha256.ts",
+    "./fixtures": "./fixtures/affordability.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",

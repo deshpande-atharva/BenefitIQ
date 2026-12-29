@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
 const dockerDir = new URL('../../../docker/', import.meta.url);
-const initScripts = ['01-roles.sh', '02-plan-roles.sh'];
+const initScripts = ['01-roles.sh', '02-plan-roles.sh', '03-web-role.sh'];
 
 /** Starts the PostgreSQL image and role scripts that docker/compose.yaml uses. */
 export async function startDatabase() {
@@ -15,6 +15,7 @@ export async function startDatabase() {
     DB_OWNER_PASSWORD: 'test-owner',
     DB_APP_PASSWORD: 'test-app',
     DB_IMPORTER_PASSWORD: 'test-importer',
+    DB_WEB_PASSWORD: 'test-web',
   };
   const container = await new PostgreSqlContainer(image)
     .withDatabase('benefitiq')

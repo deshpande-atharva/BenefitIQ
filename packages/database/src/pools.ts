@@ -1,9 +1,10 @@
 import { Kysely, PostgresDialect } from 'kysely';
 import { Pool, type PoolConfig } from 'pg';
 import type { ImporterConfig, MigrationConfig, RuntimeConfig } from './config.ts';
+import type { IdentityTables } from './identity-tables.ts';
 import type { PublishedViews } from './published-views.ts';
 
-export interface Database extends PublishedViews {
+export interface Database extends PublishedViews, IdentityTables {
   'app.schema_info': { key: string; value: string };
 }
 

@@ -6,11 +6,14 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./runtime": "./src/runtime.ts",
+    "./seed": "./src/seed.ts",
     "./testing": "./testing/container.ts"
   },
   "scripts": {
     "affordability": "node --env-file-if-exists=../../.env src/affordability-cli.ts",
     "rules": "node --env-file-if-exists=../../.env src/rules-cli.ts",
+    "seed": "node --env-file-if-exists=../../.env src/seed-cli.ts",
     "migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",

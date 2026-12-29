@@ -9,6 +9,9 @@ const valid = {
   DB_PORT: '5433',
   DB_NAME: 'benefitiq',
   DB_APP_PASSWORD: 'app-value',
+  OIDC_ISSUER: 'http://127.0.0.1:8081/realms/benefitiq',
+  OIDC_JWKS_URI: 'http://127.0.0.1:8081/keys',
+  OIDC_AUDIENCE: 'benefitiq-api',
 };
 
 describe('loadRuntimeConfig', () => {
@@ -36,6 +39,9 @@ describe('loadRuntimeConfig', () => {
     ['API_PORT', '40.5'],
     ['DB_PORT', 'abc'],
     ['DB_APP_PASSWORD', ''],
+    ['OIDC_ISSUER', 'not a url'],
+    ['OIDC_JWKS_URI', ''],
+    ['OIDC_AUDIENCE', ''],
   ])('rejects %s=%j', (name, value) => {
     expect(() => loadRuntimeConfig({ ...valid, [name]: value })).toThrow(ConfigError);
     expect(() => loadRuntimeConfig({ ...valid, [name]: value })).toThrow(`${name}: `);
