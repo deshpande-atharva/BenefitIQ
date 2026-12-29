@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { saveHousehold, type Saved } from '../app/household/actions';
 import { monthName } from '../lib/format';
 import {
@@ -33,6 +33,15 @@ function ProblemAt({ id, problem }: { id: string; problem: FieldProblem | undefi
     </span>
   ) : null;
 }
+
+const never = () => () => undefined;
+/** False until the script of the page runs. A button that needs it stays disabled until then. */
+const useScripted = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 
 export function HouseholdForm({ draft }: { draft: HouseholdDraft }) {
   const first: Saved = { state: 'new', draft, problems: [], result: null, attempt: 0 };
@@ -92,6 +101,7 @@ function Fields({
   const [rows, setRows] = useState(() =>
     draft.dependents.map((dependent, key) => ({ key, dependent })),
   );
+  const scripted = useScripted();
   const added = useRef<HTMLSelectElement>(null);
   const [focusNew, setFocusNew] = useState(false);
   useEffect(() => {
@@ -157,6 +167,7 @@ function Fields({
             <button
               type="button"
               className="quiet"
+              disabled={!scripted}
               onClick={() => {
                 setFocusNew(false);
                 setRows(rows.filter((row) => row.key !== key));
@@ -173,7 +184,7 @@ function Fields({
           id="add-dependent"
           type="button"
           className="quiet"
-          disabled={rows.length >= largestHousehold - 1}
+          disabled={!scripted || rows.length >= largestHousehold - 1}
           onClick={() => {
             setFocusNew(true);
             setRows([

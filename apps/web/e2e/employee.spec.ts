@@ -94,22 +94,58 @@ test('an employee sees the offer, compares plans and opens one', async ({ page }
   await expectSound(page);
 });
 
-test('choices made before the page is ready are not lost', async ({ page }) => {
-  await signIn(page, 'prairie.employee2@example.test');
-  // Holds the scripts back, so that the form is there but does nothing yet.
+/** Holds the scripts back, so that the page is there but does nothing yet. */
+async function openWithoutScripts(page: Page, path: string): Promise<() => void> {
   const release = Promise.withResolvers<undefined>();
   await page.route('**/*.js*', async (route) => {
     await release.promise;
     await route.continue();
   });
-  await page.goto('/compare', { waitUntil: 'commit' });
+  await page.goto(path, { waitUntil: 'commit' });
+  return () => {
+    release.resolve(undefined);
+  };
+}
+
+test('choices made before the page is ready are not lost', async ({ page }) => {
+  await signIn(page, 'prairie.employee2@example.test');
+  const startScripts = await openWithoutScripts(page, '/compare');
   const care = page.getByRole('checkbox', { name: 'No care' });
   await page.getByLabel('Prices of care').selectOption('3/2');
   await care.uncheck();
-  release.resolve(undefined);
+  startScripts();
   await expect(standing(page)).toHaveAttribute('data-standing', 'confirmed');
   await expect(care).not.toBeChecked();
   await expect(page).toHaveURL(/multiplier=3%2F2/);
+});
+
+test('views chosen before the page is ready are not lost', async ({ page }) => {
+  await signIn(page, 'prairie.employee2@example.test');
+  const startScripts = await openWithoutScripts(page, '/compare');
+  const title = 'Hospital stay and specialty medicine';
+  await page.getByLabel('Show the order for').selectOption({ label: title });
+  await page
+    .getByLabel('First plan')
+    .selectOption({ label: 'Example Lean Bronze (90001WI0010001-01)' });
+  await page
+    .getByLabel('Second plan')
+    .selectOption({ label: 'Example Full Platinum (90002WI0020003-01)' });
+  startScripts();
+  await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+  await expect(page.getByLabel('Show the order for').locator('option:checked')).toHaveText(title);
+  await expect(page.getByText('Yes. Which plan costs less depends on the care.')).toBeVisible();
+});
+
+test('a dependent can be added only once the page is ready', async ({ page }) => {
+  await signIn(page, 'prairie.employee2@example.test');
+  const startScripts = await openWithoutScripts(page, '/household');
+  const add = page.getByRole('button', { name: 'Add a dependent' });
+  await expect(add).toBeDisabled();
+  const income = page.getByLabel('Yearly household income, in dollars');
+  await income.fill('43210');
+  startScripts();
+  await expect(add).toBeEnabled();
+  await expect(income).toHaveValue('43210');
 });
 
 test('a plan with an unclear rule shows what is unknown and never zero', async ({ page }) => {

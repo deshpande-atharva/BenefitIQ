@@ -51,6 +51,7 @@ export function ComparisonTables({
         <label htmlFor="show">Show the order for</label>
         <select
           id="show"
+          name="show"
           value={ranking.scenario.id}
           onChange={({ currentTarget }) => {
             onShow({ show: currentTarget.value });
@@ -279,6 +280,7 @@ function Reversal({
             <label htmlFor={`${key}-plan`}>{key === 'first' ? 'First plan' : 'Second plan'}</label>
             <select
               id={`${key}-plan`}
+              name={key}
               value={(key === 'first' ? first : second)?.variantId ?? ''}
               onChange={({ currentTarget }) => {
                 onShow({ [key]: currentTarget.value });

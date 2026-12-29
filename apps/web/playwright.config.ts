@@ -7,7 +7,8 @@ export default defineConfig({
   retries: 0,
   // The first tests start cold while the other suites run. Each check keeps its own limit of 5 s.
   timeout: 60_000,
-  reporter: 'list',
+  // On GitHub each failure also becomes an annotation, which can be read without the job's log.
+  reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: { baseURL: testWebUrl },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

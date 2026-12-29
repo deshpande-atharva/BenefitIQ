@@ -116,6 +116,18 @@ const choicesIn = (form: HTMLFormElement): Choices => {
   );
 };
 
+/** What the selectors of the tables show, where a person has chosen something. */
+const shownIn = (tables: HTMLElement): Partial<Record<'show' | 'first' | 'second', string>> =>
+  Object.fromEntries(
+    (['show', 'first', 'second'] as const).flatMap((name) => {
+      const select = tables.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
+      const initial = [...(select?.options ?? [])].find((option) => option.defaultSelected);
+      return select && select.value !== (initial ?? select.options[0])?.value
+        ? [[name, select.value]]
+        : [];
+    }),
+  );
+
 export function Workspace({
   served,
   asked,
@@ -136,13 +148,13 @@ export function Workspace({
     window.history.replaceState(null, '', `/compare?${choicesQuery(next, nextShown)}`);
   };
 
-  const recalculate = async (next: Choices) => {
+  const recalculate = async (next: Choices, nextShown = shown) => {
     latest.current += 1;
     const id = latest.current;
     const isLatest = () => latest.current === id;
     setChoices(next);
     setStanding('calculating');
-    remember(next, shown);
+    remember(next, nextShown);
     try {
       const calculated = await calculate(id, next);
       if (!isLatest()) return;
@@ -175,10 +187,14 @@ export function Workspace({
 
   // A person can change a field before the script runs, and a browser can restore one.
   const form = useRef<HTMLFormElement>(null);
+  const tables = useRef<HTMLDivElement>(null);
   const catchUp = useEffectEvent(() => {
-    if (!form.current) return;
-    const present = choicesIn(form.current);
-    if (choicesQuery(present) !== choicesQuery(choices)) void recalculate(present);
+    const nextShown = { ...shown, ...(tables.current ? shownIn(tables.current) : {}) };
+    setShown(nextShown);
+    const present = form.current ? choicesIn(form.current) : choices;
+    if (choicesQuery(present) !== choicesQuery(choices)) void recalculate(present, nextShown);
+    else if (choicesQuery(choices, nextShown) !== choicesQuery(choices, shown))
+      remember(choices, nextShown);
   });
   useEffect(() => {
     catchUp();
@@ -240,13 +256,15 @@ export function Workspace({
         ) : null}
       </p>
       {comparison ? (
-        <ComparisonTables
-          comparison={comparison}
-          choices={choices}
-          shown={shown}
-          onShow={show}
-          busy={standing === 'calculating'}
-        />
+        <div ref={tables}>
+          <ComparisonTables
+            comparison={comparison}
+            choices={choices}
+            shown={shown}
+            onShow={show}
+            busy={standing === 'calculating'}
+          />
+        </div>
       ) : null}
     </>
   );
