@@ -25,6 +25,7 @@
 - Employer tenants with forced row policies, and private employee records that no employer role can read.
 - Access rules declared for every GraphQL operation, query limits, and an append-only audit trail of sign-ins and sign-outs.
 - An account page that shows the signed-in person's employer, role and, for employees, their own private record.
+- Versioned ICHRA terms for each employer. A version is published only when the class rules allow it, and never changes afterwards.
 
 ### Changed
 

@@ -1,5 +1,7 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { sql } from 'kysely';
 import type { RuntimeConfig } from './config.ts';
+import { createPlanData, type PlanData } from './plan-data.ts';
 import { createKysely, createPool } from './pools.ts';
 import {
   resolvePrincipal,
@@ -21,6 +23,13 @@ export {
 } from './config.ts';
 export type * from './identity-tables.ts';
 export {
+  readEmployerRecords,
+  readPublishedPolicy,
+  readWorksites,
+  type PolicyVersion,
+} from './ichra-policies.ts';
+export type { PlanData } from './plan-data.ts';
+export {
   hasTenant,
   type Principal,
   type ScopedDatabase,
@@ -31,6 +40,9 @@ export {
 /** All the API can do with the database. The connection pool itself stays in this package. */
 export interface RuntimeDatabase {
   ping(): Promise<void>;
+  readonly plans: PlanData;
+  /** Runs `fn` and counts the queries that it causes, without BEGIN and COMMIT. */
+  counted<T>(fn: () => Promise<T>): Promise<{ readonly result: T; readonly queries: number }>;
   resolvePrincipal(identity: TokenIdentity): Promise<Principal | null>;
   withPrincipal<T>(principal: Principal, fn: (trx: ScopedDatabase) => Promise<T>): Promise<T>;
   withTenant<T>(principal: TenantPrincipal, fn: (trx: ScopedDatabase) => Promise<T>): Promise<T>;
@@ -51,8 +63,17 @@ export function openRuntimeDatabase(
   });
   // Without a listener, losing an idle connection would crash the process.
   pool.on('error', options.onIdleError);
-  const db = createKysely(pool);
+  const counters = new AsyncLocalStorage<{ queries: number }>();
+  const db = createKysely(pool, () => {
+    const counter = counters.getStore();
+    if (counter) counter.queries += 1;
+  });
   return {
+    plans: createPlanData(db),
+    counted: (fn) => {
+      const counter = { queries: 0 };
+      return counters.run(counter, async () => ({ result: await fn(), queries: counter.queries }));
+    },
     ping: async () => {
       await sql`SELECT 1`.execute(db);
     },

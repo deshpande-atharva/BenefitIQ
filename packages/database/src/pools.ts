@@ -2,9 +2,10 @@ import { Kysely, PostgresDialect } from 'kysely';
 import { Pool, TypeOverrides, types, type PoolConfig } from 'pg';
 import type { ImporterConfig, MigrationConfig, RuntimeConfig } from './config.ts';
 import type { IdentityTables } from './identity-tables.ts';
+import type { PolicyTables } from './policy-tables.ts';
 import type { PublishedViews } from './published-views.ts';
 
-export interface Database extends PublishedViews, IdentityTables {
+export interface Database extends PublishedViews, IdentityTables, PolicyTables {
   'app.schema_info': { key: string; value: string };
 }
 
@@ -52,5 +53,8 @@ export const createRuntimePool = (config: RuntimeConfig): Pool =>
     max: 2,
   });
 
-export const createKysely = (pool: Pool): Kysely<Database> =>
-  new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
+export const createKysely = (pool: Pool, onQuery?: () => void): Kysely<Database> =>
+  new Kysely<Database>({
+    dialect: new PostgresDialect({ pool }),
+    ...(onQuery ? { log: onQuery } : {}),
+  });

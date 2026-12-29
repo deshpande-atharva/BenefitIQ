@@ -10,7 +10,7 @@ export interface Since<T> {
 }
 
 /** Written as JSON text and read back parsed. Amounts are integer cents as text. */
-type Json<T> = ColumnType<T, string, string>;
+export type Json<T> = ColumnType<T, string, string>;
 
 export interface EmploymentStatus {
   readonly fullTime: boolean;

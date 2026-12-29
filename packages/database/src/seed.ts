@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { exampleWorkforce } from '@benefitiq/rules/fixtures';
+import { examplePolicies, exampleWorkforce } from '@benefitiq/rules/fixtures';
 import { sql, type Kysely, type Transaction } from 'kysely';
+import { insertPolicyDraft, publishPolicy, type PolicyTerms } from './ichra-policies.ts';
 import type { TenantRole } from './identity-tables.ts';
 import type { Database } from './pools.ts';
 
@@ -31,9 +32,26 @@ export interface SeedTenant {
   readonly users: readonly SeedUser[];
   readonly employees: readonly (Employee & { readonly recordId: string })[];
   readonly worksites: Workforce['worksites'];
+  readonly policy: PolicyTerms & { readonly id: string };
 }
 
 const linked = [12, 13, 14];
+
+function termsOf(workforce: Workforce): PolicyTerms {
+  const [policy] = examplePolicies;
+  if (!policy) throw new Error('There is no example policy');
+  const { planYearStartsOn, precedingYearFullTimeEquivalents, employeesExpected } = workforce;
+  return {
+    policy,
+    lookBack: 'LOOK_BACK_MONTH',
+    terms: {
+      planYearStartsOn,
+      precedingYearFullTimeEquivalents,
+      employeesExpected,
+      povertyGuideline: workforce.povertyGuideline,
+    },
+  };
+}
 
 function tenant(key: string, name: string, order: number, workforce: Workforce): SeedTenant {
   const title = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
@@ -61,6 +79,7 @@ function tenant(key: string, name: string, order: number, workforce: Workforce):
     name,
     employees,
     worksites: workforce.worksites,
+    policy: { id: idFor(`${key} policy 2027`), ...termsOf(workforce) },
     users: [
       user(1, 'admin', 'administrator', 'EMPLOYER_ADMIN'),
       user(2, 'approver', 'approver', 'EMPLOYER_APPROVER'),
@@ -192,6 +211,33 @@ async function insertEmployee(
     .execute();
 }
 
+/** Publishes the tenant's policy as its approver. An employer role's context is already set. */
+async function seedPolicy(trx: Transaction<Database>, item: SeedTenant): Promise<boolean> {
+  const { id, ...terms } = item.policy;
+  const present = await trx
+    .selectFrom('app.ichra_policy_version')
+    .select('id')
+    .where('id', '=', id)
+    .executeTakeFirst();
+  if (present) return false;
+  await trx
+    .insertInto('app.worksite')
+    .values(
+      item.worksites.map((site) => ({
+        tenant_id: item.id,
+        name: site.name,
+        county_fips: site.countyFips,
+        zip_code: site.zipCode ?? '',
+        rating_area: site.ratingArea,
+      })),
+    )
+    .execute();
+  await insertPolicyDraft(trx, item.id, id, terms);
+  const approver = item.users.find(({ role }) => role === 'EMPLOYER_APPROVER');
+  await publishPolicy(trx, id, approver?.id ?? '');
+  return true;
+}
+
 /** Adds what is missing. Records that are complete stay as they are, with any edit made since. */
 async function seedTenant(trx: Transaction<Database>, issuer: string, item: SeedTenant) {
   // Row policies bind the owner too, so each tenant is written in its own context.
@@ -230,7 +276,7 @@ async function seedTenant(trx: Transaction<Database>, issuer: string, item: Seed
         .where('id', '=', employee.recordId)
         .execute();
   }
-  return { added: !existing, changed };
+  return { added: !existing, changed: (await seedPolicy(trx, item)) || changed };
 }
 
 /** Stores the synthetic tenants as the owner role and names those that were added or completed. */

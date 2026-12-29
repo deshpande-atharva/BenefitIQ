@@ -107,6 +107,13 @@ const employee = userOf(prairie, 3);
 const colleague = userOf(prairie, 4);
 const outsider = userOf(harbor, 0);
 
+const policyTables = [
+  'worksite',
+  'ichra_policy_version',
+  'ichra_policy_class',
+  'ichra_policy_allowance',
+  'ichra_policy_individual_amount',
+];
 const tables = [
   'tenant',
   'app_user',
@@ -115,6 +122,7 @@ const tables = [
   'employee',
   'employee_private',
   'audit_event',
+  ...policyTables,
 ];
 
 const audit = `INSERT INTO app.audit_event
@@ -163,11 +171,13 @@ describe('row security', () => {
           AND privilege_type NOT IN ('SELECT') AND grantee || table_name <> 'benefitiq_websession'
         ORDER BY 1`,
     );
-    expect(columns.rows.map((row: { grant: string }) => row.grant)).toEqual(
-      ['action', 'actor_user_id', 'entity_id', 'entity_type', 'request_id', 'tenant_id'].map(
+    expect(columns.rows.map((row: { grant: string }) => row.grant)).toEqual([
+      ...['action', 'actor_user_id', 'entity_id', 'entity_type', 'request_id', 'tenant_id'].map(
         (column) => `benefitiq_app INSERT audit_event.${column}`,
       ),
-    );
+      'benefitiq_app UPDATE employee_private.household_income',
+      'benefitiq_app UPDATE employee_private.household_members',
+    ]);
   });
 });
 
@@ -545,6 +555,11 @@ it('moves birth dates out of older private records and completes them from the s
     await migrateToLatest(older, '0007_sessions');
     const own = prairie.employees.find(({ recordId }) => recordId === employee.employeeId);
     const unlinked = prairie.employees[0];
+    const sites = (record: typeof own) =>
+      record?.worksite.map(({ from, value }) => {
+        const site = prairie.worksites.find(({ id }) => id === value);
+        return { from, value: site ? { name: site.name, countyFips: site.countyFips } : null };
+      });
     await older.transaction().execute(async (trx) => {
       await setContext(employee.id).execute(trx);
       await sql`INSERT INTO app.tenant (id, name) VALUES (${prairie.id}, ${prairie.name})`.execute(
@@ -561,12 +576,13 @@ it('moves birth dates out of older private records and completes them from the s
         );
       }
       await setContext(employee.id).execute(trx);
-      for (const [id, user] of [
-        [own?.recordId, employee.id],
-        [unlinked?.recordId, null],
-      ])
-        await sql`INSERT INTO app.employee VALUES (${prairie.id}, ${id}, ${user}, 'Old (Synthetic)',
-          '{part-time}', '[]', '[]', 'HOURLY', '[]', '{}')`.execute(trx);
+      for (const [record, user] of [
+        [own, employee.id],
+        [unlinked, null],
+      ] as const)
+        await sql`INSERT INTO app.employee VALUES (${prairie.id}, ${record?.recordId}, ${user},
+          'Old (Synthetic)', '{part-time}', ${JSON.stringify(record?.employment)}, ${JSON.stringify(sites(record))}, 'HOURLY',
+          '[]', '{"cents": "100", "monthsEmployed": 12, "status": "PROJECTED"}')`.execute(trx);
       const member = { relationship: 'SELF', dateOfBirth: own?.dateOfBirth, usesTobacco: true };
       const child = { relationship: 'CHILD', dateOfBirth: '2015-01-01', usesTobacco: false };
       await sql`INSERT INTO app.employee_private VALUES (${prairie.id}, ${own?.recordId}, '[]',

@@ -59,6 +59,7 @@ describe('PostgreSQL environment', () => {
       '0006_identity_and_tenancy',
       '0007_sessions',
       '0008_employer_records',
+      '0009_ichra_policies',
     ];
     expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');

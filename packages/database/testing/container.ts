@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
+export { inventedCounties, loadInventedPlans } from './invented-plans.ts';
+
 const dockerDir = new URL('../../../docker/', import.meta.url);
 const initScripts = ['01-roles.sh', '02-plan-roles.sh', '03-web-role.sh'];
 

@@ -1,6 +1,6 @@
 # Security model
 
-This describes who can reach what, and what enforces it. The decisions behind it are in [ADR-0015](adr/0015-sign-in-and-sessions.md), [ADR-0016](adr/0016-tenancy-and-privacy-boundary.md) and [ADR-0017](adr/0017-graphql-authorization.md). Every person and employer in the system is synthetic.
+This describes who can reach what, and what enforces it. The decisions behind it are in [ADR-0015](adr/0015-sign-in-and-sessions.md), [ADR-0016](adr/0016-tenancy-and-privacy-boundary.md), [ADR-0017](adr/0017-graphql-authorization.md) and [ADR-0018](adr/0018-policy-versions.md). Every person and employer in the system is synthetic.
 
 ## Trust boundaries
 
@@ -56,8 +56,11 @@ sequenceDiagram
 | Fields in the next table                                            | Yes                          | Their own    | No              | No            |
 | Household income, dependents with dates of birth, residence history | **No**                       | Their own    | No              | No            |
 | Result of the employee premium tax credit test                      | **No**                       | Their own    | No              | No            |
+| Published ICHRA terms and worksites                                 | Yes                          | Yes          | Yes             | No            |
+| Draft ICHRA terms                                                   | Yes                          | No           | No              | No            |
+| An amount promised to one employee                                  | Yes                          | Their own    | No              | No            |
 
-The database enforces the first two rows. An employer administrator who could run any SQL as the API's role would still read no household data.
+The database enforces every row but the third, which the API's schema enforces: no type that an employer can reach has a field for it, and a test walks those types. An employer administrator who could run any SQL as the API's role would still read no household data.
 
 ### Why an employer may see each field
 
@@ -81,28 +84,34 @@ Employers may see whether coverage was substantiated and how much was reimbursed
 
 Every table below has row-level security enabled and forced. Without context, each returns no rows and rejects writes.
 
-| Table                  | A row is visible when                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `app.tenant`           | It is the current tenant                                                                               |
-| `app.app_user`         | It is the current user, or matches the issuer and subject of the verified token                        |
-| `app.membership`       | It is in the current tenant, or belongs to the current user                                            |
-| `app.platform_role`    | It belongs to the current user                                                                         |
-| `app.employee`         | It is in the current tenant, **and** it is linked to the current user or the user has an employer role |
-| `app.employee_private` | It is in the current tenant, **and** its employee is linked to the current user                        |
-| `app.audit_event`      | It is in the current tenant. A new row must also name the current user as its actor.                   |
+| Table                                              | A row is visible when                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `app.tenant`                                       | It is the current tenant                                                                               |
+| `app.app_user`                                     | It is the current user, or matches the issuer and subject of the verified token                        |
+| `app.membership`                                   | It is in the current tenant, or belongs to the current user                                            |
+| `app.platform_role`                                | It belongs to the current user                                                                         |
+| `app.employee`                                     | It is in the current tenant, **and** it is linked to the current user or the user has an employer role |
+| `app.employee_private`                             | It is in the current tenant, **and** its employee is linked to the current user                        |
+| `app.audit_event`                                  | It is in the current tenant. A new row must also name the current user as its actor.                   |
+| `app.worksite`                                     | It is in the current tenant                                                                            |
+| `app.ichra_policy_version`                         | It is in the current tenant, **and** it is published or the user has an employer role                  |
+| `app.ichra_policy_class`, `ichra_policy_allowance` | Its policy version is visible                                                                          |
+| `app.ichra_policy_individual_amount`               | Its policy version **and** its employee are visible                                                    |
 
 Foreign keys between tenant tables include the tenant, so a row cannot refer to another tenant's row. A user has at most one membership, because `user_id` is the key of that table.
 
 ## Grants
 
-| Object                                                                                  | `benefitiq_app`                              | `benefitiq_web`                                   | `benefitiq_importer`                       |
-| --------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
-| `app.schema_info`                                                                       | SELECT                                       | None                                              | None                                       |
-| `app.tenant`, `app_user`, `membership`, `platform_role`, `employee`, `employee_private` | SELECT                                       | None                                              | None                                       |
-| `app.audit_event`                                                                       | SELECT; INSERT except `id` and `occurred_at` | None                                              | None                                       |
-| `auth.session`                                                                          | None                                         | SELECT, INSERT, DELETE; UPDATE of `sealed_tokens` | None                                       |
-| `plan.published_*` views                                                                | SELECT                                       | None                                              | None                                       |
-| `plan` tables                                                                           | None                                         | None                                              | SELECT and INSERT; UPDATE of status fields |
+| Object                                                              | `benefitiq_app`                                              | `benefitiq_web`                                   | `benefitiq_importer`                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------ |
+| `app.schema_info`                                                   | SELECT                                                       | None                                              | None                                       |
+| `app.worksite` and the four `app.ichra_policy_*` tables             | SELECT                                                       | None                                              | None                                       |
+| `app.employee_private`                                              | SELECT; UPDATE of `household_income` and `household_members` | None                                              | None                                       |
+| `app.tenant`, `app_user`, `membership`, `platform_role`, `employee` | SELECT                                                       | None                                              | None                                       |
+| `app.audit_event`                                                   | SELECT; INSERT except `id` and `occurred_at`                 | None                                              | None                                       |
+| `auth.session`                                                      | None                                                         | SELECT, INSERT, DELETE; UPDATE of `sealed_tokens` | None                                       |
+| `plan.published_*` views                                            | SELECT                                                       | None                                              | None                                       |
+| `plan` tables                                                       | None                                                         | None                                              | SELECT and INSERT; UPDATE of status fields |
 
 No role has `SUPERUSER` or `BYPASSRLS`, and only `benefitiq_owner` can create objects. There are no default privileges. The API's role cannot read sessions, and the web app's role cannot read people.
 
