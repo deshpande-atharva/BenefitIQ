@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { seedTenants, unassignedUser } from '@benefitiq/database/seed';
 import { testPassword, testWebUrl } from '@benefitiq/test-support';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { signIn, tabTo, violations } from './people';
 
 const roleNames = {
   EMPLOYER_ADMIN: 'Plan sponsor administrator',
@@ -17,17 +17,6 @@ const people = seedTenants.flatMap((tenant) =>
     return { tenant, role, user };
   }),
 );
-
-async function signIn(page: Page, username: string) {
-  await page.goto('/account');
-  await page.getByRole('button', { name: 'Continue to sign in' }).click();
-  await page.getByLabel(/username|email/i).fill(username);
-  await page.getByRole('textbox', { name: 'Password' }).fill(testPassword);
-  await page.getByRole('button', { name: 'Sign In' }).click();
-  await page.waitForURL('**/account');
-}
-
-const violations = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations;
 
 for (const { tenant, role, user } of people)
   test(`${user.displayName} sees their own employer and role, and signs out`, async ({
@@ -125,38 +114,21 @@ test('an ended session asks for a new sign-in and keeps the destination', async 
 
 test('the whole sign-in works with the keyboard alone', async ({ page }) => {
   const user = seedTenants[0].users[0];
-  const tabTo = async (name: RegExp) => {
-    for (let presses = 0; presses < 20; presses += 1) {
-      await page.keyboard.press('Tab');
-      const label = await page.evaluate(() => {
-        const at = document.activeElement;
-        const labels = at instanceof HTMLInputElement ? [...(at.labels ?? [])] : [];
-        return (
-          labels
-            .map((item) => item.textContent)
-            .join(' ')
-            .trim() || (at?.textContent ?? '').trim()
-        );
-      });
-      if (name.test(label)) return;
-    }
-    throw new Error(`Tab never reached ${String(name)}`);
-  };
   await page.goto('/');
-  await tabTo(/^Go to your account$/);
+  await tabTo(page, /^Go to your account$/);
   await page.keyboard.press('Enter');
   await page.waitForURL('**/sign-in**');
-  await tabTo(/^Continue to sign in$/);
+  await tabTo(page, /^Continue to sign in$/);
   await page.keyboard.press('Enter');
   await page.waitForURL('**/realms/**');
   // The provider puts the focus in the first field.
   await expect(page.getByLabel(/username|email/i)).toBeFocused();
   await page.keyboard.type(user?.username ?? '');
-  await tabTo(/^Password/);
+  await tabTo(page, /^Password/);
   await page.keyboard.type(testPassword);
   await page.keyboard.press('Enter');
   await page.waitForURL('**/account');
-  await tabTo(/^Sign out$/);
+  await tabTo(page, /^Sign out$/);
   await page.keyboard.press('Enter');
   await page.waitForURL(`${testWebUrl}/`);
 });
