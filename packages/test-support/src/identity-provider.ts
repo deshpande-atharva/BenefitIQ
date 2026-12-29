@@ -55,6 +55,7 @@ export async function startIdentityProvider(): Promise<IdentityProvider> {
     .withStartupTimeout(240_000)
     .start();
   const url = `http://127.0.0.1:${String(container.getMappedPort(8080))}`;
+  await warmUp(url);
   return {
     url,
     issuer: issuerOf(url),
@@ -62,6 +63,34 @@ export async function startIdentityProvider(): Promise<IdentityProvider> {
       await container.stop();
     },
   };
+}
+
+/**
+ * The first requests after a start can take many seconds, longer than the web app waits for a
+ * provider. Suites begin once the pages that a sign-in uses answer promptly.
+ */
+async function warmUp(url: string): Promise<void> {
+  const issuer = issuerOf(url);
+  const authorization = `${issuer}/protocol/openid-connect/auth?${new URLSearchParams({
+    client_id: testClient.id,
+    redirect_uri: `${testWebUrl}/auth/callback`,
+    response_type: 'code',
+    scope: 'openid',
+    code_challenge: 'A'.repeat(43),
+    code_challenge_method: 'S256',
+  }).toString()}`;
+  const pages = [`${issuer}/.well-known/openid-configuration`, keysOf(issuer), authorization];
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    const startedAt = Date.now();
+    for (const page of pages) {
+      const response = await fetch(page, { redirect: 'manual' });
+      await response.text();
+      if (!response.ok) throw new Error(`The provider answered ${String(response.status)}`);
+    }
+    if (Date.now() - startedAt < 1_000) return;
+    if (Date.now() > deadline) throw new Error('The provider stayed slow for two minutes');
+  }
 }
 
 async function administer(url: string, path: string, method: string, body?: unknown) {
@@ -93,6 +122,13 @@ export async function createRealm(url: string, name: string): Promise<string> {
 
 export async function removeRealm(url: string, name: string): Promise<void> {
   await administer(url, `/${name}`, 'DELETE');
+}
+
+/** Ends a session at the provider, as an administrator or another application could. */
+export async function endProviderSession(url: string, accessToken: string): Promise<void> {
+  const payload = Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString();
+  const { sid } = JSON.parse(payload) as { sid: string };
+  await administer(url, `/benefitiq/sessions/${sid}`, 'DELETE');
 }
 
 /** Makes the realm sign with a new key. The old key stays published. */
