@@ -2,6 +2,7 @@ export * from './affordability/index.ts';
 export { assumptions, type Assumption, type AssumptionId } from './assumptions.ts';
 export { canonicalize } from './canonical.ts';
 export * from './compare.ts';
+export { parseDate, type CalendarDate } from './dates.ts';
 export * from './eligibility.ts';
 export { fromExactJson, toExactJson } from './exact-json.ts';
 export {
@@ -35,4 +36,5 @@ export {
 } from './services.ts';
 export type { AccumulatorState, CoverageStatus, Line, LineResult, Simulation } from './simulate.ts';
 export type * from './types.ts';
+export { validateHousehold } from './validate.ts';
 export type { Exclusion, ExclusionId, WorstCase } from './worst-case.ts';

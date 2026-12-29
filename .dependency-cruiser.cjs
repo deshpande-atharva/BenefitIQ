@@ -46,8 +46,14 @@ module.exports = {
       name: 'rules-stay-pure',
       comment: 'Rules run in the browser and on the server, so they reach only domain code.',
       severity: 'error',
+      from: { path: '^packages/rules/(src|hash|present)/' },
+      to: { pathNot: '^packages/(rules/(src|present)|domain/src)/' },
+    },
+    {
+      name: 'engine-does-not-present',
+      severity: 'error',
       from: { path: '^packages/rules/(src|hash)/' },
-      to: { pathNot: '^packages/(rules/src|domain/src)/' },
+      to: { path: '^packages/rules/present/' },
     },
     {
       name: 'test-support-only-in-tests',
@@ -57,15 +63,21 @@ module.exports = {
     },
     {
       name: 'no-circular',
+      comment:
+        'The generated resolver types name the row types of their resolvers, which use the generated types. These imports are types only and disappear at run time.',
       severity: 'error',
       from: {},
-      to: { circular: true },
+      to: {
+        circular: true,
+        viaOnly: { pathNot: '^apps/api/src/graphql/generated\\.ts$' },
+      },
     },
     {
       name: 'not-to-unresolvable',
+      comment: 'The exception holds types only, so it has no file to run.',
       severity: 'error',
       from: {},
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: '^@graphql-typed-document-node/core$' },
     },
   ],
   options: {

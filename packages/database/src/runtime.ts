@@ -26,6 +26,7 @@ export {
   readEmployerRecords,
   readPublishedPolicy,
   readWorksites,
+  toEmployerRecord,
   type PolicyVersion,
 } from './ichra-policies.ts';
 export type { PlanData } from './plan-data.ts';

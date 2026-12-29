@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": [".", "../hash", "../fixtures"]
+  "include": [".", "../hash", "../present", "../fixtures"]
 }
