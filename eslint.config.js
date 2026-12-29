@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/.stryker-tmp/**',
       '**/next-env.d.ts',
+      'apps/api/src/graphql/generated.ts',
+      'apps/web/graphql/generated/**',
     ],
   },
   js.configs.recommended,
@@ -77,6 +79,10 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ['tools/**/*.js'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
   },
   {
     files: ['**/*.cjs'],

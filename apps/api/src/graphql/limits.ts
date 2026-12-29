@@ -20,6 +20,8 @@ export interface QueryLimits {
 }
 
 export const queryLimits: QueryLimits = { depth: 6, cost: 1_500, listSize: 10 };
+/** For the listed operations of the web app, whose text a caller cannot change. */
+export const trustedQueryLimits: QueryLimits = { depth: 8, cost: 12_000, listSize: 10 };
 
 interface Measure {
   readonly depth: number;

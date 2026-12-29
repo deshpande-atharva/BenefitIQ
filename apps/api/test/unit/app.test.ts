@@ -33,6 +33,7 @@ async function start(nodeEnv: RuntimeConfig['NODE_ENV']) {
             : new InvalidTokenError('ERR_TEST'),
         ),
       api: createApiSchema({ name: 'benefitiq-api', version: '1.2.3' }),
+      operations: { trusted: new Map(), allowOthers: true },
     }),
   );
   cleanups.push(close, () => database.close());

@@ -1,0 +1,452 @@
+extend type Query {
+  "What the published ICHRA terms offer the employee, as of the first month it covers in the year."
+  myOffer(planYear: Int!): MyOffer! @access(allow: SELF)
+  "The premium tax credit test for one month. It uses household income, so only the employee sees it."
+  myAffordability(month: Date!): MyAffordability! @access(allow: SELF)
+  "Scenarios and price multipliers that a comparison can use."
+  comparisonOptions: ComparisonOptions! @access(allow: SELF)
+  "Plans in order of cost within each scenario. There is no order across scenarios."
+  myComparison(input: MyComparisonInput!): MyComparison! @access(allow: SELF)
+  "Whether two plans change places between scenarios."
+  myReversal(input: MyComparisonInput!, first: ID!, second: ID!): Reversal @access(allow: SELF)
+  "One plan in one scenario, service by service. Null when the county has no such plan."
+  myPlanDetail(variantId: ID!, input: MyPlanDetailInput!): MyPlanDetail @access(allow: SELF)
+  "What a plan the employee names would cost after the allowance. It determines nothing."
+  myNetCost(input: MyNetCostInput!): MyNetCost! @access(allow: SELF)
+  "Everything the browser needs to calculate the same comparison itself."
+  myComparisonData(month: Date!): MyComparisonData! @access(allow: SELF)
+}
+
+extend type Mutation {
+  "Changes the employee's own household from a month on, and recalculates."
+  updateMyHousehold(input: MyHouseholdInput!): MyHouseholdUpdate! @access(allow: SELF)
+}
+
+enum OfferState {
+  OFFERED
+  "The employee's class is not offered the ICHRA."
+  NOT_OFFERED
+  "The employer has published no terms for the plan year."
+  NO_PUBLISHED_POLICY
+  "No class of the terms fits the employee's record."
+  NO_CLASS
+}
+
+type MyOffer {
+  state: OfferState!
+  className: String
+  "The first month in the plan year that the offer covers."
+  startsOn: Date
+  "For the employee alone."
+  selfOnlyMonthly: Cents
+  "For the employee with the dependents on the employer's record."
+  householdMonthly: Cents
+  "Fixed for the plan year on the first day the offer covers."
+  age: Int
+  "On the employer's record. The employee's own household may differ."
+  dependentCount: Int
+  policy: PolicyStamp
+}
+
+"The three tests are separate results. This one is about the employee's premium tax credit."
+type MyAffordability {
+  testType: String!
+  label: String!
+  state: ResultState!
+  gaps: [Gap!]!
+  affordable: Boolean
+  "The lowest-cost silver premium for the employee alone, where the employee lives."
+  lcspMonthly: Cents
+  allowanceMonthly: Cents
+  requiredContributionMonthly: Cents
+  "The largest contribution that would still be affordable."
+  highestAffordableMonthly: Cents
+  consequence: Consequence
+  premiumTaxCredit: Amount!
+  assumptions: [Assumption!]!
+  stamp: EmployeeTestStamp
+}
+
+type Consequence {
+  id: String!
+  statement: String!
+  source: String!
+}
+
+type EmployeeTestStamp {
+  engineVersion: String!
+  parameterVersion: String!
+  planYearStartsOn: Date!
+  effectiveFrom: Date!
+  effectiveTo: Date!
+  "Null when no premium was found."
+  lcsp: DerivedPremiumStamp
+  percentage: PercentageStamp
+  location: LocationStamp!
+  age: AgeStamp!
+  incomeMeasure: String!
+  safeHarbor: String!
+  source: String!
+  policy: PolicyStamp!
+}
+
+type DerivedPremiumStamp {
+  label: String!
+  datasetVersionId: String!
+  planYear: Int!
+  planId: String!
+}
+
+type ComparisonOptions {
+  scenarios: [Scenario!]!
+  "Fractions such as 3/2. Each scales every price assumption."
+  multipliers: [String!]!
+}
+
+type Scenario {
+  id: ID!
+  version: Int!
+  title: String!
+  label: String!
+  source: String!
+}
+
+enum OfferDecision {
+  ACCEPTED
+  OPTED_OUT
+}
+
+"A plan variation that an Exchange determined for the household."
+enum PlanVariation {
+  SILVER_73
+  SILVER_87
+  SILVER_94
+  ZERO_COST_SHARING
+  LIMITED_COST_SHARING
+}
+
+"Choices only. The household, the allowance and the eligibility come from the server's records."
+input MyComparisonInput {
+  month: Date!
+  scenarioIds: [ID!]!
+  multiplier: String! = "1/1"
+  decision: OfferDecision! = ACCEPTED
+  variation: PlanVariation
+}
+
+input MyPlanDetailInput {
+  month: Date!
+  scenarioId: ID!
+  multiplier: String! = "1/1"
+  decision: OfferDecision! = ACCEPTED
+  variation: PlanVariation
+}
+
+input MyNetCostInput {
+  variantId: ID!
+  month: Date!
+  decision: OfferDecision! = ACCEPTED
+  variation: PlanVariation
+}
+
+enum PremiumBasis {
+  AFTER_ALLOWANCE
+  WITHOUT_ALLOWANCE
+  "A premium tax credit may apply. Its amount is not estimated, so it is left out."
+  WITHOUT_ALLOWANCE_BEFORE_ANY_TAX_CREDIT
+}
+
+type MyComparison {
+  "Unknown when there is no offer or no plan data. The lists are then empty."
+  state: ResultState!
+  gaps: [Gap!]!
+  "SHA-256 of the canonical engine result. The browser compares its own with it."
+  resultHash: String
+  premiumBasis: PremiumBasis
+  "Every compared plan by name, with its worst case."
+  plans: [ComparedPlan!]!
+  scenarios: [ScenarioRanking!]!
+  "Plans the household may not be shown."
+  excluded: [ExcludedPlan!]!
+  "How many pairs of plans change places between the scenarios."
+  reversalCount: Int!
+  policy: PolicyStamp
+}
+
+type Plan {
+  variantId: ID!
+  planId: String!
+  issuerId: String!
+  name: String!
+  metalLevel: String!
+  variation: String!
+}
+
+type ComparedPlan {
+  variantId: ID!
+  planId: String!
+  issuerId: String!
+  name: String!
+  metalLevel: String!
+  variation: String!
+  worstCase: WorstCase!
+}
+
+"Net premiums plus the in-network out-of-pocket maximum. It is not a cap on spending."
+type WorstCase {
+  bound: Amount!
+  netPremium: Amount!
+  outOfPocketMaximum: Amount!
+  limitBasis: LimitBasis!
+  "Costs that the amount leaves out."
+  exclusions: [WorstCaseExclusion!]!
+}
+
+enum LimitBasis {
+  INDIVIDUAL
+  FAMILY_PER_GROUP
+}
+
+type WorstCaseExclusion {
+  id: String!
+  statement: String!
+  "Benefits of the plan that it concerns, if it names any."
+  benefits: [String!]!
+}
+
+"The order holds for this scenario only."
+type ScenarioRanking {
+  scenario: Scenario!
+  ranked: [RankedPlan!]!
+  "Plans without a complete total."
+  unranked: [UnrankedPlan!]!
+  assumptions: [Assumption!]!
+  stamp: ResultStamp!
+}
+
+type RankedPlan {
+  variantId: ID!
+  "Plans with equal totals share a rank."
+  rank: Int!
+  totalCents: Cents!
+}
+
+type UnrankedPlan {
+  variantId: ID!
+  state: ResultState!
+  gaps: [Gap!]!
+}
+
+type ExcludedPlan {
+  variantId: ID!
+  planId: String!
+  issuerId: String!
+  name: String!
+  metalLevel: String!
+  variation: String!
+  reason: String!
+  statement: String!
+  source: String!
+}
+
+type Exclusion {
+  reason: String!
+  statement: String!
+  source: String!
+}
+
+type ResultStamp {
+  engineVersion: String!
+  datasetVersionId: String!
+  planYear: Int!
+  parameterVersion: String!
+  mappingVersion: String!
+  scenarioId: String!
+  scenarioVersion: Int!
+  allowedAmountMultiplier: String!
+}
+
+type Reversal {
+  first: ID!
+  second: ID!
+  reverses: Boolean!
+  firstCostsLessIn: [ID!]!
+  secondCostsLessIn: [ID!]!
+  "The two cost the same, or one of them has no complete total."
+  notOrderedIn: [ID!]!
+}
+
+type MyPlanDetail {
+  state: ResultState!
+  gaps: [Gap!]!
+  resultHash: String
+  premiumBasis: PremiumBasis
+  plan: Plan!
+  scenario: Scenario!
+  "Set when the household may not be shown the plan. There is then no evaluation."
+  excluded: Exclusion
+  evaluation: PlanEvaluation
+  policy: PolicyStamp
+}
+
+type PlanEvaluation {
+  premium: PlanPremium!
+  lines: [ServiceLine!]!
+  allowedCents: Cents!
+  planPayment: Amount!
+  deductible: Amount!
+  copay: Amount!
+  coinsurance: Amount!
+  qualifyingCostSharing: Amount!
+  nonQualifyingCostSharing: Amount!
+  nonCoveredSpending: Amount!
+  totalHouseholdExpenditure: Amount!
+  worstCase: WorstCase
+  assumptions: [Assumption!]!
+  stamp: ResultStamp!
+}
+
+type PlanPremium {
+  "From the first month of coverage to December."
+  months: Int
+  grossMonthly: Amount!
+  allowanceUsedMonthly: Amount!
+  netMonthly: Amount!
+  netAnnual: Amount!
+}
+
+enum CoverageStatus {
+  COVERED
+  NOT_COVERED
+  QUANTITY_LIMIT_EXCEEDED
+  UNKNOWN
+}
+
+type ServiceLine {
+  id: ID!
+  service: String!
+  "The benefit in the plan files whose terms were used."
+  benefit: String
+  units: Int!
+  unit: String!
+  "An assumption about the price, and not a price of any provider."
+  allowedCents: Cents!
+  allowedAmountIsAssumed: Boolean!
+  allowedAmountSource: String!
+  coverage: CoverageStatus!
+  deductible: Amount!
+  copay: Amount!
+  coinsurance: Amount!
+  planPayment: Amount!
+  "Counts toward the in-network out-of-pocket maximum."
+  qualifying: Amount!
+  nonQualifying: Amount!
+  nonCovered: Amount!
+  "The plan filed text about this benefit that BenefitIQ does not read."
+  hasUnreadExplanation: Boolean!
+  "The deductible and the out-of-pocket maximum after the service."
+  accumulators: [Accumulator!]!
+}
+
+enum LimitType {
+  DEDUCTIBLE
+  MOOP
+}
+
+enum BenefitScope {
+  MEDICAL
+  DRUG
+  COMBINED
+}
+
+enum AccumulatorOwner {
+  MEMBER
+  FAMILY
+}
+
+type Accumulator {
+  limitType: LimitType!
+  scope: BenefitScope!
+  owner: AccumulatorOwner!
+  limitCents: Cents!
+  "Differs from the next field after a service whose cost is not known."
+  atLeastCents: Cents!
+  atMostCents: Cents!
+}
+
+"The third test. It is an illustration and says nothing about affordability."
+type MyNetCost {
+  testType: String!
+  label: String!
+  variantId: ID!
+  decision: OfferDecision!
+  grossMonthly: Amount!
+  allowanceUsedMonthly: Amount!
+  netMonthly: Amount!
+  netAnnual: Amount!
+  "Months from the first day of coverage to December."
+  monthsInAnnual: Int
+  assumptions: [Assumption!]!
+  stamp: NetCostStamp
+}
+
+type NetCostStamp {
+  engineVersion: String!
+  parameterVersion: String!
+  planYearStartsOn: Date!
+  effectiveFrom: Date!
+  effectiveTo: Date!
+  datasetVersionId: String
+  dataLabel: String!
+  countyFips: String
+  ratingArea: Int
+  ageOn: Date!
+  lcsp: String!
+  percentage: String!
+  safeHarbor: String!
+  policy: PolicyStamp!
+}
+
+type MyComparisonData {
+  state: ResultState!
+  gaps: [Gap!]!
+  "JSON with exact integers: the county's public plan data and the employee's own inputs."
+  data: String
+}
+
+"Facts from a month on. The dependents replace those of later months too."
+input MyHouseholdInput {
+  "The first day of a month."
+  from: Date!
+  annualIncomeCents: Cents!
+  "Whether the employee uses tobacco."
+  usesTobacco: Boolean!
+  dependents: [DependentInput!]!
+}
+
+input DependentInput {
+  relationship: DependentRelationship!
+  dateOfBirth: Date!
+  usesTobacco: Boolean!
+}
+
+enum DependentRelationship {
+  SPOUSE
+  CHILD
+}
+
+type MyHouseholdUpdate {
+  "False when a problem kept it from being saved. Nothing has then changed."
+  saved: Boolean!
+  problems: [InputProblem!]!
+  private: PrivateRecord!
+  "Recalculated for the month from which the change applies."
+  affordability: MyAffordability!
+  offer: MyOffer!
+}
+
+type InputProblem {
+  "The field, such as dependents.0.dateOfBirth."
+  path: String!
+  message: String!
+}

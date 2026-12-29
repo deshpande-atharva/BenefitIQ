@@ -13,6 +13,9 @@
   },
   "dependencies": {
     "@benefitiq/database": "workspace:*",
+    "@benefitiq/rules": "workspace:*",
+    "@graphql-yoga/plugin-persisted-operations": "4.2.1",
+    "dataloader": "2.2.3",
     "graphql": "17.1.0",
     "graphql-yoga": "6.2.1",
     "jose": "6.3.1",

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RecordSignInDocument, RecordSignOutDocument } from '../graphql/generated/graphql';
 import type { Api } from './api';
 import type { WebConfig } from './config';
 import { readCookie, sessionCookie, signInCookie, writeCookie } from './cookies';
@@ -36,11 +37,6 @@ export interface AuthDependencies {
   readonly api: Api;
   readonly log: (message: string, error: unknown) => void;
 }
-
-const recorded = {
-  signIn: z.object({ recordSignIn: z.boolean() }),
-  signOut: z.object({ recordSignOut: z.boolean() }),
-};
 
 export function createAuth({ config, provider, sessions, api, log }: AuthDependencies) {
   const base = config.WEB_BASE_URL;
@@ -133,7 +129,7 @@ export function createAuth({ config, provider, sessions, api, log }: AuthDepende
       try {
         created = await sessions.create(tokens);
         // The browser gets the session only after the API knows the user and has recorded it.
-        await api(tokens.accessToken, 'mutation { recordSignIn }', recorded.signIn);
+        await api(tokens.accessToken, RecordSignInDocument, {});
         const previous = readCookie(cookies, cookie.name);
         if (previous) await sessions.remove(previous);
       } catch (error) {
@@ -159,7 +155,7 @@ export function createAuth({ config, provider, sessions, api, log }: AuthDepende
         // Recording needs a current token, but a failure must not keep the session alive.
         try {
           const token = await accessToken(id);
-          if (token) await api(token, 'mutation { recordSignOut }', recorded.signOut);
+          if (token) await api(token, RecordSignOutDocument, {});
         } catch (error) {
           log('a sign-out was not recorded', error);
         }

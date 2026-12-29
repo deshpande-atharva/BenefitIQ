@@ -162,6 +162,7 @@ describe('readiness', () => {
         database,
         verifyToken: () => Promise.reject(new Error('not used')),
         api: createApiSchema({ name: 'benefitiq-api', version: '0.0.0' }),
+        operations: { trusted: new Map(), allowOthers: true },
       }),
     );
     try {

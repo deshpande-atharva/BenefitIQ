@@ -1,0 +1,220 @@
+extend type Query {
+  "The ICHRA terms in force for a plan year. Null when none are published."
+  publishedPolicy(planYear: Int!): PublishedPolicy
+    @access(allow: TENANT, roles: [EMPLOYER_ADMIN, EMPLOYER_APPROVER, EMPLOYER_VIEWER])
+  """
+  The safe-harbor test for every employee, for each requested proxy and location. The results stand
+  next to each other and are never combined.
+  """
+  workforceSafeHarbors(
+    month: Date!
+    locationBases: [LocationBasis!]! = [RESIDENCE, PRIMARY_WORKSITE]
+    proxies: [IncomeProxy!]! = [FORM_W2_WAGES, RATE_OF_PAY, FEDERAL_POVERTY_LINE]
+    "Limits the rows. An id that names no employee of the employer gives no row."
+    employeeIds: [ID!]
+  ): WorkforceSafeHarbors!
+    @access(allow: TENANT, roles: [EMPLOYER_ADMIN, EMPLOYER_APPROVER, EMPLOYER_VIEWER])
+  "How many employees of each class meet each safe harbor."
+  classSummary(month: Date!): ClassSummary!
+    @access(allow: TENANT, roles: [EMPLOYER_ADMIN, EMPLOYER_APPROVER, EMPLOYER_VIEWER])
+}
+
+type PublishedPolicy {
+  stamp: PolicyStamp!
+  definitions: EmployeeDefinitions!
+  employeesExpected: Int!
+  "Full-time employees with equivalents in the calendar year before."
+  precedingYearFullTimeEquivalents: Int!
+  lookBack: LookBackBasis!
+  povertyGuidelineYear: Int!
+  classes: [PolicyClass!]!
+  validation: ClassValidation!
+}
+
+enum EmployeeDefinition {
+  SECTION_105H
+  SECTION_4980H
+}
+
+type EmployeeDefinitions {
+  fullTime: EmployeeDefinition!
+  partTime: EmployeeDefinition!
+  seasonal: EmployeeDefinition!
+}
+
+enum LookBackBasis {
+  LOOK_BACK_MONTH
+  CURRENT_MONTH
+}
+
+type PolicyClass {
+  id: ID!
+  name: String!
+  criteria: [ClassCriterion!]!
+  groupPlanOffered: Boolean!
+  ichraOffered: Boolean!
+  "Set when only employees hired from this date are offered the ICHRA."
+  ichraForHiresFrom: Date
+  allowances: [Allowance!]!
+  "How many employees were promised an amount outside the schedule."
+  individualAmounts: Int!
+}
+
+type ClassCriterion {
+  kind: String!
+  description: String!
+  "Null for a criterion that the regulation does not permit."
+  source: String
+}
+
+type Allowance {
+  fromAge: Int!
+  "The amount for this number of dependents, and for more until the next row."
+  dependents: Int!
+  monthlyCents: Cents!
+}
+
+"The class rules, checked against the employees on the first day of the plan year."
+type ClassValidation {
+  state: ResultState!
+  publishable: Boolean!
+  minimumClassSize: Int
+  "Every rule that was checked."
+  rules: [ClassRule!]!
+  violations: [ClassViolation!]!
+  problems: [InputProblem!]!
+  assumptions: [Assumption!]!
+  engineVersion: String!
+}
+
+type ClassRule {
+  id: ID!
+  statement: String!
+  source: String!
+}
+
+type ClassViolation {
+  ruleId: ID!
+  className: String
+  statement: String!
+  source: String!
+  detail: String!
+  employees: [Employee!]!
+}
+
+enum LocationBasis {
+  RESIDENCE
+  "Remote employees with no site to report to use their residence."
+  PRIMARY_WORKSITE
+}
+
+enum IncomeProxy {
+  FORM_W2_WAGES
+  RATE_OF_PAY
+  FEDERAL_POVERTY_LINE
+}
+
+type WorkforceSafeHarbors {
+  "Unknown when there are no published terms. There are then no rows."
+  state: ResultState!
+  gaps: [Gap!]!
+  "What an unmet safe harbor does and does not mean."
+  notice: String!
+  month: Date!
+  rows: [SafeHarborRow!]!
+  policy: PolicyStamp
+}
+
+type SafeHarborRow {
+  employee: Employee!
+  className: String
+  "Null when the employee is not offered the ICHRA in the month."
+  selfOnlyMonthly: Cents
+  "Empty when the employee is not offered the ICHRA in the month."
+  results: [SafeHarborResult!]!
+}
+
+enum SafeHarborState {
+  MET
+  NOT_MET
+  "The rule does not cover the employee or the employer."
+  NOT_APPLICABLE
+  UNKNOWN
+  UNSUPPORTED
+}
+
+"The second test. It is about one safe harbor of the employer, for one employee and month."
+type SafeHarborResult {
+  testType: String!
+  label: String!
+  proxy: IncomeProxy!
+  locationBasis: LocationBasis!
+  state: SafeHarborState!
+  explanation: String
+  gaps: [Gap!]!
+  "From the CMS look-up table for employers."
+  lcspMonthly: Cents
+  allowanceMonthly: Cents
+  requiredContributionMonthly: Cents
+  "The largest contribution that would still meet the safe harbor."
+  highestPassingMonthly: Cents
+  assumptions: [Assumption!]!
+  "Null when the employee's record cannot be read."
+  stamp: SafeHarborStamp
+}
+
+type SafeHarborStamp {
+  engineVersion: String!
+  parameterVersion: String!
+  planYearStartsOn: Date!
+  effectiveFrom: Date!
+  effectiveTo: Date!
+  "Null when no premium was found."
+  lcsp: OfficialPremiumStamp
+  percentage: PercentageStamp
+  location: LocationStamp!
+  age: AgeStamp!
+  lookBackBasis: LookBackBasis!
+  premiumMonth: Date!
+  proxySource: String!
+  proxyParameterId: String
+  "Final only after the year ends. Until then the wages are a projection."
+  wages: WagesStatus
+  source: String!
+}
+
+type OfficialPremiumStamp {
+  label: String!
+  tableVersionId: String!
+  planYear: Int!
+  ratesAsOf: Date!
+  publishedOn: Date!
+}
+
+type ClassSummary {
+  state: ResultState!
+  gaps: [Gap!]!
+  notice: String!
+  month: Date!
+  classes: [ClassCounts!]!
+  policy: PolicyStamp
+}
+
+type ClassCounts {
+  "Null for employees whom no class fits."
+  className: String
+  employees: Int!
+  offered: Int!
+  counts: [SafeHarborCounts!]!
+}
+
+"Counts of employees offered the ICHRA. Each one is in exactly one of them."
+type SafeHarborCounts {
+  proxy: IncomeProxy!
+  locationBasis: LocationBasis!
+  met: Int!
+  notMet: Int!
+  notApplicable: Int!
+  "Includes cases that are not calculated."
+  unknown: Int!
+}

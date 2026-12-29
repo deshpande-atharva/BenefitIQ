@@ -1,0 +1,166 @@
+query PublishedPolicy($planYear: Int!) {
+  publishedPolicy(planYear: $planYear) {
+    stamp {
+      ...PolicyStampFields
+    }
+    definitions {
+      fullTime
+      partTime
+      seasonal
+    }
+    employeesExpected
+    precedingYearFullTimeEquivalents
+    lookBack
+    povertyGuidelineYear
+    classes {
+      id
+      name
+      criteria {
+        kind
+        description
+        source
+      }
+      groupPlanOffered
+      ichraOffered
+      ichraForHiresFrom
+      allowances {
+        fromAge
+        dependents
+        monthlyCents
+      }
+      individualAmounts
+    }
+    validation {
+      state
+      publishable
+      minimumClassSize
+      rules {
+        id
+        statement
+        source
+      }
+      violations {
+        ruleId
+        className
+        statement
+        source
+        detail
+        employees {
+          id
+          name
+        }
+      }
+      problems {
+        path
+        message
+      }
+      assumptions {
+        ...AssumptionFields
+      }
+      engineVersion
+    }
+  }
+}
+
+query SafeHarbors($month: Date!, $locationBases: [LocationBasis!]!, $proxies: [IncomeProxy!]!) {
+  workforceSafeHarbors(month: $month, locationBases: $locationBases, proxies: $proxies) {
+    state
+    gaps {
+      ...GapFields
+    }
+    notice
+    month
+    rows {
+      employee {
+        id
+        name
+      }
+      className
+      selfOnlyMonthly
+      results {
+        testType
+        label
+        proxy
+        locationBasis
+        state
+        explanation
+        gaps {
+          ...GapFields
+        }
+        lcspMonthly
+        allowanceMonthly
+        requiredContributionMonthly
+        highestPassingMonthly
+        assumptions {
+          ...AssumptionFields
+        }
+        stamp {
+          engineVersion
+          parameterVersion
+          planYearStartsOn
+          effectiveFrom
+          effectiveTo
+          lcsp {
+            label
+            tableVersionId
+            planYear
+            ratesAsOf
+            publishedOn
+          }
+          percentage {
+            parameterId
+            value
+            source
+          }
+          location {
+            basis
+            countyFips
+            zipCode
+            ratingArea
+          }
+          age {
+            basis
+            on
+            age
+          }
+          lookBackBasis
+          premiumMonth
+          proxySource
+          proxyParameterId
+          wages
+          source
+        }
+      }
+    }
+    policy {
+      ...PolicyStampFields
+    }
+  }
+}
+
+query ClassSummary($month: Date!) {
+  classSummary(month: $month) {
+    state
+    gaps {
+      ...GapFields
+    }
+    notice
+    month
+    classes {
+      className
+      employees
+      offered
+      counts {
+        proxy
+        locationBasis
+        met
+        notMet
+        notApplicable
+        unknown
+      }
+    }
+    policy {
+      ...PolicyStampFields
+    }
+  }
+}

@@ -26,6 +26,7 @@
 - Access rules declared for every GraphQL operation, query limits, and an append-only audit trail of sign-ins and sign-outs.
 - An account page that shows the signed-in person's employer, role and, for employees, their own private record.
 - Versioned ICHRA terms for each employer. A version is published only when the class rules allow it, and never changes afterwards.
+- GraphQL operations for the employee's offer, affordability, plan comparison, plan detail and household, and for the employer's terms and safe harbors, with generated types, a fixed list of accepted operations and bounded queries.
 
 ### Changed
 

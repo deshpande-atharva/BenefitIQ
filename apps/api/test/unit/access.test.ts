@@ -1,11 +1,20 @@
 import { createSchema } from 'graphql-yoga';
-import { parse, validate } from 'graphql';
+import {
+  getNamedType,
+  isEnumType,
+  isInputObjectType,
+  isObjectType,
+  parse,
+  validate,
+  type GraphQLNamedType,
+} from 'graphql';
 import { describe, expect, it } from 'vitest';
 import { enforceAccess } from '../../src/graphql/access.ts';
 import type { RequestContext } from '../../src/graphql/context.ts';
 import { createApiSchema } from '../../src/graphql/handler.ts';
 import { decodeId, encodeId } from '../../src/graphql/ids.ts';
-import { limitQueries } from '../../src/graphql/limits.ts';
+import { limitQueries, queryLimits, trustedQueryLimits } from '../../src/graphql/limits.ts';
+import { readTrustedOperations } from '../../src/graphql/trusted-operations.ts';
 
 const service = { name: 'benefitiq-api', version: '0.0.0' };
 const employers = ['EMPLOYER_ADMIN', 'EMPLOYER_APPROVER', 'EMPLOYER_VIEWER'];
@@ -25,6 +34,18 @@ describe('access declarations', () => {
       'Query.employees': { allow: 'TENANT', roles: employers },
       'Query.employee': { allow: 'TENANT', roles: employers },
       'Query.me': { allow: 'SELF' },
+      'Query.myOffer': { allow: 'SELF' },
+      'Query.myAffordability': { allow: 'SELF' },
+      'Query.comparisonOptions': { allow: 'SELF' },
+      'Query.myComparison': { allow: 'SELF' },
+      'Query.myReversal': { allow: 'SELF' },
+      'Query.myPlanDetail': { allow: 'SELF' },
+      'Query.myNetCost': { allow: 'SELF' },
+      'Query.myComparisonData': { allow: 'SELF' },
+      'Query.publishedPolicy': { allow: 'TENANT', roles: employers },
+      'Query.workforceSafeHarbors': { allow: 'TENANT', roles: employers },
+      'Query.classSummary': { allow: 'TENANT', roles: employers },
+      'Mutation.updateMyHousehold': { allow: 'SELF' },
       'Mutation.recordSignIn': { allow: 'AUTHENTICATED' },
       'Mutation.recordSignOut': { allow: 'AUTHENTICATED' },
     });
@@ -48,6 +69,115 @@ describe('access declarations', () => {
   it('does not start without the directive', () => {
     const schema = createSchema<RequestContext>({ typeDefs: 'type Query { open: String }' });
     expect(() => enforceAccess(schema)).toThrow('does not define @access');
+  });
+});
+
+describe('what each side can reach', () => {
+  const { schema, rules } = createApiSchema(service);
+  const operations = [schema.getQueryType(), schema.getMutationType()].flatMap((type) =>
+    Object.values(type?.getFields() ?? {}).map((field) => ({
+      field,
+      rule: rules.get(`${type?.name ?? ''}.${field.name}`),
+    })),
+  );
+
+  /** Every type and field that a selection below the operation can lead to. */
+  function reachable(start: GraphQLNamedType, seen = new Set<string>()): Set<string> {
+    if (seen.has(start.name)) return seen;
+    seen.add(start.name);
+    if (isObjectType(start))
+      for (const field of Object.values(start.getFields())) {
+        seen.add(`${start.name}.${field.name}`);
+        reachable(getNamedType(field.type), seen);
+      }
+    return seen;
+  }
+
+  const forEmployers = operations.filter(({ rule }) => rule?.allow === 'TENANT');
+  const forEmployees = operations.filter(({ rule }) => rule?.allow === 'SELF');
+
+  it('gives employers no plan, issuer, comparison, tax credit test or household', () => {
+    expect(forEmployers.map(({ field }) => field.name).sort()).toEqual([
+      'classSummary',
+      'employee',
+      'employees',
+      'publishedPolicy',
+      'workforceSafeHarbors',
+    ]);
+    const reached = new Set(
+      forEmployers.flatMap(({ field }) => [...reachable(getNamedType(field.type))]),
+    );
+    expect(reached).toContain('SafeHarborStamp.lcsp');
+    // Only the names of the arrangement's own terms may resemble the forbidden ones.
+    const allowed = new Set([
+      'PlanYearType',
+      'PolicyStamp.planYearType',
+      'PolicyStamp.planYearStartsOn',
+      'SafeHarborStamp.planYearStartsOn',
+      'OfficialPremiumStamp.planYear',
+      'PolicyClass.groupPlanOffered',
+      // The home that the employer has on record, and not the employee's own history.
+      'ResidencePeriod',
+      'ResidencePeriod.from',
+      'ResidencePeriod.countyFips',
+      'ResidencePeriod.zipCode',
+    ]);
+    const forbidden =
+      /(?<!ex)plan|issuer|variant|metal|compar|rank|revers|scenario|worst|household|income(?!Proxy)|residence|tobacco|private|credit|affordab|consequence|^My|^Me\b/i;
+    expect([...reached].filter((name) => forbidden.test(name) && !allowed.has(name))).toEqual([]);
+    // Employee-only and employer-only results share no type that carries a result.
+    const own = new Set(
+      forEmployees.flatMap(({ field }) => [...reachable(getNamedType(field.type))]),
+    );
+    const shared = [...reached].filter(
+      (name) => own.has(name) && isObjectType(schema.getType(name)),
+    );
+    expect(shared.sort()).toEqual([
+      'AgeStamp',
+      'AmountPeriod',
+      'AnnualWages',
+      'Assumption',
+      'CountPeriod',
+      'Employee',
+      'EmploymentPeriod',
+      'Gap',
+      'InputProblem',
+      'LocationStamp',
+      'PercentageStamp',
+      'PolicyStamp',
+      'ResidencePeriod',
+      'WorksitePeriod',
+    ]);
+  });
+
+  it('takes choices and facts only, and no amount but the income', () => {
+    const inputs = new Set<string>();
+    const visit = (type: GraphQLNamedType, path: string) => {
+      if (isInputObjectType(type))
+        for (const field of Object.values(type.getFields()))
+          visit(getNamedType(field.type), `${path}.${field.name}`);
+      else inputs.add(`${path}: ${isEnumType(type) ? 'enum ' : ''}${type.name}`);
+    };
+    for (const { field } of operations)
+      for (const argument of field.args)
+        visit(getNamedType(argument.type), `${field.name}.${argument.name}`);
+    expect([...inputs].filter((name) => /: (Cents|Int|Float)$/.test(name))).toEqual([
+      'myOffer.planYear: Int',
+      'publishedPolicy.planYear: Int',
+      'updateMyHousehold.input.annualIncomeCents: Cents',
+    ]);
+    // A tenant, a user or another employee cannot be named, except to narrow the employer's own list.
+    expect(
+      [...inputs].filter((name) => /tenant|user(?!sTobacco)|employee/i.test(name)).sort(),
+    ).toEqual(['employee.id: ID', 'workforceSafeHarbors.employeeIds: ID']);
+  });
+
+  it('keeps every listed operation of the web app valid and within its limits', () => {
+    const trusted = readTrustedOperations();
+    expect(trusted.size).toBeGreaterThan(10);
+    for (const text of trusted.values())
+      expect(validate(schema, parse(text), [limitQueries(trustedQueryLimits)])).toEqual([]);
+    expect(trustedQueryLimits.depth).toBeGreaterThanOrEqual(queryLimits.depth);
   });
 });
 

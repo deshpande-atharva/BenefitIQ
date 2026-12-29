@@ -1,0 +1,51 @@
+query Viewer {
+  viewer {
+    user {
+      displayName
+    }
+    tenant {
+      name
+    }
+    role
+  }
+}
+
+query OwnRecord {
+  me {
+    employee {
+      name
+      classes
+    }
+    private {
+      ...PrivateRecordFields
+    }
+  }
+}
+
+fragment PrivateRecordFields on PrivateRecord {
+  householdIncome {
+    from
+    cents
+  }
+  householdMembers {
+    from
+    members {
+      relationship
+      dateOfBirth
+      usesTobacco
+    }
+  }
+  residence {
+    from
+    countyFips
+    zipCode
+  }
+}
+
+mutation RecordSignIn {
+  recordSignIn
+}
+
+mutation RecordSignOut {
+  recordSignOut
+}

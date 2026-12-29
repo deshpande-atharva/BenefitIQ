@@ -14,6 +14,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@benefitiq/rules": "workspace:*",
     "next": "16.5.3",
     "openid-client": "6.9.1",
     "pg": "8.23.1",
@@ -25,6 +26,7 @@
     "@axe-core/playwright": "4.14.1",
     "@benefitiq/database": "workspace:*",
     "@benefitiq/test-support": "workspace:*",
+    "@graphql-typed-document-node/core": "3.2.0",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",

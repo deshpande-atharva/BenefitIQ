@@ -1,0 +1,425 @@
+fragment GapFields on Gap {
+  component
+  state
+  reason
+  explanation
+}
+
+fragment AmountFields on Amount {
+  state
+  cents
+  atLeastCents
+  gaps {
+    ...GapFields
+  }
+}
+
+fragment AssumptionFields on Assumption {
+  id
+  statement
+  basis
+}
+
+fragment PolicyStampFields on PolicyStamp {
+  version
+  planYearType
+  planYearStartsOn
+  publishedAt
+}
+
+fragment OfferFields on MyOffer {
+  state
+  className
+  startsOn
+  selfOnlyMonthly
+  householdMonthly
+  age
+  dependentCount
+  policy {
+    ...PolicyStampFields
+  }
+}
+
+fragment AffordabilityFields on MyAffordability {
+  testType
+  label
+  state
+  gaps {
+    ...GapFields
+  }
+  affordable
+  lcspMonthly
+  allowanceMonthly
+  requiredContributionMonthly
+  highestAffordableMonthly
+  consequence {
+    id
+    statement
+    source
+  }
+  premiumTaxCredit {
+    ...AmountFields
+  }
+  assumptions {
+    ...AssumptionFields
+  }
+  stamp {
+    engineVersion
+    parameterVersion
+    planYearStartsOn
+    effectiveFrom
+    effectiveTo
+    lcsp {
+      label
+      datasetVersionId
+      planYear
+      planId
+    }
+    percentage {
+      parameterId
+      value
+      source
+    }
+    location {
+      basis
+      countyFips
+      zipCode
+      ratingArea
+    }
+    age {
+      basis
+      on
+      age
+    }
+    incomeMeasure
+    safeHarbor
+    source
+    policy {
+      ...PolicyStampFields
+    }
+  }
+}
+
+fragment WorstCaseFields on WorstCase {
+  bound {
+    ...AmountFields
+  }
+  netPremium {
+    ...AmountFields
+  }
+  outOfPocketMaximum {
+    ...AmountFields
+  }
+  limitBasis
+  exclusions {
+    id
+    statement
+    benefits
+  }
+}
+
+fragment ScenarioFields on Scenario {
+  id
+  version
+  title
+  label
+  source
+}
+
+fragment ResultStampFields on ResultStamp {
+  engineVersion
+  datasetVersionId
+  planYear
+  parameterVersion
+  mappingVersion
+  scenarioId
+  scenarioVersion
+  allowedAmountMultiplier
+}
+
+query Offer($planYear: Int!, $month: Date!) {
+  myOffer(planYear: $planYear) {
+    ...OfferFields
+  }
+  myAffordability(month: $month) {
+    ...AffordabilityFields
+  }
+}
+
+query ComparisonOptions {
+  comparisonOptions {
+    scenarios {
+      ...ScenarioFields
+    }
+    multipliers
+  }
+}
+
+query Comparison($input: MyComparisonInput!) {
+  myComparison(input: $input) {
+    state
+    gaps {
+      ...GapFields
+    }
+    resultHash
+    premiumBasis
+    plans {
+      variantId
+      planId
+      issuerId
+      name
+      metalLevel
+      variation
+      worstCase {
+        ...WorstCaseFields
+      }
+    }
+    scenarios {
+      scenario {
+        ...ScenarioFields
+      }
+      ranked {
+        variantId
+        rank
+        totalCents
+      }
+      unranked {
+        variantId
+        state
+        gaps {
+          ...GapFields
+        }
+      }
+      assumptions {
+        ...AssumptionFields
+      }
+      stamp {
+        ...ResultStampFields
+      }
+    }
+    excluded {
+      variantId
+      planId
+      issuerId
+      name
+      metalLevel
+      variation
+      reason
+      statement
+      source
+    }
+    reversalCount
+    policy {
+      ...PolicyStampFields
+    }
+  }
+}
+
+query ComparisonHash($input: MyComparisonInput!) {
+  myComparison(input: $input) {
+    state
+    resultHash
+  }
+}
+
+query ReversalOfTwo($input: MyComparisonInput!, $first: ID!, $second: ID!) {
+  myReversal(input: $input, first: $first, second: $second) {
+    first
+    second
+    reverses
+    firstCostsLessIn
+    secondCostsLessIn
+    notOrderedIn
+  }
+}
+
+query ComparisonData($month: Date!) {
+  myComparisonData(month: $month) {
+    state
+    gaps {
+      ...GapFields
+    }
+    data
+  }
+}
+
+query PlanDetail($variantId: ID!, $input: MyPlanDetailInput!, $netCost: MyNetCostInput!) {
+  myPlanDetail(variantId: $variantId, input: $input) {
+    state
+    gaps {
+      ...GapFields
+    }
+    resultHash
+    premiumBasis
+    plan {
+      variantId
+      planId
+      issuerId
+      name
+      metalLevel
+      variation
+    }
+    scenario {
+      ...ScenarioFields
+    }
+    excluded {
+      reason
+      statement
+      source
+    }
+    evaluation {
+      premium {
+        months
+        grossMonthly {
+          ...AmountFields
+        }
+        allowanceUsedMonthly {
+          ...AmountFields
+        }
+        netMonthly {
+          ...AmountFields
+        }
+        netAnnual {
+          ...AmountFields
+        }
+      }
+      lines {
+        id
+        service
+        benefit
+        units
+        unit
+        allowedCents
+        allowedAmountIsAssumed
+        allowedAmountSource
+        coverage
+        deductible {
+          ...AmountFields
+        }
+        copay {
+          ...AmountFields
+        }
+        coinsurance {
+          ...AmountFields
+        }
+        planPayment {
+          ...AmountFields
+        }
+        qualifying {
+          ...AmountFields
+        }
+        nonQualifying {
+          ...AmountFields
+        }
+        nonCovered {
+          ...AmountFields
+        }
+        hasUnreadExplanation
+        accumulators {
+          limitType
+          scope
+          owner
+          limitCents
+          atLeastCents
+          atMostCents
+        }
+      }
+      allowedCents
+      planPayment {
+        ...AmountFields
+      }
+      deductible {
+        ...AmountFields
+      }
+      copay {
+        ...AmountFields
+      }
+      coinsurance {
+        ...AmountFields
+      }
+      qualifyingCostSharing {
+        ...AmountFields
+      }
+      nonQualifyingCostSharing {
+        ...AmountFields
+      }
+      nonCoveredSpending {
+        ...AmountFields
+      }
+      totalHouseholdExpenditure {
+        ...AmountFields
+      }
+      worstCase {
+        ...WorstCaseFields
+      }
+      assumptions {
+        ...AssumptionFields
+      }
+      stamp {
+        ...ResultStampFields
+      }
+    }
+    policy {
+      ...PolicyStampFields
+    }
+  }
+  myNetCost(input: $netCost) {
+    testType
+    label
+    variantId
+    decision
+    grossMonthly {
+      ...AmountFields
+    }
+    allowanceUsedMonthly {
+      ...AmountFields
+    }
+    netMonthly {
+      ...AmountFields
+    }
+    netAnnual {
+      ...AmountFields
+    }
+    monthsInAnnual
+    assumptions {
+      ...AssumptionFields
+    }
+    stamp {
+      engineVersion
+      parameterVersion
+      planYearStartsOn
+      effectiveFrom
+      effectiveTo
+      datasetVersionId
+      dataLabel
+      countyFips
+      ratingArea
+      ageOn
+      lcsp
+      percentage
+      safeHarbor
+      policy {
+        ...PolicyStampFields
+      }
+    }
+  }
+}
+
+mutation UpdateHousehold($input: MyHouseholdInput!) {
+  updateMyHousehold(input: $input) {
+    saved
+    problems {
+      path
+      message
+    }
+    private {
+      ...PrivateRecordFields
+    }
+    affordability {
+      ...AffordabilityFields
+    }
+    offer {
+      ...OfferFields
+    }
+  }
+}

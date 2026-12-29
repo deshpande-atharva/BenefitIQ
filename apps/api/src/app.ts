@@ -9,7 +9,12 @@ import {
 } from './authentication.ts';
 import type { RuntimeConfig } from './config.ts';
 import type { RequestContext } from './graphql/context.ts';
-import { createGraphqlHandler, type createApiSchema } from './graphql/handler.ts';
+import {
+  createGraphqlHandler,
+  type createApiSchema,
+  type OperationPolicy,
+} from './graphql/handler.ts';
+import { createLoaders } from './graphql/loaders.ts';
 import type { Logger } from './logger.ts';
 
 export interface AppDependencies {
@@ -18,6 +23,7 @@ export interface AppDependencies {
   database: RuntimeDatabase;
   verifyToken: TokenVerifier;
   api: ReturnType<typeof createApiSchema>;
+  operations: OperationPolicy;
 }
 
 const maximumBodyBytes = 64 * 1024;
@@ -27,8 +33,15 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-export function createApp({ config, logger, database, verifyToken, api }: AppDependencies): Server {
-  const graphql = createGraphqlHandler(config.NODE_ENV, api);
+export function createApp({
+  config,
+  logger,
+  database,
+  verifyToken,
+  api,
+  operations,
+}: AppDependencies): Server {
+  const graphql = createGraphqlHandler(config.NODE_ENV, api, operations);
 
   /** Reads the caller from the bearer token and the database, and from nothing else. */
   const identify = async (req: IncomingMessage): Promise<RequestContext['caller']> => {
@@ -84,7 +97,16 @@ export function createApp({ config, logger, database, verifyToken, api }: AppDep
         throw error;
       }
       res.setHeader('cache-control', 'no-store');
-      await graphql(req, res, { requestId, database, caller });
+      const principal = caller.state === 'REGISTERED' ? caller.principal : null;
+      const { queries } = await database.counted(async () => {
+        await graphql(req, res, {
+          requestId,
+          database,
+          caller,
+          loaders: createLoaders(database, principal),
+        });
+      });
+      log.debug({ queries }, 'database queries');
     };
 
     const handle = async (): Promise<void> => {

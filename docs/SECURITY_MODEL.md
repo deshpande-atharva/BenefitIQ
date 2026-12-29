@@ -149,7 +149,7 @@ If the web app stops between using a refresh token and storing the new one, that
 
 `app.audit_event` is append-only. The runtime role can only add and read rows, and a trigger rejects `UPDATE`, `DELETE` and `TRUNCATE` for every role, including the owner. The database superuser, or an owner who changes the schema, could still remove the trigger.
 
-Sign-in and sign-out are the only recorded actions, because there is no other state change yet. The actor and tenant come from the principal, and the row policy rejects any other actor. The request id is the one in the API's log and response; an id sent by a client is ignored.
+Sign-in, sign-out and each change that an employee makes to their household are recorded, which are all the state changes there are. The record of a household change names the employee and holds none of the values. The actor and tenant come from the principal, and the row policy rejects any other actor. The request id is the one in the API's log and response; an id sent by a client is ignored.
 
 A user without an employer has no tenant to record against, so their sign-in appears in the API's request log only.
 

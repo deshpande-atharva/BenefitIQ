@@ -7,3 +7,8 @@ export class UnavailableError extends Error {
 export class RefusedError extends Error {
   override name = 'RefusedError';
 }
+
+/** The API does not accept a choice in the request. The message says which one. */
+export class InputError extends Error {
+  override name = 'InputError';
+}

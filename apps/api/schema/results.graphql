@@ -1,0 +1,70 @@
+"""
+How complete a result is. An amount that is not known is never shown as zero.
+"""
+enum ResultState {
+  KNOWN
+  "Some parts have no amount. What is known is a lower bound."
+  PARTIAL
+  "The data or the inputs do not say."
+  UNKNOWN
+  "BenefitIQ does not calculate this case."
+  UNSUPPORTED
+}
+
+"A part of a result that has no amount, and why."
+type Gap {
+  component: String!
+  state: ResultState!
+  reason: String!
+  explanation: String!
+}
+
+type Amount {
+  state: ResultState!
+  "Set only when the amount is known."
+  cents: Cents
+  "Set only when the amount is partial."
+  atLeastCents: Cents
+  gaps: [Gap!]!
+}
+
+"A choice that the sources leave open and a result relies on."
+type Assumption {
+  id: String!
+  statement: String!
+  basis: String!
+}
+
+"The version of an employer's ICHRA terms that a result used."
+type PolicyStamp {
+  version: Int!
+  planYearType: PlanYearType!
+  planYearStartsOn: Date!
+  publishedAt: String!
+}
+
+enum PlanYearType {
+  CALENDAR
+  NON_CALENDAR
+}
+
+type PercentageStamp {
+  parameterId: String!
+  "An exact fraction."
+  value: String!
+  source: String!
+}
+
+type LocationStamp {
+  basis: String!
+  countyFips: String!
+  zipCode: String
+  "Null when no premium was found for the location."
+  ratingArea: Int
+}
+
+type AgeStamp {
+  basis: String!
+  on: Date!
+  age: Int!
+}

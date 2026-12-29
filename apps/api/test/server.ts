@@ -17,7 +17,11 @@ export async function listen(server: Server): Promise<{ url: string; close: () =
 
 export async function postGraphql(
   url: string,
-  body: { query: string; variables?: Record<string, unknown> },
+  body: {
+    query?: string;
+    variables?: Record<string, unknown>;
+    extensions?: Record<string, unknown>;
+  },
   headers: Record<string, string> = {},
 ) {
   const response = await fetch(`${url}/graphql`, {

@@ -1,71 +1,26 @@
+import { hasTenant, type ScopedDatabase } from '@benefitiq/database/runtime';
+import { comparisonOptions } from '@benefitiq/rules/present';
+import { principalOf, type RequestContext } from './context.ts';
 import {
-  hasTenant,
-  type EmployeeTable,
-  type Principal,
-  type ScopedDatabase,
-  type Since,
-  type TenantPrincipal,
-} from '@benefitiq/database/runtime';
-import type { RequestContext } from './context.ts';
-import { decodeId, encodeId } from './ids.ts';
+  loadAffordability,
+  loadComparison,
+  loadComparisonData,
+  loadNetCost,
+  loadOffer,
+  loadPlanDetail,
+  loadReversal,
+  readMe,
+  updateHousehold,
+} from './employee-results.ts';
+import { employeeFields, type EmployeeRow } from './employees.ts';
+import { loadClassSummary, loadPublishedPolicy, loadSafeHarbors } from './employer-results.ts';
+import type { Resolvers } from './generated.ts';
+import { decodeId } from './ids.ts';
 
 export interface ServiceInfo {
   name: string;
   version: string;
 }
-
-/** The access rule ran first, so these only narrow the type. */
-function principalOf({ caller }: RequestContext): Principal {
-  if (caller.state !== 'REGISTERED') throw new Error('An access rule is missing');
-  return caller.principal;
-}
-function tenantPrincipalOf(context: RequestContext): TenantPrincipal {
-  const principal = principalOf(context);
-  if (!hasTenant(principal)) throw new Error('An access rule is missing');
-  return principal;
-}
-
-const amounts = (periods: readonly Since<string>[]) =>
-  periods.map(({ from, value }) => ({ from, cents: value }));
-
-const employees = (trx: ScopedDatabase) =>
-  trx
-    .selectFrom('app.employee')
-    .select([
-      'id',
-      'name',
-      'classes',
-      'employment',
-      'worksites',
-      'pay_kind',
-      'pay',
-      'annual_wages',
-      'date_of_birth',
-      'dependent_count',
-      'home_of_record',
-    ])
-    .orderBy('name')
-    .orderBy('id');
-
-type EmployeeRow = Awaited<ReturnType<ReturnType<typeof employees>['execute']>>[number];
-
-const showEmployee = (row: EmployeeRow) => ({
-  id: encodeId('employee', row.id),
-  name: row.name,
-  classes: row.classes,
-  employment: row.employment.map(({ from, value }) => ({ from, ...value })),
-  worksites: row.worksites.map(({ from, value }) => ({
-    from,
-    name: value?.name ?? null,
-    countyFips: value?.countyFips ?? null,
-  })),
-  payKind: row.pay_kind satisfies EmployeeTable['pay_kind'],
-  pay: amounts(row.pay),
-  annualWages: row.annual_wages,
-  dateOfBirth: row.date_of_birth,
-  dependentCount: row.dependent_count.map(({ from, value }) => ({ from, count: value })),
-  homeOfRecord: row.home_of_record.map(({ from, value }) => ({ from, ...value })),
-});
 
 async function recordSession(context: RequestContext, action: 'SIGN_IN' | 'SIGN_OUT') {
   const principal = principalOf(context);
@@ -86,75 +41,68 @@ async function recordSession(context: RequestContext, action: 'SIGN_IN' | 'SIGN_
   return true;
 }
 
-export const createResolvers = (service: ServiceInfo) => ({
+async function readViewer(context: RequestContext) {
+  const principal = principalOf(context);
+  const user = (trx: ScopedDatabase) =>
+    trx
+      .selectFrom('app.app_user')
+      .select('display_name as displayName')
+      .where('id', '=', principal.userId)
+      .executeTakeFirstOrThrow();
+  if (!hasTenant(principal))
+    return {
+      user: await context.database.withPrincipal(principal, user),
+      tenant: null,
+      role: null,
+    };
+  return context.database.withTenant(principal, async (trx) => ({
+    user: await user(trx),
+    tenant: await trx.selectFrom('app.tenant').select('name').executeTakeFirstOrThrow(),
+    role: principal.membership.role,
+  }));
+}
+
+const isFound = (row: EmployeeRow | null) => row !== null;
+
+export const createResolvers = (service: ServiceInfo): Resolvers => ({
   Query: {
     serviceInfo: () => service,
-    viewer: async (_source: unknown, _args: unknown, context: RequestContext) => {
-      const principal = principalOf(context);
-      const user = (trx: ScopedDatabase) =>
-        trx
-          .selectFrom('app.app_user')
-          .select('display_name as displayName')
-          .where('id', '=', principal.userId)
-          .executeTakeFirstOrThrow();
-      if (!hasTenant(principal))
-        return {
-          user: await context.database.withPrincipal(principal, user),
-          tenant: null,
-          role: null,
-        };
-      return context.database.withTenant(principal, async (trx) => ({
-        user: await user(trx),
-        tenant: await trx.selectFrom('app.tenant').select('name').executeTakeFirstOrThrow(),
-        role: principal.membership.role,
-      }));
-    },
-    employees: async (_source: unknown, _args: unknown, context: RequestContext) => {
-      const rows = await context.database.withTenant(tenantPrincipalOf(context), (trx) =>
-        employees(trx).execute(),
-      );
-      return rows.map(showEmployee);
-    },
-    employee: async (_source: unknown, args: { id: string }, context: RequestContext) => {
+    viewer: (_source, _args, context) => readViewer(context),
+    employees: async (_source, _args, { loaders }) => (await loaders.workforce()).rows,
+    employee: (_source, args, { loaders }) => {
       const id = decodeId('employee', args.id);
-      if (id === null) return null;
-      const row = await context.database.withTenant(tenantPrincipalOf(context), (trx) =>
-        employees(trx).where('id', '=', id).executeTakeFirst(),
-      );
-      return row ? showEmployee(row) : null;
+      return id === null ? null : loaders.employees.load(id);
     },
-    me: async (_source: unknown, _args: unknown, context: RequestContext) => {
-      const principal = tenantPrincipalOf(context);
-      const id = principal.employeeId ?? '';
-      return context.database.withTenant(principal, async (trx) => {
-        const row = await employees(trx).where('id', '=', id).executeTakeFirstOrThrow();
-        const own = await trx
-          .selectFrom('app.employee_private')
-          .select(['household_income', 'household_members', 'residence'])
-          .where('employee_id', '=', id)
-          .executeTakeFirstOrThrow();
-        return {
-          employee: showEmployee(row),
-          private: {
-            householdIncome: amounts(own.household_income),
-            householdMembers: own.household_members.map(({ from, value }) => ({
-              from,
-              members: value.map((member) =>
-                member.relationship === 'SELF'
-                  ? { ...member, dateOfBirth: row.date_of_birth }
-                  : member,
-              ),
-            })),
-            residence: own.residence.map(({ from, value }) => ({ from, ...value })),
-          },
-        };
-      });
-    },
+    me: (_source, _args, context) => readMe(context),
+    myOffer: (_source, { planYear }, context) => loadOffer(context, planYear),
+    myAffordability: (_source, { month }, context) => loadAffordability(context, month),
+    comparisonOptions: () => comparisonOptions(),
+    myComparison: (_source, { input }, context) => loadComparison(context, input),
+    myReversal: (_source, { input, first, second }, context) =>
+      loadReversal(context, input, first, second),
+    myPlanDetail: (_source, { variantId, input }, context) =>
+      loadPlanDetail(context, variantId, input),
+    myNetCost: (_source, { input }, context) => loadNetCost(context, input),
+    myComparisonData: (_source, { month }, context) => loadComparisonData(context, month),
+    publishedPolicy: (_source, { planYear }, context) => loadPublishedPolicy(context, planYear),
+    workforceSafeHarbors: (_source, args, context) => loadSafeHarbors(context, args),
+    classSummary: (_source, { month }, context) => loadClassSummary(context, month),
   },
   Mutation: {
-    recordSignIn: (_source: unknown, _args: unknown, context: RequestContext) =>
-      recordSession(context, 'SIGN_IN'),
-    recordSignOut: (_source: unknown, _args: unknown, context: RequestContext) =>
-      recordSession(context, 'SIGN_OUT'),
+    recordSignIn: (_source, _args, context) => recordSession(context, 'SIGN_IN'),
+    recordSignOut: (_source, _args, context) => recordSession(context, 'SIGN_OUT'),
+    updateMyHousehold: (_source, { input }, context) => updateHousehold(context, input),
+  },
+  Employee: employeeFields,
+  SafeHarborRow: {
+    employee: async ({ employeeId }, _args, { loaders }) => {
+      const row = await loaders.employees.load(employeeId);
+      if (!row) throw new Error('An assessed employee is missing');
+      return row;
+    },
+  },
+  ClassViolation: {
+    employees: async ({ employeeIds }, _args, { loaders }) =>
+      (await Promise.all(employeeIds.map((id) => loaders.employees.load(id)))).filter(isFound),
   },
 });

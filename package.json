@@ -9,10 +9,12 @@
     "node": ">=26.15.1 <27"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0 && pnpm run lint:format && pnpm run lint:boundaries",
-    "lint:format": "prettier --check apps packages docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "lint": "eslint . --max-warnings 0 && pnpm run lint:format && pnpm run lint:boundaries && pnpm run codegen:check",
+    "lint:format": "prettier --check apps packages tools docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
     "lint:boundaries": "depcruise --config .dependency-cruiser.cjs apps packages",
-    "format": "prettier --write apps packages docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "format": "prettier --write apps packages tools docker docs .github README.md CHANGELOG.md package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.js .dependency-cruiser.cjs .prettierrc.json",
+    "codegen": "node tools/codegen.js",
+    "codegen:check": "node tools/codegen.js --check",
     "typecheck": "pnpm -r run typecheck",
     "test:unit": "pnpm -r --if-present run test:unit",
     "test:integration": "node packages/test-support/src/with-identity-provider.ts pnpm -r --if-present run test:integration",
@@ -42,11 +44,16 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
+    "@graphql-codegen/typescript": "7.0.2",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
     "@next/eslint-plugin-next": "16.5.3",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "graphql": "17.1.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0"

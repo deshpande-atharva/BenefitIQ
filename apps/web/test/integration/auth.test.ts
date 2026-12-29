@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
@@ -29,6 +30,10 @@ import { createSessionStore, type SessionStore } from '../../server/sessions';
 
 const username = 'prairie.admin@example.test';
 const jwt = /eyJ[\w-]+\.[\w-]+/;
+/** The list that the API reads, so an operation that is not in it fails here too. */
+const trusted = JSON.parse(
+  readFileSync(new URL('../../../api/schema/trusted-operations.json', import.meta.url), 'utf8'),
+) as Record<string, string>;
 const cleanups: (() => Promise<unknown>)[] = [];
 
 let identity: IdentityProvider;
@@ -68,7 +73,10 @@ beforeAll(async () => {
     let body = '';
     req.on('data', (chunk: Buffer) => (body += chunk.toString()));
     req.on('end', () => {
-      const { query } = JSON.parse(body) as { query: string };
+      const { extensions } = JSON.parse(body) as {
+        extensions: { persistedQuery: { sha256Hash: string } };
+      };
+      const query = trusted[`sha256:${extensions.persistedQuery.sha256Hash}`] ?? '';
       api.calls.push({ token: req.headers.authorization ?? '', query });
       res.writeHead(api.status, { 'content-type': 'application/json' });
       const operation = /record\w+/.exec(query)?.[0] ?? '';
@@ -208,7 +216,10 @@ describe('sign-in', () => {
     ]);
     expect(rows[0]?.sealed_tokens.toString('latin1')).not.toMatch(jwt);
     expect(api.calls).toEqual([
-      { token: `Bearer ${(await auth.accessToken(id)) ?? ''}`, query: 'mutation { recordSignIn }' },
+      {
+        token: `Bearer ${(await auth.accessToken(id)) ?? ''}`,
+        query: 'mutation RecordSignIn { recordSignIn }',
+      },
     ]);
   });
 
@@ -443,7 +454,7 @@ describe('sign-out', () => {
     expect(JSON.stringify([...response.headers])).not.toMatch(jwt);
     await expect(provider.refresh(tokens)).rejects.toThrow('The provider refused');
     expect(await auth.accessToken(id)).toBeNull();
-    expect(api.calls.at(-1)?.query).toBe('mutation { recordSignOut }');
+    expect(api.calls.at(-1)?.query).toBe('mutation RecordSignOut { recordSignOut }');
     const landed = await fetch(target, { redirect: 'manual' });
     expect(landed.headers.get('location')).toBe(`${testWebUrl}/`);
   });

@@ -4,6 +4,7 @@ import { createApp } from './app.ts';
 import { createTokenVerifier } from './authentication.ts';
 import { loadRuntimeConfig, type RuntimeConfig } from './config.ts';
 import { createApiSchema } from './graphql/handler.ts';
+import { readTrustedOperations } from './graphql/trusted-operations.ts';
 import { createLogger } from './logger.ts';
 
 function start(config: RuntimeConfig): void {
@@ -22,6 +23,10 @@ function start(config: RuntimeConfig): void {
     database,
     verifyToken: createTokenVerifier(config),
     api: createApiSchema({ name: 'benefitiq-api', version: manifest.version }),
+    operations: {
+      trusted: readTrustedOperations(),
+      allowOthers: config.NODE_ENV === 'development',
+    },
   });
 
   server.on('error', (error) => {
