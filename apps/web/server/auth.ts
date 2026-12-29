@@ -60,7 +60,8 @@ export function createAuth({ config, provider, sessions, api, log }: AuthDepende
     }).toString()}`;
 
   /** Browsers always send Origin with a POST, so a missing one is refused too. */
-  const fromThisSite = (request: Request) => request.headers.get('origin') === base;
+  const fromThisSite = (request: Pick<Request, 'headers'>) =>
+    request.headers.get('origin') === base;
   const refuseOrigin = () => new Response('The request came from another site.', { status: 403 });
 
   /** Null when the session is unknown, expired or ended by the provider. */
@@ -85,6 +86,7 @@ export function createAuth({ config, provider, sessions, api, log }: AuthDepende
     cookieName: cookie.name,
     signInPage,
     accessToken,
+    fromThisSite,
 
     async signIn(request: Request): Promise<Response> {
       if (!fromThisSite(request)) return refuseOrigin();

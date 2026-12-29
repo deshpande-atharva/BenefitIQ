@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Footer } from '../components/shell';
 import { Header } from './header';
 
 export default function HomePage() {
@@ -8,8 +9,9 @@ export default function HomePage() {
       <main>
         <h1>BenefitIQ</h1>
         <p>
-          BenefitIQ is being built to help people compare health plans, including plans paid for
-          with an employer ICHRA allowance.
+          BenefitIQ shows what an ICHRA offer means (now branded by CMS and SBA as a CHOICE
+          Arrangement). Employees see their allowance and compare plans across examples of care.
+          Employers see their terms and the affordability safe harbors.
         </p>
         <p>
           <Link href="/account">Go to your account</Link>
@@ -17,7 +19,7 @@ export default function HomePage() {
         <section aria-labelledby="notice-heading" className="notice">
           <h2 id="notice-heading">About this demonstration</h2>
           <ul>
-            <li>It is designed around public plan data and synthetic households.</li>
+            <li>It uses public plan data and synthetic households.</li>
             <li>
               It does not enroll anyone in coverage or send anything to an Exchange or insurer.
             </li>
@@ -25,9 +27,7 @@ export default function HomePage() {
           </ul>
         </section>
       </main>
-      <footer>
-        <p>Plan comparison is not available yet.</p>
-      </footer>
+      <Footer />
     </>
   );
 }

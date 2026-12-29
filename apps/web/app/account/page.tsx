@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { getServices } from '../../server';
-import { loadAccount, type OwnRecord } from '../../server/account';
-import { RefusedError, UnavailableError } from '../../server/errors';
-import { Header } from '../header';
+import { Suspense } from 'react';
+import { Loading, Shell, Unavailable } from '../../components/shell';
+import { OwnRecordDocument, type OwnRecordQuery } from '../../graphql/generated/graphql';
+import { dayName, dollars } from '../../lib/format';
+import { answerFor, openPage, type Ask } from '../../server/page';
 
 export const metadata: Metadata = { title: 'Your account | BenefitIQ' };
 
@@ -16,66 +15,37 @@ const roleNames = {
 };
 const relationships = { SELF: 'You', SPOUSE: 'Spouse', CHILD: 'Child' };
 
-/** Formats integer cents without passing through a floating-point number. */
-function dollars(cents: string): string {
-  const digits = cents.padStart(3, '0');
-  return `$${digits.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ',')}.${digits.slice(-2)}`;
-}
-
-async function load() {
-  // Read first, which tells a build that the page depends on the request.
-  const jar = await cookies();
-  const { api, auth, log } = getServices();
-  const session = jar.get(auth.cookieName)?.value;
-  if (!session) return 'signed-out';
-  try {
-    const token = await auth.accessToken(session);
-    return token ? await loadAccount(api, token) : 'expired';
-  } catch (error) {
-    if (error instanceof RefusedError) return 'expired';
-    if (!(error instanceof UnavailableError)) throw error;
-    log('the account page could not load', error);
-    return 'unavailable';
-  }
-}
-
 export default async function AccountPage() {
-  const account = await load();
-  if (account === 'signed-out' || account === 'expired')
-    redirect(getServices().auth.signInPage(account === 'expired' ? 'expired' : null, '/account'));
-  if (account === 'unavailable')
-    return (
-      <>
-        <Header signedIn />
-        <main>
-          <h1>Your account</h1>
-          <p role="alert" className="problem">
-            Your account cannot be shown right now. Try again in a few minutes.
-          </p>
-        </main>
-      </>
-    );
-  const { viewer, own } = account;
+  const opened = await openPage('/account', 'ANYONE');
   return (
-    <>
-      <Header signedIn />
-      <main>
-        <h1>Your account</h1>
-        <dl>
-          <dt>Name</dt>
-          <dd>{viewer.user.displayName}</dd>
-          <dt>Employer</dt>
-          <dd>{viewer.tenant?.name ?? 'You do not belong to an employer.'}</dd>
-          <dt>Role</dt>
-          <dd>{viewer.role ? roleNames[viewer.role] : 'None'}</dd>
-        </dl>
-        {own ? <OwnInformation own={own} /> : null}
-      </main>
-    </>
+    <Shell title="Your account" what="Your account" opened={opened}>
+      {(ask, viewer) => (
+        <>
+          <dl>
+            <dt>Name</dt>
+            <dd>{viewer.user.displayName}</dd>
+            <dt>Employer</dt>
+            <dd>{viewer.tenant?.name ?? 'You do not belong to an employer.'}</dd>
+            <dt>Role</dt>
+            <dd>{viewer.role ? roleNames[viewer.role] : 'None'}</dd>
+          </dl>
+          {viewer.role === 'EMPLOYEE' ? (
+            <Suspense fallback={<Loading what="your information" />}>
+              <Own ask={ask} />
+            </Suspense>
+          ) : null}
+        </>
+      )}
+    </Shell>
   );
 }
 
-function OwnInformation({ own }: { own: OwnRecord }) {
+async function Own({ ask }: { ask: Ask }) {
+  const answer = await answerFor('/account', () => ask(OwnRecordDocument, {}));
+  return answer ? <OwnInformation own={answer.me} /> : <Unavailable what="Your information" />;
+}
+
+function OwnInformation({ own }: { own: OwnRecordQuery['me'] }) {
   const income = own.private.householdIncome.at(-1);
   const residence = own.private.residence.at(-1);
   const members = own.private.householdMembers.at(-1)?.members ?? [];
@@ -85,11 +55,11 @@ function OwnInformation({ own }: { own: OwnRecord }) {
       <p>Only you can see this. Your employer cannot. All of it is synthetic.</p>
       <dl>
         <dt>Yearly household income</dt>
-        <dd>{income ? `${dollars(income.cents)} since ${income.from}` : 'Not known'}</dd>
+        <dd>{income ? `${dollars(income.cents)} since ${dayName(income.from)}` : 'Not known'}</dd>
         <dt>Home</dt>
         <dd>
           {residence
-            ? `County ${residence.countyFips}${residence.zipCode ? `, ZIP code ${residence.zipCode}` : ''}, since ${residence.from}`
+            ? `County ${residence.countyFips}${residence.zipCode ? `, ZIP code ${residence.zipCode}` : ''}, since ${dayName(residence.from)}`
             : 'Not known'}
         </dd>
       </dl>
