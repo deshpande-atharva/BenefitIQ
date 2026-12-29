@@ -31,11 +31,11 @@ Third-party administrators are deferred. The intended design is an explicit choi
 - A query that forgets its filter returns the right rows anyway.
 - The owner is bound too, so seeds and data migrations must set context for each tenant.
 - Each request that needs data uses at least two short transactions, one to find the principal and one to do the work.
-- Employers cannot see dates of birth. Allowances that vary by age will need a way to use an age without showing more than the employer may know.
+- Employers see an employee's own date of birth, number of dependents and county of record, because allowances and safe harbors depend on them. Who the dependents are, household income and the residence history stay private. A constraint keeps the employee's own date of birth out of the private row, so there is one copy.
+- The result of the employee premium tax credit test depends on household income, so it is private too.
 - Support staff cannot look at an employee's private data to help them.
 
 ## Revisit when
 
 - A third-party administrator needs several employers.
-- Allowances by age are published to real screens.
 - Measurements show that the policies slow down a list.

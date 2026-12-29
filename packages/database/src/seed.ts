@@ -33,17 +33,14 @@ export interface SeedTenant {
   readonly worksites: Workforce['worksites'];
 }
 
-/** The part of each example workforce that is stored, with some records placed near a limit. */
-const chosen = [1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 34, 38];
 const linked = [12, 13, 14];
 
 function tenant(key: string, name: string, order: number, workforce: Workforce): SeedTenant {
   const title = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
-  const employees = chosen.flatMap((number) => {
-    const employee = workforce.employees[number - 1];
-    if (!employee) return [];
+  const employees = workforce.employees.map((employee, index) => {
+    const number = index + 1;
     const label = `${title} employee ${String(number).padStart(3, '0')} (Synthetic)`;
-    return [{ ...employee, name: label, recordId: idFor(`${key} employee ${String(number)}`) }];
+    return { ...employee, name: label, recordId: idFor(`${key} employee ${String(number)}`) };
   });
   const user = (
     place: number,
@@ -108,8 +105,11 @@ function classOf({ employment, worksite }: Employee): string {
 const json = (value: unknown) =>
   JSON.stringify(value, (_key, item: unknown) => (typeof item === 'bigint' ? String(item) : item));
 
+const setUser = (trx: Transaction<Database>, id: string) =>
+  sql`SELECT set_config('app.user_id', ${id}, true)`.execute(trx);
+
 async function insertUser(trx: Transaction<Database>, issuer: string, user: SeedUser) {
-  await sql`SELECT set_config('app.user_id', ${user.id}, true)`.execute(trx);
+  await setUser(trx, user.id);
   await trx
     .insertInto('app.app_user')
     .values({
@@ -122,88 +122,128 @@ async function insertUser(trx: Transaction<Database>, issuer: string, user: Seed
     .execute();
 }
 
-async function insertTenant(trx: Transaction<Database>, issuer: string, item: SeedTenant) {
+/** What the employer holds that rows from before these columns lack. */
+const employerRecord = (employee: Employee) => ({
+  date_of_birth: employee.dateOfBirth,
+  hired_on: employee.hiredOn,
+  ichra_effective_on: employee.ichraEffectiveOn,
+  dependent_count: json(
+    employee.dependents.map(({ from, value }) => ({ from, value: value.length })),
+  ),
+  home_of_record: json(employee.residence),
+});
+
+async function insertEmployee(
+  trx: Transaction<Database>,
+  item: SeedTenant,
+  employee: SeedTenant['employees'][number],
+) {
+  const user = item.users.find(({ employeeId }) => employeeId === employee.recordId);
+  const pay = employee.pay.kind === 'HOURLY' ? employee.pay.rate : employee.pay.monthly;
+  await trx
+    .insertInto('app.employee')
+    .values({
+      tenant_id: item.id,
+      id: employee.recordId,
+      user_id: user?.id ?? null,
+      name: employee.name,
+      classes: [classOf(employee)],
+      employment: json(employee.employment),
+      worksites: json(
+        employee.worksite.map(({ from, value }) => {
+          const site = item.worksites.find(({ id }) => id === value);
+          return { from, value: site ? { name: site.name, countyFips: site.countyFips } : null };
+        }),
+      ),
+      pay_kind: employee.pay.kind,
+      pay: json(pay),
+      annual_wages: json({
+        cents: employee.w2.annualWages,
+        monthsEmployed: employee.w2.monthsEmployed,
+        status: employee.w2.wages,
+      }),
+      ...employerRecord(employee),
+    })
+    .execute();
+  if (!user) return;
+  // Only the linked user's context may write the private record.
+  await setUser(trx, user.id);
+  await trx
+    .insertInto('app.employee_private')
+    .values({
+      tenant_id: item.id,
+      employee_id: employee.recordId,
+      household_income: json(employee.householdIncome),
+      household_members: json(
+        employee.dependents.map(({ from, value }) => ({
+          from,
+          value: [
+            { relationship: 'SELF', usesTobacco: employee.usesTobacco },
+            ...value.map(({ relationship, dateOfBirth, usesTobacco }) => ({
+              relationship,
+              dateOfBirth,
+              usesTobacco,
+            })),
+          ],
+        })),
+      ),
+      residence: json(employee.residence),
+    })
+    .execute();
+}
+
+/** Adds what is missing. Records that are complete stay as they are, with any edit made since. */
+async function seedTenant(trx: Transaction<Database>, issuer: string, item: SeedTenant) {
   // Row policies bind the owner too, so each tenant is written in its own context.
   await sql`SELECT set_config('app.tenant_id', ${item.id}, true)`.execute(trx);
   const existing = await trx.selectFrom('app.tenant').select('id').executeTakeFirst();
-  if (existing) return false;
-  await trx.insertInto('app.tenant').values({ id: item.id, name: item.name }).execute();
-  for (const user of item.users) {
-    await insertUser(trx, issuer, user);
-    if (user.role)
+  if (!existing) {
+    await trx.insertInto('app.tenant').values({ id: item.id, name: item.name }).execute();
+    for (const user of item.users) {
+      await insertUser(trx, issuer, user);
+      if (user.role)
+        await trx
+          .insertInto('app.membership')
+          .values({ tenant_id: item.id, user_id: user.id, role: user.role })
+          .execute();
+    }
+  }
+  // An administrator of the tenant sees every record, which shows what is there already.
+  await setUser(trx, item.users[0]?.id ?? '');
+  const stored = await trx
+    .selectFrom('app.employee')
+    .select(['id', sql<boolean>`home_of_record IS NOT NULL`.as('complete')])
+    .execute();
+  const complete = new Map(stored.map((row) => [row.id, row.complete]));
+  let changed = !existing;
+  for (const employee of item.employees) {
+    const found = complete.get(employee.recordId);
+    if (found === true) continue;
+    changed = true;
+    if (found === undefined) {
+      await insertEmployee(trx, item, employee);
+      await setUser(trx, item.users[0]?.id ?? '');
+    } else
       await trx
-        .insertInto('app.membership')
-        .values({ tenant_id: item.id, user_id: user.id, role: user.role })
+        .updateTable('app.employee')
+        .set(employerRecord(employee))
+        .where('id', '=', employee.recordId)
         .execute();
   }
-  for (const employee of item.employees) {
-    const user = item.users.find(({ employeeId }) => employeeId === employee.recordId);
-    const pay = employee.pay.kind === 'HOURLY' ? employee.pay.rate : employee.pay.monthly;
-    await trx
-      .insertInto('app.employee')
-      .values({
-        tenant_id: item.id,
-        id: employee.recordId,
-        user_id: user?.id ?? null,
-        name: employee.name,
-        classes: [classOf(employee)],
-        employment: json(employee.employment),
-        worksites: json(
-          employee.worksite.map(({ from, value }) => {
-            const site = item.worksites.find(({ id }) => id === value);
-            return { from, value: site ? { name: site.name, countyFips: site.countyFips } : null };
-          }),
-        ),
-        pay_kind: employee.pay.kind,
-        pay: json(pay),
-        annual_wages: json({
-          cents: employee.w2.annualWages,
-          monthsEmployed: employee.w2.monthsEmployed,
-          status: employee.w2.wages,
-        }),
-      })
-      .execute();
-    if (!user) continue;
-    // Only the linked user's context may write the private record.
-    await sql`SELECT set_config('app.user_id', ${user.id}, true)`.execute(trx);
-    const self = {
-      relationship: 'SELF',
-      dateOfBirth: employee.dateOfBirth,
-      usesTobacco: employee.usesTobacco,
-    };
-    await trx
-      .insertInto('app.employee_private')
-      .values({
-        tenant_id: item.id,
-        employee_id: employee.recordId,
-        household_income: json(employee.householdIncome),
-        household_members: json(
-          employee.dependents.map(({ from, value }) => ({
-            from,
-            value: [
-              self,
-              ...value.map(({ relationship, dateOfBirth, usesTobacco }) => ({
-                relationship,
-                dateOfBirth,
-                usesTobacco,
-              })),
-            ],
-          })),
-        ),
-        residence: json(employee.residence),
-      })
-      .execute();
-  }
-  return true;
+  return { added: !existing, changed };
 }
 
-/** Stores the synthetic tenants as the owner role. Tenants that exist are left as they are. */
+/** Stores the synthetic tenants as the owner role and names those that were added or completed. */
 export async function seed(owner: Kysely<Database>, issuer: string): Promise<string[]> {
   return owner.transaction().execute(async (trx) => {
-    const added: string[] = [];
-    for (const item of seedTenants)
-      if (await insertTenant(trx, issuer, item)) added.push(item.name);
-    if (added.length === seedTenants.length) await insertUser(trx, issuer, unassignedUser);
-    return added;
+    const changed: string[] = [];
+    let added = 0;
+    for (const item of seedTenants) {
+      const result = await seedTenant(trx, issuer, item);
+      if (result.changed) changed.push(item.name);
+      if (result.added) added += 1;
+    }
+    if (added === seedTenants.length) await insertUser(trx, issuer, unassignedUser);
+    return changed;
   });
 }

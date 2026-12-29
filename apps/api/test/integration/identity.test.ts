@@ -394,6 +394,27 @@ describe('employee privacy', () => {
     },
   );
 
+  it.each(employers)(
+    'gives the %s the birth date, dependent count and home on record',
+    async (role) => {
+      const { body } = await ask(
+        `prairie.${role}`,
+        '{ employees { id dateOfBirth dependentCount { from count } homeOfRecord { from countyFips zipCode } } }',
+      );
+      const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
+      expect((body.data?.employees as { id: string }[]).sort(byId)).toEqual(
+        prairie.employees
+          .map(({ recordId, dateOfBirth, dependents, residence }) => ({
+            id: encodeId('employee', recordId),
+            dateOfBirth,
+            dependentCount: dependents.map(({ from, value }) => ({ from, count: value.length })),
+            homeOfRecord: residence.map(({ from, value }) => ({ from, ...value })),
+          }))
+          .sort(byId),
+      );
+    },
+  );
+
   it.each([prairie, harbor])(
     'gives each employee of $name only their own record',
     async (tenant) => {
@@ -404,6 +425,13 @@ describe('employee privacy', () => {
         expect(body.data?.me).toMatchObject({
           employee: { id: encodeId('employee', user.employeeId ?? ''), name: own?.name },
           private: {
+            householdMembers: own?.dependents.map(({ from, value }) => ({
+              from,
+              members: [
+                { relationship: 'SELF', dateOfBirth: own.dateOfBirth },
+                ...value.map(({ relationship, dateOfBirth }) => ({ relationship, dateOfBirth })),
+              ],
+            })),
             householdIncome: own?.householdIncome.map(({ from, value }) => ({
               from,
               cents: String(value),

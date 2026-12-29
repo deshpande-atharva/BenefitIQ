@@ -33,11 +33,14 @@ export interface AnnualWages {
   readonly status: 'FINAL' | 'PROJECTED';
 }
 
-export interface HouseholdMember {
-  readonly relationship: 'SELF' | 'SPOUSE' | 'CHILD';
-  readonly dateOfBirth: string;
-  readonly usesTobacco: boolean;
-}
+/** The employee's own date of birth is in the employer's record, so it is not repeated here. */
+export type HouseholdMember =
+  | { readonly relationship: 'SELF'; readonly usesTobacco: boolean }
+  | {
+      readonly relationship: 'SPOUSE' | 'CHILD';
+      readonly dateOfBirth: string;
+      readonly usesTobacco: boolean;
+    };
 
 export interface ResidenceRecord {
   readonly countyFips: string;
@@ -56,6 +59,13 @@ export interface EmployeeTable {
   pay_kind: 'HOURLY' | 'SALARIED';
   pay: Json<readonly Since<string>[]>;
   annual_wages: Json<AnnualWages>;
+  date_of_birth: string;
+  hired_on: string;
+  /** The first day on which the ICHRA can take effect for the employee. */
+  ichra_effective_on: string;
+  /** How many, and never who. */
+  dependent_count: Json<readonly Since<number>[]>;
+  home_of_record: Json<readonly Since<ResidenceRecord>[]>;
 }
 
 export interface EmployeePrivateTable {

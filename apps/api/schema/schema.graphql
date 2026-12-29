@@ -91,11 +91,22 @@ type Employee {
   "Hourly rate or monthly salary, by the first day it applies."
   pay: [AmountPeriod!]!
   annualWages: AnnualWages!
+  "The employee's own. It fixes the age that allowances and the safe harbors use."
+  dateOfBirth: Date!
+  "How many dependents the employer has on record, and never who they are."
+  dependentCount: [CountPeriod!]!
+  "The county and ZIP code the employer has on record."
+  homeOfRecord: [ResidencePeriod!]!
 }
 
 enum PayKind {
   HOURLY
   SALARIED
+}
+
+type CountPeriod {
+  from: Date!
+  count: Int!
 }
 
 type EmploymentPeriod {

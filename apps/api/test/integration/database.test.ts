@@ -58,6 +58,7 @@ describe('PostgreSQL environment', () => {
       '0005_lcsp_tables',
       '0006_identity_and_tenancy',
       '0007_sessions',
+      '0008_employer_records',
     ];
     expect(firstRun).toEqual(names);
     const { rows } = await ownerPool.query('SELECT name FROM app.kysely_migration ORDER BY name');

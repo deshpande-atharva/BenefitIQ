@@ -1,5 +1,5 @@
 import { Kysely, PostgresDialect } from 'kysely';
-import { Pool, type PoolConfig } from 'pg';
+import { Pool, TypeOverrides, types, type PoolConfig } from 'pg';
 import type { ImporterConfig, MigrationConfig, RuntimeConfig } from './config.ts';
 import type { IdentityTables } from './identity-tables.ts';
 import type { PublishedViews } from './published-views.ts';
@@ -10,6 +10,10 @@ export interface Database extends PublishedViews, IdentityTables {
 
 const connectionTimeoutMillis = 3_000;
 
+/** Dates stay text. The driver would otherwise turn a calendar date into a local midnight. */
+const textDates = new TypeOverrides();
+textDates.setTypeParser(types.builtins.DATE, (value) => value);
+
 export function createPool(
   config: { DB_HOST: string; DB_PORT: number; DB_NAME: string },
   options: Pick<PoolConfig, 'user' | 'password' | 'application_name'> & PoolConfig,
@@ -19,6 +23,7 @@ export function createPool(
     port: config.DB_PORT,
     database: config.DB_NAME,
     connectionTimeoutMillis,
+    types: textDates,
     ...options,
   });
 }

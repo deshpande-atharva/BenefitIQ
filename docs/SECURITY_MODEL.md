@@ -51,14 +51,27 @@ sequenceDiagram
 
 ## Who sees what
 
-| Data                                                                       | Employer roles of the tenant | The employee | Other employees | Other tenants |
-| -------------------------------------------------------------------------- | ---------------------------- | ------------ | --------------- | ------------- |
-| Name, classes, employment status, worksites, pay and wages                 | Yes                          | Their own    | No              | No            |
-| Household income, household members with dates of birth, residence history | **No**                       | Their own    | No              | No            |
+| Data                                                                | Employer roles of the tenant | The employee | Other employees | Other tenants |
+| ------------------------------------------------------------------- | ---------------------------- | ------------ | --------------- | ------------- |
+| Fields in the next table                                            | Yes                          | Their own    | No              | No            |
+| Household income, dependents with dates of birth, residence history | **No**                       | Their own    | No              | No            |
+| Result of the employee premium tax credit test                      | **No**                       | Their own    | No              | No            |
 
-The database enforces both rows of this table. An employer administrator who could run any SQL as the API's role would still read no household data.
+The database enforces the first two rows. An employer administrator who could run any SQL as the API's role would still read no household data.
 
-An employee's date of birth is part of the household record, so employers cannot see it. Age-based allowances will need a decision about this.
+### Why an employer may see each field
+
+| Field in `app.employee`                | Why the employer needs it                                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Name, employment status, classes       | It decides who is offered an ICHRA. Classes follow 26 CFR 54.9802-4(d).                                                                                                  |
+| Worksites                              | The location safe harbor uses the primary site of employment, proposed 26 CFR 54.4980H-5(f)(6).                                                                          |
+| Pay and wages                          | The W-2 and rate-of-pay safe harbors use them.                                                                                                                           |
+| Own date of birth                      | The safe harbor uses the employee's age, proposed 26 CFR 54.4980H-5(f)(7). Allowances may rise with age within the 3:1 limit of 26 CFR 54.9802-4(c)(3).                  |
+| Number of dependents, by date          | Allowances may rise with the number of dependents, 26 CFR 54.9802-4(c)(3). The employer sees the number, not who they are.                                               |
+| County and ZIP code of record, by date | The location rule for people who work remotely, proposed 26 CFR 54.4980H-5(f)(6). It is what the employee gave to payroll, not the residence history in the private row. |
+| Hire date, first month of the ICHRA    | The rule for new hires, 26 CFR 54.9802-4(d)(5), and the date on which the safe harbor reads the age.                                                                     |
+
+The employee premium tax credit test uses household income, so its result would reveal something about that income. Employers never see it, for one person or in a total.
 
 ### Rule for later features
 

@@ -31,7 +31,19 @@ const amounts = (periods: readonly Since<string>[]) =>
 const employees = (trx: ScopedDatabase) =>
   trx
     .selectFrom('app.employee')
-    .select(['id', 'name', 'classes', 'employment', 'worksites', 'pay_kind', 'pay', 'annual_wages'])
+    .select([
+      'id',
+      'name',
+      'classes',
+      'employment',
+      'worksites',
+      'pay_kind',
+      'pay',
+      'annual_wages',
+      'date_of_birth',
+      'dependent_count',
+      'home_of_record',
+    ])
     .orderBy('name')
     .orderBy('id');
 
@@ -50,6 +62,9 @@ const showEmployee = (row: EmployeeRow) => ({
   payKind: row.pay_kind satisfies EmployeeTable['pay_kind'],
   pay: amounts(row.pay),
   annualWages: row.annual_wages,
+  dateOfBirth: row.date_of_birth,
+  dependentCount: row.dependent_count.map(({ from, value }) => ({ from, count: value })),
+  homeOfRecord: row.home_of_record.map(({ from, value }) => ({ from, ...value })),
 });
 
 async function recordSession(context: RequestContext, action: 'SIGN_IN' | 'SIGN_OUT') {
@@ -124,7 +139,11 @@ export const createResolvers = (service: ServiceInfo) => ({
             householdIncome: amounts(own.household_income),
             householdMembers: own.household_members.map(({ from, value }) => ({
               from,
-              members: value,
+              members: value.map((member) =>
+                member.relationship === 'SELF'
+                  ? { ...member, dateOfBirth: row.date_of_birth }
+                  : member,
+              ),
             })),
             residence: own.residence.map(({ from, value }) => ({ from, ...value })),
           },

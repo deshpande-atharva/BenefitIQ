@@ -26,13 +26,16 @@ class SqlFileProvider implements MigrationProvider {
   }
 }
 
-export async function migrateToLatest(db: Kysely<Database>): Promise<string[]> {
+/** Runs what is outstanding, up to and including `last` when it is named. */
+export async function migrateToLatest(db: Kysely<Database>, last?: string): Promise<string[]> {
   const migrator = new Migrator({
     db,
     provider: new SqlFileProvider(),
     migrationTableSchema: 'app',
   });
-  const { error, results } = await migrator.migrateToLatest();
+  const { error, results } = await (last === undefined
+    ? migrator.migrateToLatest()
+    : migrator.migrateTo(last));
   if (error !== undefined) {
     const failed = results?.find((result) => result.status === 'Error')?.migrationName;
     throw new Error(failed ? `Migration ${failed} failed` : 'Migration run failed', {

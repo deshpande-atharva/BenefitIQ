@@ -28,6 +28,7 @@
 
 ### Changed
 
+- Employers can see an employee's own date of birth, number of dependents and county of record. Who the dependents are, household income and the residence history stay private.
 - Signing out sends no token through the browser. The web app revokes the tokens at the provider itself.
 - An employee who opts out of an affordable ICHRA gets a net cost, because no tax credit is possible.
 - CMS workbooks are read with yauzl and sax. An oversized part is refused before it is read.

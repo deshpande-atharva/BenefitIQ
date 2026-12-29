@@ -29,6 +29,6 @@ it('holds only synthetic people, in the roles each tenant needs', () => {
       'EMPLOYER_VIEWER',
       ...Array.from({ length: 3 }, () => 'EMPLOYEE'),
     ]);
-    expect(employees).toHaveLength(12);
+    expect(employees).toHaveLength(42);
   }
 });

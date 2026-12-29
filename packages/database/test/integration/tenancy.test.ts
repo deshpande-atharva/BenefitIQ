@@ -473,8 +473,145 @@ describe('the context wrappers', () => {
   });
 });
 
+describe('employer records', () => {
+  it.each(employers.map((user) => [user.role, user] as const))(
+    '%s sees birth dates, dependent counts and homes of record, and no household data',
+    async (_role, user) => {
+      const context = { user: user.id, tenant: prairie.id };
+      const { rows } = await inContext(runtime, context, (client) =>
+        client.query(
+          `SELECT id::text, date_of_birth AS born, dependent_count AS dependents, home_of_record AS home
+             FROM app.employee ORDER BY id`,
+        ),
+      );
+      expect(rows).toEqual(
+        prairie.employees
+          .toSorted((a, b) => (a.recordId < b.recordId ? -1 : 1))
+          .map(({ recordId, dateOfBirth, dependents, residence }) => ({
+            id: recordId,
+            born: dateOfBirth,
+            dependents: dependents.map(({ from, value }) => ({ from, value: value.length })),
+            home: residence,
+          })),
+      );
+      const hidden = await inContext(runtime, context, (client) =>
+        client.query(
+          'SELECT household_income, household_members, residence FROM app.employee_private',
+        ),
+      );
+      expect(hidden.rows).toEqual([]);
+    },
+  );
+
+  it('keep the own date of birth out of the private record', async () => {
+    const context = { user: employee.id, tenant: prairie.id };
+    const { rows } = await inContext(runtime, context, (client) =>
+      client.query<{ own: unknown }>(
+        `SELECT jsonb_path_query(household_members, '$[0].value[*] ? (@.relationship == "SELF")') AS own
+           FROM app.employee_private`,
+      ),
+    );
+    expect(rows).toEqual([
+      { own: { relationship: 'SELF', usesTobacco: expect.any(Boolean) as boolean } },
+    ]);
+    await expect(
+      inContext(ownerPool, context, (client) =>
+        client.query(`UPDATE app.employee_private SET household_members =
+          '[{"from": "2027-01-01", "value": [{"relationship": "SELF", "dateOfBirth": "1980-01-01"}]}]'`),
+      ),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'own_birth_date_not_private' });
+  });
+});
+
 it('seeds each tenant once', async () => {
   expect(await seed(owner, issuer)).toEqual([]);
+});
+
+it('moves birth dates out of older private records and completes them from the seed', async () => {
+  const admin = createPool(loadRuntimeConfig(webEnv), {
+    user: 'postgres',
+    password: 'test-superuser',
+    max: 1,
+  });
+  await admin.query('CREATE DATABASE older TEMPLATE template0 OWNER benefitiq_owner');
+  await admin.end();
+  const older = createKysely(createOwnerPool(loadMigrationConfig({ ...webEnv, DB_NAME: 'older' })));
+  const setContext = (user: string) =>
+    sql`SELECT set_config('app.user_id', ${user}, true), set_config('app.tenant_id', ${prairie.id}, true)`;
+  try {
+    await sql`CREATE SCHEMA app`.execute(older);
+    await sql`CREATE SCHEMA plan`.execute(older);
+    await sql`CREATE SCHEMA auth`.execute(older);
+    await migrateToLatest(older, '0007_sessions');
+    const own = prairie.employees.find(({ recordId }) => recordId === employee.employeeId);
+    const unlinked = prairie.employees[0];
+    await older.transaction().execute(async (trx) => {
+      await setContext(employee.id).execute(trx);
+      await sql`INSERT INTO app.tenant (id, name) VALUES (${prairie.id}, ${prairie.name})`.execute(
+        trx,
+      );
+      for (const user of prairie.users) {
+        await setContext(user.id).execute(trx);
+        await sql`INSERT INTO app.app_user VALUES
+          (${user.id}, ${issuer}, ${user.subject}, ${user.displayName}, ${user.username})`.execute(
+          trx,
+        );
+        await sql`INSERT INTO app.membership VALUES (${prairie.id}, ${user.id}, ${user.role})`.execute(
+          trx,
+        );
+      }
+      await setContext(employee.id).execute(trx);
+      for (const [id, user] of [
+        [own?.recordId, employee.id],
+        [unlinked?.recordId, null],
+      ])
+        await sql`INSERT INTO app.employee VALUES (${prairie.id}, ${id}, ${user}, 'Old (Synthetic)',
+          '{part-time}', '[]', '[]', 'HOURLY', '[]', '{}')`.execute(trx);
+      const member = { relationship: 'SELF', dateOfBirth: own?.dateOfBirth, usesTobacco: true };
+      const child = { relationship: 'CHILD', dateOfBirth: '2015-01-01', usesTobacco: false };
+      await sql`INSERT INTO app.employee_private VALUES (${prairie.id}, ${own?.recordId}, '[]',
+        ${JSON.stringify([{ from: '2027-01-01', value: [member, child] }])}, '[]')`.execute(trx);
+    });
+
+    expect((await migrateToLatest(older))[0]).toBe('0008_employer_records');
+    const read = () =>
+      older.transaction().execute(async (trx) => {
+        await setContext(employee.id).execute(trx);
+        const { rows } = await sql<{ born: string; name: string; members: unknown }>`
+          SELECT e.date_of_birth AS born, e.name, p.household_members AS members
+            FROM app.employee e JOIN app.employee_private p ON p.employee_id = e.id`.execute(trx);
+        return rows;
+      });
+    const moved = {
+      born: own?.dateOfBirth,
+      name: 'Old (Synthetic)',
+      members: [
+        {
+          from: '2027-01-01',
+          value: [
+            { relationship: 'SELF', usesTobacco: true },
+            { relationship: 'CHILD', dateOfBirth: '2015-01-01', usesTobacco: false },
+          ],
+        },
+      ],
+    };
+    expect(await read()).toEqual([moved]);
+
+    expect(await seed(older, issuer)).toEqual([prairie.name, harbor.name]);
+    expect(await seed(older, issuer)).toEqual([]);
+    expect(await read()).toEqual([moved]);
+    const records = await older.transaction().execute(async (trx) => {
+      await setContext(prairie.users[0]?.id ?? '').execute(trx);
+      return trx.selectFrom('app.employee').select(['id', 'date_of_birth', 'hired_on']).execute();
+    });
+    expect(records).toHaveLength(prairie.employees.length);
+    expect(records.find(({ id }) => id === unlinked?.recordId)).toMatchObject({
+      date_of_birth: unlinked?.dateOfBirth,
+      hired_on: unlinked?.hiredOn,
+    });
+  } finally {
+    await older.destroy();
+  }
 });
 
 it('keeps the web role out of every other schema', async () => {
