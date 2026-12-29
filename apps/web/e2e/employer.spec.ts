@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { saidOn, signIn, tabTo, violations } from './people';
+import { overflowOn, saidOn, signIn, tabTo, violations } from './people';
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 
@@ -76,7 +76,6 @@ test('the employer journey works with the keyboard alone', async ({ page }) => {
   await tabTo(page, /^ICHRA terms$/);
   await page.keyboard.press('Enter');
   await expect(heading(page, 'ICHRA terms for 2027')).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Classes of employees' })).toBeVisible();
   await tabTo(page, /rules that were checked$/);
   await page.keyboard.press('Enter');
   await expect(page.locator('details[open]')).toHaveCount(1);
@@ -121,4 +120,15 @@ test('each side is refused the pages of the other', async ({ browser }) => {
     '/employer/safe-harbors',
     '/employer/classes',
   ]);
+});
+
+test('employer pages fit a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signIn(page, 'prairie.viewer@example.test', '/employer/policy');
+  for (const path of ['/employer/policy', '/employer/safe-harbors', '/employer/classes']) {
+    await page.goto(path);
+    await expect(page.getByRole('table').first()).toBeVisible();
+    expect(await overflowOn(page)).toBeLessThanOrEqual(0);
+    expect(await violations(page)).toEqual([]);
+  }
 });

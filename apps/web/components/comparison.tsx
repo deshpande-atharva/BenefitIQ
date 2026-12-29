@@ -143,7 +143,7 @@ function RankingTable({ ranking, planOf, link }: TableProps) {
     <section aria-labelledby="ranking-heading">
       <h2 id="ranking-heading">{scenario.title}</h2>
       <p className="muted">
-        {scenario.label} {scenario.source}
+        {scenario.label}. {scenario.source}
       </p>
       <p role="status">
         {ranked.length} plans, ordered by total cost in “{scenario.title}” only, lowest first.

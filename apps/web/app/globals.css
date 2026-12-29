@@ -57,7 +57,9 @@ nav ul {
   list-style: none;
 }
 
-main.wide {
+main.wide,
+header:has(+ main.wide),
+main.wide + footer {
   max-width: 80rem;
 }
 
@@ -168,6 +170,8 @@ th .muted {
 }
 
 .scroll {
+  /* Keeps the hidden parts of names inside, which would otherwise widen the page. */
+  position: relative;
   overflow-x: auto;
 }
 
@@ -181,6 +185,16 @@ th .muted {
 
 .scroll th[scope='row'] {
   min-width: 11rem;
+}
+
+.scroll td.wide {
+  min-width: 18rem;
+}
+
+.wide > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .scroll details {
@@ -253,6 +267,10 @@ summary {
   gap: 0.5rem 0.75rem;
   align-items: center;
   margin-block: 1rem;
+}
+
+.choices > div {
+  max-width: 100%;
 }
 
 .choices fieldset {

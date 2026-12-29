@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { adviceOn, saidOn, signIn, tabTo, violations } from './people';
+import { adviceOn, overflowOn, saidOn, signIn, tabTo, violations } from './people';
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 const standing = (page: Page) => page.locator('[data-standing]');
@@ -197,7 +197,6 @@ test('the employee journey works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(heading(page, 'Plan detail')).toBeFocused();
   await page.goto('/household');
-  await expect(page.getByRole('button', { name: 'Save and recalculate' })).toBeVisible();
   await tabTo(page, /^Yearly household income/);
   await page.keyboard.press('Control+A');
   await page.keyboard.type('nothing');
@@ -206,4 +205,20 @@ test('the employee journey works with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('alert')).toContainText('Nothing was saved.');
   await tabTo(page, /^Yearly household income/);
   await expect(page.getByLabel('Yearly household income, in dollars')).toBeFocused();
+});
+
+test('employee pages fit a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signIn(page, 'prairie.employee1@example.test', '/offer');
+  for (const [path, content] of [
+    ['/offer', page.getByRole('region', { name: 'What your employer offers' })],
+    ['/compare', ranking(page)],
+    ['/plans/90001WI0010002-01', page.getByRole('region', { name: 'Service by service' })],
+    ['/household', page.getByRole('button', { name: 'Save and recalculate' })],
+  ] as const) {
+    await page.goto(path);
+    await expect(content).toBeVisible();
+    expect(await overflowOn(page)).toBeLessThanOrEqual(0);
+    expect(await violations(page)).toEqual([]);
+  }
 });

@@ -26,6 +26,8 @@ export const violations = async (page: Page) =>
 
 /** Presses Tab until the focus is on the control with this name. */
 export async function tabTo(page: Page, name: RegExp, limit = 60): Promise<void> {
+  // Controls arrive with the content, so counting starts when nothing is loading any more.
+  await page.locator('.loading').first().waitFor({ state: 'detached' });
   for (let presses = 0; presses < limit; presses += 1) {
     await page.keyboard.press('Tab');
     const label = await page.evaluate(() => {
@@ -59,3 +61,7 @@ const advice =
 
 /** Words that would turn a comparison into advice. */
 export const adviceOn = async (page: Page) => advice.exec(await saidOn(page))?.[0] ?? null;
+
+/** How far the page is wider than the window. Only a table may scroll sideways, inside its frame. */
+export const overflowOn = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

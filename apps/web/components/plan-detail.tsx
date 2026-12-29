@@ -93,7 +93,7 @@ function Lines({ evaluation }: { evaluation: Evaluation }) {
                   <Amount amount={line[key]} explain={key === 'deductible'} />
                 </td>
               ))}
-              <td>
+              <td className="wide">
                 <Accumulators line={line} />
               </td>
             </tr>
@@ -138,7 +138,7 @@ export function PlanDetail({ detail }: { detail: Detail }) {
           <section aria-labelledby="total-heading">
             <h3 id="total-heading">Your year with this care: {scenario.title}</h3>
             <p className="muted">
-              {scenario.label} {scenario.source}
+              {scenario.label}. {scenario.source}
             </p>
             <p className="outcome">
               Total cost: <Amount amount={evaluation.totalHouseholdExpenditure} />
