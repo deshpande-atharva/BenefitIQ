@@ -29,12 +29,7 @@ async function parse(chunks: AsyncIterable<Buffer>, handlers: Handlers): Promise
   parser.ontext = (value) => handlers.text?.(value);
   parser.oncdata = (value) => handlers.text?.(value);
   parser.onclosetag = (name) => handlers.close?.(localName(name));
-  let bytes = 0;
-  for await (const chunk of chunks) {
-    bytes += chunk.length;
-    if (bytes > maximumPartBytes) throw new Error('A part of the workbook is too large');
-    parser.write(decoder.decode(chunk, { stream: true }));
-  }
+  for await (const chunk of chunks) parser.write(decoder.decode(chunk, { stream: true }));
   parser.write(decoder.decode()).close();
 }
 
@@ -163,6 +158,9 @@ export async function readSheets(
       async (handlers) => {
         const entry = entries.get(name);
         if (!entry) throw new Error(`The workbook has no part ${name}`);
+        // The stream fails if the part turns out larger than the archive declares.
+        if (entry.uncompressedSize > maximumPartBytes)
+          throw new Error('A part of the workbook is too large');
         await parse(await zip.openReadStreamPromise(entry), handlers);
       };
 
