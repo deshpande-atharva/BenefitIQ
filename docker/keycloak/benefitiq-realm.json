@@ -1,0 +1,262 @@
+{
+  "realm": "benefitiq",
+  "displayName": "BenefitIQ (local, synthetic people)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "defaultSignatureAlgorithm": "RS256",
+  "accessTokenLifespan": 300,
+  "accessCodeLifespan": 60,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "clients": [
+    {
+      "clientId": "benefitiq-web",
+      "name": "BenefitIQ web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${IDP_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["${WEB_BASE_URL}/auth/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${WEB_BASE_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "benefitiq-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000101",
+      "username": "prairie.admin@example.test",
+      "email": "prairie.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000102",
+      "username": "prairie.approver@example.test",
+      "email": "prairie.approver@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Approver",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000103",
+      "username": "prairie.viewer@example.test",
+      "email": "prairie.viewer@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000104",
+      "username": "prairie.employee1@example.test",
+      "email": "prairie.employee1@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Employee1",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000105",
+      "username": "prairie.employee2@example.test",
+      "email": "prairie.employee2@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Employee2",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000106",
+      "username": "prairie.employee3@example.test",
+      "email": "prairie.employee3@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Prairie Employee3",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000201",
+      "username": "harbor.admin@example.test",
+      "email": "harbor.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000202",
+      "username": "harbor.approver@example.test",
+      "email": "harbor.approver@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Approver",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000203",
+      "username": "harbor.viewer@example.test",
+      "email": "harbor.viewer@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000204",
+      "username": "harbor.employee1@example.test",
+      "email": "harbor.employee1@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Employee1",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000205",
+      "username": "harbor.employee2@example.test",
+      "email": "harbor.employee2@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Employee2",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000206",
+      "username": "harbor.employee3@example.test",
+      "email": "harbor.employee3@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Harbor Employee3",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3f1c7a52-6b0e-4d8a-9c41-000000000301",
+      "username": "unassigned@example.test",
+      "email": "unassigned@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Synthetic",
+      "lastName": "Unassigned",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${IDP_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
