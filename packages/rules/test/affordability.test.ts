@@ -53,7 +53,7 @@ import {
   table,
   tables,
 } from './support/affordability.ts';
-import { adult, plan, rate, snapshot, usd } from './support/fixtures.ts';
+import { adult, member, plan, rate, snapshot, usd } from './support/fixtures.ts';
 
 const ages = [
   '0-14',
@@ -461,8 +461,21 @@ describe('input that cannot be read', () => {
       'monthlyAllowance',
       'monthlyContribution',
     ]);
-    expect(problems(illustrateNetCost({ ...input, coverageEffectiveOn: '2027-02-01' }))).toEqual([
-      'coverageEffectiveOn',
+    expect(illustrateNetCost({ ...input, coverageEffectiveOn: '2027-02-01' })).toEqual({
+      status: 'INVALID',
+      problems: [{ path: 'coverageEffectiveOn', message: 'must not be after this month' }],
+    });
+    const assumed = (extra: object) => {
+      const result = illustrateNetCost({ ...input, ...extra });
+      return result.status === 'EVALUATED' ? result.assumptions : null;
+    };
+    // Plan data of another year is never priced, so nothing is assumed about it.
+    expect(assumed({ snapshot: { ...input.snapshot, planYear: 2026 } })).toEqual([]);
+    const child = member('bo', 'CHILD', '2015-03-01');
+    expect(assumed({ members: [adult, child] })).toEqual([
+      'AGE_ON_EFFECTIVE_DATE',
+      'CHILD_LIMIT_RELATIONSHIP',
+      'PREMIUM_MONTHS',
     ]);
     const net = (extra: object) => {
       const result = illustrateNetCost({ ...input, ...extra });

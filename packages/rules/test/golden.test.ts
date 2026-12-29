@@ -680,7 +680,7 @@ describe('comparison', () => {
     if (result.status !== 'EVALUATED') throw new Error('Expected an evaluation');
     expect(knownCents(result.totalHouseholdExpenditure)).toBe(usd('6611.48'));
     expect(result.stamp).toEqual({
-      engineVersion: '1.5.0',
+      engineVersion: '1.6.0',
       datasetVersionId: '7',
       planYear: 2027,
       parameterVersion: '2027.2',

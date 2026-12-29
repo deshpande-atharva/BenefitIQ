@@ -455,6 +455,71 @@ describe('services that cannot be priced', () => {
     expect(deductible(1)).toEqual([usd('300'), usd('1000')]);
   });
 
+  it('widen the out-of-pocket range by the uncertain part of a deductible only', () => {
+    const variant = plan([
+      filed,
+      benefit(names.laboratory, 'Not Applicable', 'No Charge after deductible'),
+    ]);
+    const care = scenario(
+      'care',
+      { ...visit, ...away, allowedAmount: usd('900') },
+      event('LABORATORY', '300'),
+    );
+    const last = run(variant, care).care?.lines[1]?.accumulators;
+    // The laboratory adds between $100 and $300 to what the first service may have added.
+    expect(last?.find((level) => level.limitType === 'MOOP')).toMatchObject({
+      atLeast: usd('100'),
+      atMost: usd('1200'),
+    });
+  });
+
+  it('take services of one position in the order of their ids', () => {
+    const variant = plan([benefit(names.laboratory, 'Not Applicable', 'No Charge')]);
+    const base = scenario('care', event('LABORATORY', '10'));
+    const [first] = base.events;
+    if (!first) throw new Error('Expected an event');
+    const events = ['b', 'a', 'd', 'c'].map((id) => ({ ...first, id, order: 1 }));
+    expect(run(variant, { ...base, events }).care?.lines.map((line) => line.id)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
+  });
+
+  it('count a limit per stay afresh for each stay, and read only whole limit texts', () => {
+    const inpatient = (quantity: string, unit: string) =>
+      plan([
+        benefit(names.inpatient, '$30.00', 'Not Applicable', {
+          quantityLimit: { quantity, unit },
+        }),
+      ]);
+    const coverage = (variant: PlanVariant, units: number) =>
+      run(
+        variant,
+        scenario(
+          'care',
+          event('INPATIENT_STAY', '900', { units }),
+          event('INPATIENT_STAY', '900', { units }),
+        ),
+      ).care?.lines.map((line) =>
+        line.result.state === 'KNOWN' ? line.coverage : line.result.reason,
+      );
+    for (const period of ['Stay', 'Admission'])
+      expect(coverage(inpatient('3', `Days per ${period}`), 3)).toEqual(['COVERED', 'COVERED']);
+    expect(coverage(inpatient('3', 'Days per Year'), 3)).toEqual([
+      'COVERED',
+      'QUANTITY_LIMIT_EXCEEDED',
+    ]);
+    const unread = ['COVERED', 'QUANTITY_LIMIT_NOT_MODELED'];
+    for (const unit of ['Days per Any 2 Years', 'Days per 2 Years of Coverage'])
+      expect(coverage(inpatient('3', unit), 3)).toEqual(unread);
+    expect(coverage(inpatient('3', 'Up to Days per Year'), 1)).toEqual([
+      'QUANTITY_LIMIT_NOT_MODELED',
+      'QUANTITY_LIMIT_NOT_MODELED',
+    ]);
+  });
+
   it('do not lose quantity limits filed per exam or per admission', () => {
     const limited = (quantity: string, unit: string, name: string) =>
       plan([benefit(name, '$30.00', 'Not Applicable', { quantityLimit: { quantity, unit } })]);

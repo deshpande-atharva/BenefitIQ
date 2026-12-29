@@ -5,6 +5,7 @@ import {
   type ExcludedVariant,
   type VariantEligibility,
 } from './eligibility.ts';
+import type { AssumptionId } from './assumptions.ts';
 import type { Cents } from './numeric.ts';
 import { evaluateVariant, stampFor, validateInput, type Invalid } from './evaluate.ts';
 import { parameter } from './parameters.ts';
@@ -30,6 +31,8 @@ export interface ScenarioRanking {
   readonly stamp: Stamp;
   readonly ranked: readonly RankedPlan[];
   readonly unranked: readonly UnrankedPlan[];
+  /** Those that any plan's result in this scenario relies on. */
+  readonly assumptions: readonly AssumptionId[];
 }
 
 /** Two plans whose order depends on the scenario. */
@@ -71,6 +74,10 @@ export interface ComparisonInput {
   readonly scenarios: readonly Scenario[];
   /** All plans in the snapshot when omitted. */
   readonly variantIds?: readonly string[];
+  /** Scales every allowed amount in the rankings. One when omitted. */
+  readonly allowedAmountMultiplier?: Rational;
+  /** Those of the parameter registry when omitted. */
+  readonly sensitivityMultipliers?: readonly Rational[];
 }
 
 function rank(
@@ -82,15 +89,12 @@ function rank(
 ): ScenarioRanking {
   const totals: Omit<RankedPlan, 'rank'>[] = [];
   const unranked: UnrankedPlan[] = [];
+  const used = new Set<AssumptionId>();
   for (const variant of variants) {
     const { variantId } = variant;
-    const amount = evaluateVariant(
-      snapshot,
-      variant,
-      household,
-      scenario,
-      multiplier,
-    ).totalHouseholdExpenditure;
+    const evaluation = evaluateVariant(snapshot, variant, household, scenario, multiplier);
+    const amount = evaluation.totalHouseholdExpenditure;
+    for (const id of evaluation.assumptions) used.add(id);
     if (amount.state === 'KNOWN') totals.push({ variantId, totalCents: amount.cents });
     else unranked.push({ variantId, state: amount.state, gaps: amount.gaps });
   }
@@ -111,7 +115,12 @@ function rank(
       rank: previous?.totalCents === entry.totalCents ? previous.rank : index + 1,
     });
   });
-  return { stamp: stampFor(snapshot, scenario, multiplier), ranked, unranked };
+  return {
+    stamp: stampFor(snapshot, scenario, multiplier),
+    ranked,
+    unranked,
+    assumptions: [...used].toSorted(),
+  };
 }
 
 export function findReversals(scenarios: readonly ScenarioRanking[]): RankingReversal[] {
@@ -176,8 +185,12 @@ export function compare(input: ComparisonInput): Comparison | Invalid {
     return [];
   });
 
-  const rankings = scenarios.map((scenario) => rank(snapshot, variants, household, scenario));
-  const multipliers = parameter('sensitivity-multipliers', 'RATES').rates;
+  const base = input.allowedAmountMultiplier;
+  const rankings = scenarios.map((scenario) => rank(snapshot, variants, household, scenario, base));
+  const multipliers =
+    input.sensitivityMultipliers ?? parameter('sensitivity-multipliers', 'RATES').rates;
+  const isBase = ({ numerator, denominator }: Rational) =>
+    numerator * (base?.denominator ?? 1n) === denominator * (base?.numerator ?? 1n);
   return {
     status: 'COMPARED',
     eligibility,
@@ -186,10 +199,10 @@ export function compare(input: ComparisonInput): Comparison | Invalid {
     reversals: findReversals(rankings),
     sensitivity: scenarios.flatMap((scenario, index) =>
       multipliers.flatMap((multiplier) => {
-        const base = rankings[index];
-        if (!base || multiplier.numerator === multiplier.denominator) return [];
+        const ranking = rankings[index];
+        if (!ranking || isBase(multiplier)) return [];
         const scaled = rank(snapshot, variants, household, scenario, multiplier);
-        return [{ stamp: scaled.stamp, changes: rankChanges(base, scaled) }];
+        return [{ stamp: scaled.stamp, changes: rankChanges(ranking, scaled) }];
       }),
     ),
     worstCases: variants.map((variant) => ({

@@ -1,4 +1,4 @@
-# Supported-rule boundary, engine 1.5.0
+# Supported-rule boundary, engine 1.6.0
 
 The engine calculates only what is listed as supported. Anything else gives an Unknown or Unsupported result with a reason code, never a zero and never a guess. "Unknown" means a value is missing. "Unsupported" means the value exists but the engine does not model it.
 

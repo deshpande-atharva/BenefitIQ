@@ -3,6 +3,7 @@ export { assumptions, type Assumption, type AssumptionId } from './assumptions.t
 export { canonicalize } from './canonical.ts';
 export * from './compare.ts';
 export * from './eligibility.ts';
+export { fromExactJson, toExactJson } from './exact-json.ts';
 export {
   engineVersion,
   evaluate,
