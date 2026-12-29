@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -31,6 +31,8 @@ jobs:
         run: npm install --global corepack@0.37.0 && corepack enable
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Pull service images
+        run: docker compose --env-file .env.example -f docker/compose.yaml pull --quiet
       - name: Lint
         run: pnpm run lint
       - name: Typecheck

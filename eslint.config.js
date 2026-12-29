@@ -36,6 +36,21 @@ export default tseslint.config(
     },
   },
   {
+    files: [
+      'apps/*/{src,server,app}/**/*.{ts,tsx}',
+      'packages/{database,data-pipeline}/src/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...['TemplateElement[value.raw', 'Literal[value'].map((node) => ({
+          selector: `${node}=/set_config\\([^)]*,\\s*false\\s*\\)|^\\s*SET\\s+(?!LOCAL\\b)/i]`,
+          message: 'Settings must end with the transaction. A pooled connection would keep them.',
+        })),
+      ],
+    },
+  },
+  {
     files: ['packages/rules/src/**/*.ts'],
     rules: {
       'no-restricted-globals': [
