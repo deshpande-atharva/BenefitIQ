@@ -91,6 +91,22 @@ describe('what an employer can compute', () => {
     expect(validateForEmployer(broken, employer)).toMatchObject({ publishable: false });
   });
 
+  it('checks the class rules without anyone hired after the first day', () => {
+    const { employer } = employerInput();
+    const affected = (employees: typeof employer.employees) =>
+      examplePolicies.slice(1).flatMap((policy) => {
+        const result = validateForEmployer(policy, { ...employer, employees });
+        if (result.status === 'INVALID') throw new Error('invalid');
+        return result.violations.flatMap(({ employeeIds }) => employeeIds);
+      });
+    const [id] = affected(employer.employees);
+    expect(id).toBeDefined();
+    const later = employer.employees.map((employee) =>
+      employee.id === id ? { ...employee, hiredOn: '2027-03-01' } : employee,
+    );
+    expect(affected(later)).not.toContain(id);
+  });
+
   it('names the field of an incomplete record', () => {
     const input = employerInput();
     const [first, ...others] = input.employer.employees;
@@ -218,6 +234,12 @@ describe('the employee’s own results', () => {
         { path: 'householdIncome', message: 'has no value for this month' },
       ],
     });
+    expect(
+      employeeTest(offer, { ...ownRecord('1'), residence: [] }, 'UNDECIDED', silver),
+    ).toMatchObject({ status: 'INVALID', problems: [{ path: 'residence' }] });
+    expect(
+      employeeTest(offer, { ...ownRecord('1'), householdIncome: [] }, 'UNDECIDED', silver),
+    ).toMatchObject({ status: 'INVALID', problems: [{ path: 'householdIncome' }] });
     expect(employeeTest(offer, ownRecord('60000'), 'UNDECIDED', null)).toMatchObject({
       outcome: { state: 'UNKNOWN', gaps: [{ reason: 'PLAN_DATA_NOT_LOADED' }] },
     });
