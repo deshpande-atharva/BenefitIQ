@@ -220,3 +220,157 @@ describe('the detail of a plan', () => {
     });
   });
 });
+
+describe('one plan, line by line', () => {
+  const fields = [
+    'deductible',
+    'copay',
+    'coinsurance',
+    'planPayment',
+    'qualifying',
+    'nonQualifying',
+    'nonCovered',
+  ] as const;
+
+  it('shows each amount of each service under its own name', () => {
+    const { result, view } = evaluated('lean-01', 'high-use');
+    const lines = result.evaluation?.care?.lines ?? [];
+    const scenario = findScenario('high-use');
+    expect(view.evaluation?.lines).toHaveLength(lines.length);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const [index, line] of lines.entries()) {
+      const shown = view.evaluation?.lines[index];
+      if (line.result.state !== 'KNOWN') throw new Error('not known');
+      for (const field of fields)
+        expect(shown?.[field]).toEqual({
+          state: 'KNOWN',
+          cents: String(line.result[field]),
+          atLeastCents: null,
+          gaps: [],
+        });
+      const event = scenario?.events.find(({ id }) => id === line.eventId);
+      expect(shown).toMatchObject({
+        id: line.id,
+        allowedCents: String(line.allowedAmount),
+        allowedAmountIsAssumed: event?.provenance.kind !== 'SOURCED',
+        allowedAmountSource: event?.provenance.reference,
+        accumulators: line.accumulators.map((item) => ({
+          limitType: item.limitType,
+          scope: item.scope,
+          owner: item.owner === 'FAMILY' ? 'FAMILY' : 'MEMBER',
+          limitCents: String(item.limit),
+          atLeastCents: String(item.atLeast),
+          atMostCents: String(item.atMost),
+        })),
+      });
+    }
+  });
+
+  it('names services and tells sourced prices from assumed ones', () => {
+    const { view } = evaluated('rich-01', 'cms-simple-fracture');
+    const lines = view.evaluation?.lines ?? [];
+    expect(lines.map(({ service }) => service)).toContain('X-ray');
+    expect(lines.map(({ service }) => service)).toContain('Emergency room');
+    expect(lines.every(({ allowedAmountIsAssumed }) => !allowedAmountIsAssumed)).toBe(true);
+    const own = evaluated('rich-01', 'high-use').view.evaluation?.lines ?? [];
+    expect(own.some(({ allowedAmountIsAssumed }) => allowedAmountIsAssumed)).toBe(true);
+  });
+
+  it('shows the premium before and after the allowance, and the worst case', () => {
+    const { result, view } = evaluated('rich-01', 'no-use');
+    const known = (cents: string) => expect.objectContaining({ state: 'KNOWN', cents }) as unknown;
+    expect(view.evaluation?.premium).toEqual({
+      months: 12,
+      grossMonthly: known('60000'),
+      allowanceUsedMonthly: known('30000'),
+      netMonthly: known('30000'),
+      netAnnual: known('360000'),
+    });
+    const worst = result.evaluation?.worstCase;
+    expect(view.evaluation?.worstCase?.exclusions).toEqual(worst?.exclusions);
+    expect(view.evaluation?.assumptions.map(({ id }) => id)).toEqual(
+      result.evaluation?.assumptions,
+    );
+    for (const { statement, basis } of view.evaluation?.assumptions ?? [])
+      expect(`${statement}${basis}`).toMatch(/\w/);
+  });
+
+  it('never shows a premium for a plan without rates', () => {
+    const unrated = snapshot(
+      plan(everyBenefit('$10.00', 'Not Applicable'), { variantId: 'x-01', rates: [] }),
+    );
+    const result = evaluateForEmployee(unrated, own, 'x-01', { ...choices, scenarioId: 'no-use' });
+    const variant = unrated.variants[0];
+    const scenario = findScenario('no-use');
+    if (result.status === 'INVALID' || !variant || !scenario) throw new Error('invalid');
+    const premiumView = presentEvaluation(result, variant, scenario, 'hash').evaluation?.premium;
+    expect(premiumView?.months).toBeNull();
+    for (const amount of [premiumView?.grossMonthly, premiumView?.netAnnual]) {
+      expect(amount).toMatchObject({ state: 'UNSUPPORTED', cents: null, atLeastCents: null });
+      expect(amount?.gaps.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('counts two plans with the same total as not ordered', () => {
+    const scenario = { id: 's' };
+    const ranked = [
+      { variantId: 'a', rank: 1 },
+      { variantId: 'b', rank: 1 },
+    ];
+    expect(presentReversal({ scenarios: [{ scenario, ranked }] }, 'a', 'b')).toMatchObject({
+      reverses: false,
+      firstCostsLessIn: [],
+      secondCostsLessIn: [],
+      notOrderedIn: ['s'],
+    });
+  });
+
+  it('says which plan costs less, and not the other', () => {
+    const ranked = [
+      { variantId: 'a', rank: 1 },
+      { variantId: 'b', rank: 2 },
+    ];
+    expect(presentReversal({ scenarios: [{ scenario: { id: 's' }, ranked }] }, 'a', 'b')).toEqual({
+      first: 'a',
+      second: 'b',
+      reverses: false,
+      firstCostsLessIn: ['s'],
+      secondCostsLessIn: [],
+      notOrderedIn: [],
+    });
+  });
+
+  it('lists plans of the same name by id, whatever the order of the data', () => {
+    const twins = ['twin-01', 'twin-00', 'twin-02'].map((variantId) =>
+      plan(everyBenefit('$10.00', 'Not Applicable'), {
+        variantId,
+        name: 'Twin',
+        rates: premium('500'),
+      }),
+    );
+    const plansWithTwins = snapshot(...twins, rich);
+    const result = compareForEmployee(plansWithTwins, own, choices);
+    if (result.status === 'INVALID') throw new Error('invalid');
+    const view = presentComparison(result, plansWithTwins, 'hash');
+    expect(view.plans.map(({ variantId }) => variantId)).toEqual([
+      'rich-01',
+      'twin-00',
+      'twin-01',
+      'twin-02',
+    ]);
+  });
+
+  it('tells the limits of the family from those of the member', () => {
+    const family = { ...own, members: [adult, { ...adult, id: 'spouse', relationship: 'SPOUSE' }] };
+    const result = evaluateForEmployee(plans, family as OwnInputs, 'lean-01', {
+      ...choices,
+      scenarioId: 'low-use',
+    });
+    const scenario = findScenario('low-use');
+    if (result.status === 'INVALID' || !scenario) throw new Error('invalid');
+    const owners = presentEvaluation(result, lean, scenario, 'hash').evaluation?.lines.flatMap(
+      ({ accumulators }) => accumulators.map(({ owner }) => owner),
+    );
+    expect(new Set(owners)).toEqual(new Set(['MEMBER', 'FAMILY']));
+  });
+});

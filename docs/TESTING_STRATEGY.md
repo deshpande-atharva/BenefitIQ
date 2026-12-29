@@ -37,6 +37,8 @@ The last full run was on December 27, 2026 with Stryker 10.1.1. Of 1,676 valid m
 
 The affordability and class-rule modules were run file by file on December 28, 2026. Of 1,625 valid mutants, 1,499 were detected (92.2%), 121 survived and 5 were in code that no test reaches. The survivors change message text, make no difference to any result, or remove a guard that earlier validation already covers.
 
+The files that changed for the employee and employer views were run again on December 29, 2026, with the presentation code. Of 1,754 mutants, 1,612 were detected (91.9%), 117 survived and 25 were in code that no unit test reaches. The survivors change message text, field names in refusals, or guards that earlier validation already covers. The lowest scores are in the code that joins the engine's parts for one employee, which the API's integration tests also cover, but mutation testing does not run those.
+
 ## Module resolution in Vitest
 
 `graphql` publishes separate builds for different Node.js export conditions. Vite does not apply Node's `module-sync` condition by default, which loads two copies of the library and breaks schema checks. `apps/api/vitest.config.ts` sets the conditions explicitly.
