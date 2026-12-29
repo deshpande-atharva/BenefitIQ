@@ -1,19 +1,18 @@
+import { testWebUrl } from '@benefitiq/test-support';
 import { defineConfig, devices } from '@playwright/test';
-
-const port = 3100;
-const baseURL = `http://127.0.0.1:${String(port)}`;
 
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: true,
   retries: 0,
   reporter: 'list',
-  use: { baseURL },
+  use: { baseURL: testWebUrl },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `pnpm run build && pnpm run start --port ${String(port)}`,
-    url: baseURL,
-    timeout: 180_000,
+    command: 'node e2e/stack.ts',
+    url: testWebUrl,
+    // Includes the start of the identity provider when no other suite has started one.
+    timeout: 360_000,
     reuseExistingServer: false,
   },
 });

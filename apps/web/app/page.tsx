@@ -1,14 +1,18 @@
+import Link from 'next/link';
+import { Header } from './header';
+
 export default function HomePage() {
   return (
     <>
-      <header>
-        <p className="brand">BenefitIQ</p>
-      </header>
+      <Header signedIn={false} />
       <main>
         <h1>BenefitIQ</h1>
         <p>
           BenefitIQ is being built to help people compare health plans, including plans paid for
           with an employer ICHRA allowance.
+        </p>
+        <p>
+          <Link href="/account">Go to your account</Link>
         </p>
         <section aria-labelledby="notice-heading" className="notice">
           <h2 id="notice-heading">About this demonstration</h2>
