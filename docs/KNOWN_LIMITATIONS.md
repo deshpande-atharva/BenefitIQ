@@ -2,8 +2,9 @@
 
 ## Product
 
-- The rules engine runs only from the command line. There is no user-facing calculation, sign-in, reimbursement or AI feature yet.
-- The web page is static and does not call the API, and the API does not serve plan data yet.
+- The rules engine runs only from the command line. There is no user-facing calculation, reimbursement or AI feature yet.
+- The web app shows an account page only, and the API does not serve plan data yet.
+- A user belongs to one employer. Administrators who serve several are not supported.
 - Exchange PUFs leave out State-based Exchanges that do not use the federal platform, so coverage will not be nationwide.
 - Public plan data does not include procedure prices. Cost estimates depend on assumed allowed amounts.
 
@@ -40,21 +41,25 @@
 - Form W-2 results use projected wages until the year ends, and need a calendar plan year and a contribution that stays the same.
 - The three-to-one age limit is checked against the employees offered the ICHRA on the first day, which is an assumption.
 - Notices, opt-out rights, proof of coverage, salary reduction, pro-rated amounts and Medicare integration are not checked. See [Affordability rules](rules/AFFORDABILITY_RULES.md#not-checked).
-- The workforce is one invented employer in a file. Nothing stores employers or employees.
+- The affordability commands read an invented workforce from a file. They do not use the employees in the database.
 
 ## Security and operations
 
-- The API has no authentication. It listens on `127.0.0.1` by default and exposes no sensitive data.
+- The identity provider runs in development mode for local use. A deployment needs another provider, HTTPS and its own secrets.
+- Nothing limits how often a client may call the API or start a sign-in. The local identity provider slows down repeated wrong passwords.
+- Employers, users and employees are created by the seed command only. No screen or operation changes them.
+- A user without an employer leaves no audit record. A sign-out is logged but not audited when the API is down.
+- Sessions are encrypted with one key. Replacing it ends every session.
+- Reading data is not audited.
 - Database connections do not use TLS. This is acceptable only for the local container.
-- A single local `.env` holds the superuser, owner, importer and runtime passwords. A deployment must give the API process only the runtime password.
-- GraphQL has no depth, complexity or rate limits. The schema currently has one constant query.
+- A single local `.env` holds every password. A deployment must give each process only its own.
 - The web app sets no content security policy yet.
 - The database image is pinned by tag. Its digest is recorded in `docker/compose.yaml` but not enforced.
-- `/readyz` reports a missing database, not a pending migration.
+- `/readyz` reports a missing database, not a pending migration or an unreachable identity provider.
 
 ## Verification
 
-- The continuous integration workflow first ran on GitHub Actions for commit `5345706` and passed in 88 seconds. GitHub reported every step as succeeded. The job logs were not read, so the test counts in this repository come from local runs.
+- The continuous integration workflow first ran on GitHub Actions for commit `5345706` and passed in 88 seconds. GitHub reported every step as succeeded. The job logs were not read, so the test counts in this repository come from local runs. The identity provider has not run there yet.
 - Development and testing so far have been on Windows 11 with Docker Desktop only.
 - Browser tests use Chromium only.
 - Accessibility has been checked with axe only, not with a screen reader.

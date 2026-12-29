@@ -21,9 +21,15 @@
 - Checks of ICHRA policies against the class, class-size and same-terms rules.
 - CMS's employer premium look-up tables for 2026 and 2027, versioned and immutable, with a comparison against the premium derived from the plan files.
 - A synthetic workforce and a command that prints its policy check and affordability results.
+- Sign-in through a local OpenID Connect provider, with encrypted server-side sessions.
+- Employer tenants with forced row policies, and private employee records that no employer role can read.
+- Access rules declared for every GraphQL operation, query limits, and an append-only audit trail of sign-ins and sign-outs.
+- An account page that shows the signed-in person's employer, role and, for employees, their own private record.
 
 ### Changed
 
+- An employee who opts out of an affordable ICHRA gets a net cost, because no tax credit is possible.
+- CMS workbooks are read with yauzl and sax. An oversized part is refused before it is read.
 - The product direction is now a decision and reconciliation platform for individual coverage HRAs. It never enrolls anyone.
 - Source rows that share a key but differ are all quarantined.
 - One copay is shared by the services of one inpatient stay, by the emergency room services of one visit and by the ambulance services of one trip. Other services are charged separately.

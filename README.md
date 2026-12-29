@@ -4,7 +4,7 @@ BenefitIQ is a decision and reconciliation platform for ICHRA (now branded by CM
 
 These tasks combine premiums, allowances, affordability rules and cost-sharing rules that are published separately and are easy to get wrong together. BenefitIQ aims to make each calculation explicit: which rule produced a number, which assumptions it depends on, and what is unknown. It compares plans one scenario at a time and never names a best plan.
 
-**Status: plan data for one small area, and a rules engine without a user interface.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data. It also checks an employer's ICHRA policy against the class rules and runs three separate affordability and net-cost tests for a synthetic workforce, using CMS's employer premium tables. All of it runs from the command line. The API and web page do not use the data or the engine.
+**Status: plan data for one small area, a rules engine without a user interface, and sign-in.** A pipeline downloads CMS's 2027 plan files, checks them and loads the individual-market medical plans of four Wisconsin counties into PostgreSQL. A rules engine calculates premiums, costs for sample scenarios of care, and a worst case from that data. It also checks an employer's ICHRA policy against the class rules and runs three separate affordability and net-cost tests for a synthetic workforce, using CMS's employer premium tables. All of that runs from the command line. The API and web app do not use the data or the engine yet. They let invented employers and employees sign in, keep each employer's data apart, and keep employees' household data from their employer.
 
 ## Data and ethics
 
@@ -47,9 +47,10 @@ Install scripts of dependencies are denied by default. The decisions are in `pnp
 
 ```sh
 pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm db:up
+cp .env.example .env                # then set SESSION_KEY, as the file explains
+pnpm db:up                          # PostgreSQL and the identity provider
 pnpm db:migrate
+pnpm db:seed                        # two invented employers
 pnpm --filter @benefitiq/api dev    # http://127.0.0.1:4000
 pnpm --filter @benefitiq/web dev    # http://127.0.0.1:3000
 pnpm db:down                        # keeps the data volume
@@ -57,13 +58,15 @@ pnpm db:down                        # keeps the data volume
 
 On Windows, Git Bash rewrites arguments that look like Unix paths, which breaks some `docker` commands. Set `MSYS_NO_PATHCONV=1` in front of the single command that needs it. Do not export it, because pnpm's own scripts rely on the conversion. The repository's scripts work without it.
 
-PostgreSQL is published on `127.0.0.1:5433`. If that port is taken, change `DB_PORT` in `.env`.
+PostgreSQL is published on `127.0.0.1:5433` and Keycloak on `127.0.0.1:8081`. If a port is taken, change `DB_PORT`, or `IDP_PORT` and the two addresses that contain it, in `.env`. Keycloak needs about 700 MB of memory and a minute or two for its first start.
 
-| Endpoint       | Purpose                                        |
-| -------------- | ---------------------------------------------- |
-| `GET /healthz` | Liveness; does not touch the database          |
-| `GET /readyz`  | Readiness; runs `SELECT 1` as the runtime role |
-| `/graphql`     | GraphQL API; introspection only in development |
+Sign in with the password in `IDP_DEMO_PASSWORD` as `prairie.admin@example.test`, `prairie.approver@example.test`, `prairie.viewer@example.test` or `prairie.employee1@example.test` to `employee3`. The second employer uses `harbor.` instead of `prairie.`. `unassigned@example.test` belongs to no employer.
+
+| Endpoint       | Purpose                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `GET /healthz` | Liveness; does not touch the database                                                          |
+| `GET /readyz`  | Readiness; runs `SELECT 1` as the runtime role                                                 |
+| `/graphql`     | GraphQL API; needs an access token except for `serviceInfo`; introspection only in development |
 
 ### Load plan data
 
@@ -74,7 +77,7 @@ pnpm data:fetch         # download and verify the CMS files
 pnpm data:load-slice    # validate and publish the plan data
 ```
 
-A database volume created before the import role existed needs `pnpm db:roles` once, before `pnpm db:migrate`.
+A database volume created before the import or web role existed needs `pnpm db:roles` once, before `pnpm db:migrate`.
 
 To repeat the analysis behind the slice, run `pnpm data:reference`, `pnpm data:select-slice`, `pnpm data:profile` and `pnpm data:report`. `pnpm test:data` then checks the parser against every value in the files.
 
@@ -104,12 +107,13 @@ pnpm --filter @benefitiq/web exec playwright install chromium   # once
 pnpm check
 ```
 
-`pnpm check` runs linting, formatting, module boundaries, type checks, unit tests, integration tests against a PostgreSQL container, and browser tests. See [Testing strategy](docs/TESTING_STRATEGY.md).
+`pnpm check` runs linting, formatting, module boundaries, type checks, unit tests, integration tests against a PostgreSQL container, and browser tests with a real identity provider. See [Testing strategy](docs/TESTING_STRATEGY.md).
 
 ## Documentation
 
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Security model](docs/SECURITY_MODEL.md)
 - [Engineering invariants](docs/ENGINEERING_INVARIANTS.md)
 - [Domain research](docs/DOMAIN_RESEARCH.md)
 - [Numeric policy](docs/NUMERIC_POLICY.md)
